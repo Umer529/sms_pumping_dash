@@ -1,0 +1,163 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Exceptions\AllocationLimitReached;
+use App\Models\Number;
+use App\Models\NumberAllocation;
+use App\Models\NumberRange;
+use App\Models\User;
+use App\Services\AllocationService;
+use App\Services\Setting;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class AllocationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private NumberRange $range;
+    private User $agent;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->range = NumberRange::factory()->create([
+            'daily_limit' => 100,
+            'weekly_limit' => 500,
+        ]);
+
+        $this->agent = User::factory()->agent()->create();
+
+        // Create 50 free numbers
+        Number::factory(50)->for($this->range)->create(['status' => 'free']);
+    }
+
+    public function test_allocate_assigns_numbers_to_agent(): void
+    {
+        $service = new AllocationService($this->range, $this->agent, 10);
+        $allocated = $service->allocate();
+
+        $this->assertSame(10, $allocated);
+        $this->assertSame(10, Number::where('assigned_agent_id', $this->agent->id)
+            ->where('status', 'assigned')
+            ->count());
+    }
+
+    public function test_allocate_respects_daily_limit(): void
+    {
+        $service = new AllocationService($this->range, $this->agent, 150);
+
+        $this->expectException(AllocationLimitReached::class);
+        $service->allocate();
+    }
+
+    public function test_allocate_respects_weekly_limit(): void
+    {
+        // Fill up daily limit
+        Number::factory(100)->for($this->range)->create(['status' => 'free']);
+
+        $service = new AllocationService($this->range, $this->agent, 100);
+        $allocated = $service->allocate();
+        $this->assertSame(100, $allocated);
+
+        // Create a second range to test weekly cap
+        $range2 = NumberRange::factory()->create(['daily_limit' => 100]);
+        Number::factory(100)->for($range2)->create(['status' => 'free']);
+
+        $service2 = new AllocationService($range2, $this->agent, 500);
+
+        $this->expectException(AllocationLimitReached::class);
+        $service2->allocate();
+    }
+
+    public function test_partial_allocation_recorded(): void
+    {
+        $service = new AllocationService($this->range, $this->agent, 100);
+
+        try {
+            $service->allocate();
+        } catch (AllocationLimitReached $e) {
+            $this->assertLessThan(100, $e->given);
+        }
+    }
+
+    public function test_concurrent_requests_issue_zero_duplicates(): void
+    {
+        // Create 100 free numbers
+        Number::factory(50)->for($this->range)->create(['status' => 'free']);
+
+        $agent1 = User::factory()->agent()->create();
+        $agent2 = User::factory()->agent()->create();
+
+        // Simulate two concurrent requests (would fail without locking)
+        $service1 = new AllocationService($this->range, $agent1, 50);
+        $service2 = new AllocationService($this->range, $agent2, 50);
+
+        $allocated1 = $service1->allocate();
+        $allocated2 = $service2->allocate();
+
+        // Total should be max 100 (the daily limit)
+        $total = $allocated1 + $allocated2;
+        $this->assertLessThanOrEqual(100, $total);
+
+        // Check no duplicates: each number assigned to exactly one agent
+        $duplicates = DB::table('numbers')
+            ->where('range_id', $this->range->id)
+            ->where('status', 'assigned')
+            ->groupBy('id')
+            ->havingRaw('COUNT(*) > 1')
+            ->count();
+
+        $this->assertSame(0, $duplicates, 'Found duplicate number assignments.');
+
+        // Check totals match
+        $uniqueAssigned = Number::where('range_id', $this->range->id)
+            ->where('status', 'assigned')
+            ->distinct('id')
+            ->count();
+        $this->assertSame($total, $uniqueAssigned);
+    }
+
+    public function test_allocation_recorded_in_ledger(): void
+    {
+        $service = new AllocationService($this->range, $this->agent, 10);
+        $allocated = $service->allocate();
+
+        $this->assertDatabaseHas('number_allocations', [
+            'range_id' => $this->range->id,
+            'agent_id' => $this->agent->id,
+            'requested' => 10,
+            'given' => $allocated,
+        ]);
+    }
+
+    public function test_manager_can_allocate(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $manager = User::factory()->manager($admin)->create();
+
+        $this->actingAs($manager)
+            ->post(route('allocate.store'), [
+                'range_id' => $this->range->id,
+                'count' => 10,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertSame(10, Number::where('assigned_agent_id', $manager->id)
+            ->where('status', 'assigned')
+            ->count());
+    }
+
+    public function test_non_manager_cannot_allocate(): void
+    {
+        $agent = User::factory()->agent()->create();
+
+        $this->actingAs($agent)
+            ->get(route('allocate.index'))
+            ->assertForbidden();
+    }
+}

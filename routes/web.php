@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AllocationController;
 use App\Http\Controllers\Admin\PoolController;
 use App\Http\Controllers\Admin\RangeController;
 use App\Http\Controllers\Admin\SettingController;
@@ -22,6 +23,9 @@ Route::middleware('auth')->group(function () {
     Route::post('numbers/export', [App\Http\Controllers\NumberController::class, 'export'])->name('numbers.export');
     Route::patch('numbers/{number}/toggleTest', [App\Http\Controllers\NumberController::class, 'toggleTest'])->name('numbers.toggleTest');
     Route::delete('numbers/{number}', [App\Http\Controllers\NumberController::class, 'destroy'])->name('numbers.destroy');
+
+    Route::get('allocate', [AllocationController::class, 'index'])->name('allocate.index');
+    Route::post('allocate', [AllocationController::class, 'store'])->name('allocate.store');
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
