@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AllocationController;
 use App\Http\Controllers\UnassignController;
+use App\Http\Controllers\Admin\HttpReceiveController as AdminHttpReceiveController;
 use App\Http\Controllers\Admin\PoolController;
 use App\Http\Controllers\Admin\RangeController;
 use App\Http\Controllers\Admin\SettingController;
@@ -37,5 +38,9 @@ Route::middleware('auth')->group(function () {
         Route::resource('ranges', RangeController::class);
         Route::get('pool', [PoolController::class, 'index'])->name('pool.index');
         Route::post('pool', [PoolController::class, 'store'])->name('pool.store');
+        Route::get('http-receive', [AdminHttpReceiveController::class, 'index'])->name('http-receive.index');
+        Route::post('http-receive', [AdminHttpReceiveController::class, 'store'])->name('http-receive.store');
+        Route::put('http-receive/{connection}', [AdminHttpReceiveController::class, 'update'])->name('http-receive.update');
+        Route::delete('http-receive/{connection}', [AdminHttpReceiveController::class, 'destroy'])->name('http-receive.destroy');
     });
 });
