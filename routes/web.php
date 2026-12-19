@@ -3,6 +3,9 @@
 use App\Http\Controllers\AllocationController;
 use App\Http\Controllers\UnassignController;
 use App\Http\Controllers\Admin\HttpReceiveController as AdminHttpReceiveController;
+use App\Http\Controllers\Admin\SmppController;
+use App\Http\Controllers\Admin\HttpSendController;
+use App\Http\Controllers\Admin\CrApiController;
 use App\Http\Controllers\Admin\PoolController;
 use App\Http\Controllers\Admin\RangeController;
 use App\Http\Controllers\Admin\SettingController;
@@ -42,5 +45,13 @@ Route::middleware('auth')->group(function () {
         Route::post('http-receive', [AdminHttpReceiveController::class, 'store'])->name('http-receive.store');
         Route::put('http-receive/{connection}', [AdminHttpReceiveController::class, 'update'])->name('http-receive.update');
         Route::delete('http-receive/{connection}', [AdminHttpReceiveController::class, 'destroy'])->name('http-receive.destroy');
+
+        Route::get('smpp', [SmppController::class, 'index'])->name('smpp.index');
+        Route::post('smpp/{connection}/stop', [SmppController::class, 'stop'])->name('smpp.stop');
+        Route::post('smpp/{connection}/restart', [SmppController::class, 'restart'])->name('smpp.restart');
+        Route::post('smpp/{connection}/test', [SmppController::class, 'sendTest'])->name('smpp.sendTest');
+
+        Route::get('http/send', [HttpSendController::class, 'index'])->name('http-send.index');
+        Route::get('crapi', [CrApiController::class, 'index'])->name('crapi.index');
     });
 });
