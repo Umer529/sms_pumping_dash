@@ -33,11 +33,18 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg && \
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
+# Production opcache tuning
+COPY docker/php/opcache.ini /usr/local/etc/php/conf.d/opcache.ini
+
 # Copy application files
 COPY . .
 
 # Install PHP dependencies
-RUN composer install --no-interaction --prefer-dist --no-scripts
+RUN composer install --no-interaction --prefer-dist --no-dev --no-scripts --optimize-autoloader
+
+# Entrypoint
+COPY docker/php/entrypoint.sh /usr/local/bin/entrypoint
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint && chmod +x /usr/local/bin/entrypoint
 
 # Set permissions
 RUN chown -R www-data:www-data /app && \
@@ -45,4 +52,5 @@ RUN chown -R www-data:www-data /app && \
 
 EXPOSE 9000
 
+ENTRYPOINT ["entrypoint"]
 CMD ["php-fpm"]
