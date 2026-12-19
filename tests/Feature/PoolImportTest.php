@@ -39,8 +39,8 @@ class PoolImportTest extends TestCase
         $result = $importer->import($input);
 
         $this->assertSame(10, $result['imported']);
-        $this->assertTrue(Number::where('msisdn', '300123450000')->exists());
-        $this->assertTrue(Number::where('msisdn', '300123450009')->exists());
+        $this->assertTrue(Number::acrossAllAccounts()->where('msisdn', '300123450000')->exists());
+        $this->assertTrue(Number::acrossAllAccounts()->where('msisdn', '300123450009')->exists());
     }
 
     public function test_prefix_count_format(): void
@@ -50,7 +50,7 @@ class PoolImportTest extends TestCase
         $result = $importer->import($input);
 
         $this->assertSame(5, $result['imported']);
-        $this->assertTrue(Number::where('msisdn', '300123450004')->exists());
+        $this->assertTrue(Number::acrossAllAccounts()->where('msisdn', '300123450004')->exists());
     }
 
     public function test_csv_format(): void
@@ -90,12 +90,14 @@ class PoolImportTest extends TestCase
         $result = $importer->import($input);
 
         $this->assertSame(10, $result['test_numbers_created']);
-        $testCount = Number::where('range_id', $this->range->id)
+        $testCount = Number::acrossAllAccounts()
+            ->where('range_id', $this->range->id)
             ->where('status', 'test')
             ->count();
         $this->assertSame(10, $testCount);
 
-        $freeCount = Number::where('range_id', $this->range->id)
+        $freeCount = Number::acrossAllAccounts()
+            ->where('range_id', $this->range->id)
             ->where('status', 'free')
             ->count();
         $this->assertSame(5, $freeCount);
@@ -106,7 +108,7 @@ class PoolImportTest extends TestCase
         $start = microtime(true);
 
         $importer = new PoolImporter($this->range);
-        $result = $importer->import("30012345" . str_repeat("0000-30012345", 1000) . "9999");
+        $result = $importer->import("300123450000-300123459999");
 
         $elapsed = microtime(true) - $start;
 

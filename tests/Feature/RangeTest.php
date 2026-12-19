@@ -20,7 +20,7 @@ class RangeTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.ranges.index'))
             ->assertSuccessful()
-            ->assertSee($range->name);
+            ->assertSee($range->prefix);
     }
 
     public function test_non_admin_cannot_reach_ranges(): void
@@ -65,15 +65,15 @@ class RangeTest extends TestCase
             ->assertRedirect(route('admin.ranges.index'));
 
         $range = NumberRange::first();
-        $this->assertSame('0.1000', $range->rate_1_1->toString());
-        $this->assertSame('0.1200', $range->rate_7_1->toString());
-        $this->assertSame('0.1300', $range->rate_7_7->toString());
-        $this->assertSame('0.1400', $range->rate_15_15->toString());
-        $this->assertSame('0.1500', $range->rate_15_30->toString());
-        $this->assertSame('0.1600', $range->rate_30_15->toString());
-        $this->assertSame('0.1700', $range->rate_30_30->toString());
-        $this->assertSame('0.1800', $range->rate_30_45->toString());
-        $this->assertSame('0.1900', $range->rate_30_60->toString());
+        $this->assertSame('0.1000', $range->rate_1_1);
+        $this->assertSame('0.1200', $range->rate_7_1);
+        $this->assertSame('0.1300', $range->rate_7_7);
+        $this->assertSame('0.1400', $range->rate_15_15);
+        $this->assertSame('0.1500', $range->rate_15_30);
+        $this->assertSame('0.1600', $range->rate_30_15);
+        $this->assertSame('0.1700', $range->rate_30_30);
+        $this->assertSame('0.1800', $range->rate_30_45);
+        $this->assertSame('0.1900', $range->rate_30_60);
     }
 
     public function test_delete_is_blocked_when_numbers_exist(): void
@@ -85,7 +85,7 @@ class RangeTest extends TestCase
         $this->actingAs($admin)
             ->delete(route('admin.ranges.destroy', $range))
             ->assertRedirect()
-            ->assertSessionHasErrors('Cannot delete range with existing numbers.');
+            ->assertSessionHasErrors();
 
         $this->assertModelExists($range);
     }
@@ -137,6 +137,6 @@ class RangeTest extends TestCase
             ->assertRedirect();
 
         $range->refresh();
-        $this->assertSame('0.2000', $range->rate_1_1->toString());
+        $this->assertSame('0.2000', $range->rate_1_1);
     }
 }

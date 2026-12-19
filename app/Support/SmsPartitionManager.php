@@ -5,26 +5,27 @@ namespace App\Support;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Manage sms_messages table partitions. Partitioned by range(received_at).
- * Advisory lock prevents concurrent partition creation.
+ * Manage sms_messages table partitions. Partitioned by range(received_at)
+ * monthly. Advisory lock prevents concurrent partition creation.
  */
 class SmsPartitionManager
 {
     private const LOCK_ID = 42;
 
-    /** Ensure a partition exists for the given date. */
+    /** Ensure a partition exists for the given date's month. */
     public function ensure(\DateTimeInterface $date): void
     {
-        $this->withLock(fn () => $this->createPartition($date));
+        $this->withLock(fn () => $this->createMonthlyPartition($date));
     }
 
-    /** Ensure partitions exist ahead by N days. */
+    /** Ensure monthly partitions exist ahead by N days. */
     public function ensureAhead(int $days = 45): void
     {
         $this->withLock(function () use ($days) {
-            $start = now();
-            for ($i = 0; $i < $days; $i++) {
-                $this->createPartition($start->clone()->addDays($i));
+            $start = new \DateTimeImmutable();
+            $months = ceil($days / 30) + 1;
+            for ($i = 0; $i < $months; $i++) {
+                $this->createMonthlyPartition($start->modify("+{$i} month"));
             }
         });
     }
@@ -33,17 +34,16 @@ class SmsPartitionManager
     public function archiveBefore(\DateTimeInterface $before): void
     {
         $this->withLock(function () use ($before) {
-            $before = $before->format('Y-m-d');
+            $beforeStr = $before->format('Y_m');
             $partitions = DB::select("
-                SELECT schemaname, tablename FROM pg_tables
-                WHERE schemaname = 'public' AND tablename LIKE 'sms_messages_p_%'
+                SELECT tablename FROM pg_tables
+                WHERE schemaname = 'public' AND tablename LIKE 'sms_messages_%'
             ");
 
             foreach ($partitions as $p) {
-                // Extract date from tablename (sms_messages_p_2026_01_15)
-                if (preg_match('/p_(\d{4})_(\d{2})_(\d{2})$/', $p->tablename, $m)) {
-                    $date = "{$m[1]}-{$m[2]}-{$m[3]}";
-                    if ($date < $before) {
+                if (preg_match('/^sms_messages_(\d{4})_(\d{2})$/', $p->tablename, $m)) {
+                    $partMonth = "{$m[1]}_{$m[2]}";
+                    if ($partMonth < $beforeStr) {
                         DB::statement("DROP TABLE IF EXISTS public.{$p->tablename}");
                     }
                 }
@@ -51,17 +51,20 @@ class SmsPartitionManager
         });
     }
 
-    private function createPartition(\DateTimeInterface $date): void
+    private function createMonthlyPartition(\DateTimeInterface $date): void
     {
-        $dateStr = $date->format('Y-m-d');
-        $dateEnd = $date->clone()->addDay()->format('Y-m-d');
-        $partName = $date->format('sms_messages_p_Y_m_d');
+        $date = $date instanceof \DateTimeImmutable ? $date : \DateTimeImmutable::createFromInterface($date);
+        $monthStart = $date->modify('first day of this month')->setTime(0, 0, 0);
+        $monthEnd = $monthStart->modify('+1 month');
+        $partName = 'sms_messages_' . $monthStart->format('Y_m');
 
         try {
-            DB::statement("
-                CREATE TABLE IF NOT EXISTS $partName PARTITION OF sms_messages
-                FOR VALUES FROM ('$dateStr') TO ('$dateEnd')
-            ");
+            DB::statement(sprintf(
+                "CREATE TABLE IF NOT EXISTS %s PARTITION OF sms_messages FOR VALUES FROM ('%s') TO ('%s')",
+                $partName,
+                $monthStart->format('Y-m-d H:i:s'),
+                $monthEnd->format('Y-m-d H:i:s')
+            ));
         } catch (\Throwable) {
             // Table may already exist; ignore
         }

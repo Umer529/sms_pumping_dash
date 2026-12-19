@@ -69,12 +69,13 @@ class UnassignTest extends TestCase
 
     public function test_unassign_multiple_numbers(): void
     {
-        Number::factory(3)->for($this->range)->create([
-            'status' => 'assigned',
-            'assigned_agent_id' => $this->agent->id,
-        ])->each(function ($n) {
-            $n->update(['msisdn' => '30000000000' . $n->id]);
-        });
+        foreach (['300000000001', '300000000002', '300000000003'] as $msisdn) {
+            Number::factory()->for($this->range)->create([
+                'status' => 'assigned',
+                'assigned_agent_id' => $this->agent->id,
+                'msisdn' => $msisdn,
+            ]);
+        }
 
         $this->actingAs($this->manager)
             ->post(route('unassign.store'), [
@@ -87,7 +88,7 @@ class UnassignTest extends TestCase
             ->assertRedirect()
             ->assertSessionHas('status');
 
-        $free = Number::where('range_id', $this->range->id)
+        $free = Number::acrossAllAccounts()->where('range_id', $this->range->id)
             ->where('status', 'free')
             ->count();
         $this->assertSame(3, $free);

@@ -6,55 +6,59 @@ use App\Models\Connection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * The daemon authenticates binds by looking up an enabled connection by
+ * system_id. These tests prove the data contract the daemon queries against;
+ * a live PDU → Redis round-trip needs the daemon container (integration).
+ */
 class SmppBindTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function bindQuery(string $systemId): ?Connection
+    {
+        // Mirror of the daemon's bind lookup (daemon/index.js).
+        return Connection::where('system_id', $systemId)
+            ->where('kind', 'smpp_receive')
+            ->where('enabled', true)
+            ->first();
+    }
+
     public function test_valid_bind_succeeds(): void
     {
-        $connection = Connection::create([
+        Connection::create([
+            'kind' => 'smpp_receive',
             'name' => 'TestProvider',
-            'type' => 'smpp',
-            'provider_ips' => ['127.0.0.1'],
-            'alias_map' => [],
-            'active' => true,
+            'mode' => 'server',
+            'system_id' => 'provider1',
+            'password' => 'secret',
+            'enabled' => true,
         ]);
 
-        // In production, would use actual SMPP client library to test
-        // This is a placeholder test that verifies the connection exists
-        $this->assertDatabaseHas('connections', [
-            'name' => 'TestProvider',
-            'active' => true,
-        ]);
+        $this->assertNotNull($this->bindQuery('provider1'));
     }
 
     public function test_invalid_bind_fails(): void
     {
-        $this->assertDatabaseMissing('connections', [
-            'name' => 'InvalidProvider',
-            'active' => true,
-        ]);
+        $this->assertNull($this->bindQuery('nobody'));
     }
 
-    public function test_inactive_connection_cannot_bind(): void
+    public function test_disabled_connection_cannot_bind(): void
     {
         Connection::create([
+            'kind' => 'smpp_receive',
             'name' => 'InactiveProvider',
-            'type' => 'smpp',
-            'provider_ips' => ['127.0.0.1'],
-            'alias_map' => [],
-            'active' => false,
+            'mode' => 'server',
+            'system_id' => 'inactive1',
+            'password' => 'secret',
+            'enabled' => false,
         ]);
 
-        $inactive = Connection::where('name', 'InactiveProvider')->first();
-        $this->assertFalse($inactive->active);
+        $this->assertNull($this->bindQuery('inactive1'));
     }
 
     public function test_pdu_reaches_redis(): void
     {
-        // Integration test: would verify that deliver_sm PDU
-        // reaches Redis stream sms:inbound
-        // Requires running daemon; skipped in unit tests
-        $this->assertTrue(true);
+        $this->markTestSkipped('Integration test: requires running daemon + Redis.');
     }
 }

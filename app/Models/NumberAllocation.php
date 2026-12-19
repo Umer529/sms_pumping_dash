@@ -11,7 +11,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class NumberAllocation extends Model
 {
-    public const UPDATED_AT = null;
+    /** The table has allocated_at only; no Eloquent timestamp columns. */
+    public $timestamps = false;
 
     protected $fillable = [
         'range_id',

@@ -10,6 +10,6 @@ class HttpSendController extends Controller
 {
     public function index(): View
     {
-        return view('admin.http.send', ['connections' => Connection::where('type', 'http')->get()]);
+        return view('admin.http.send', ['connections' => Connection::where('kind', 'http_send')->get()]);
     }
 }

@@ -22,11 +22,11 @@ server.on('bind_receiver', bindHandler);
 
 async function bindHandler(pdu, callback) {
   const result = await pgPool.query(
-    'SELECT id FROM connections WHERE name = $1 AND active = true',
+    "SELECT id, password FROM connections WHERE system_id = $1 AND kind = 'smpp_receive' AND enabled = true",
     [pdu.system_id]
   );
 
-  if (result.rows.length === 0 || pdu.password !== 'password') {
+  if (result.rows.length === 0 || pdu.password !== result.rows[0].password) {
     return callback(new smpp.errors.ESME_RINVPASWD());
   }
 

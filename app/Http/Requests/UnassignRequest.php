@@ -8,7 +8,7 @@ class UnassignRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->hasRole('agent', 'manager', 'admin');
+        return (bool) $this->user()?->hasRole('manager', 'admin');
     }
 
     public function rules(): array

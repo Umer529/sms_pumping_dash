@@ -10,6 +10,6 @@ class CrApiController extends Controller
 {
     public function index(): View
     {
-        return view('admin.crapi.index', ['connections' => Connection::where('type', 'crapi')->get()]);
+        return view('admin.crapi.index', ['connections' => Connection::where('kind', 'cr_api')->get()]);
     }
 }

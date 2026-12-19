@@ -8,7 +8,7 @@ use App\Models\NumberAllocation;
 use App\Models\NumberRange;
 use App\Models\User;
 use App\Services\AllocationService;
-use App\Services\Setting;
+use App\Models\Setting;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -41,21 +41,26 @@ class AllocationTest extends TestCase
         $allocated = $service->allocate();
 
         $this->assertSame(10, $allocated);
-        $this->assertSame(10, Number::where('assigned_agent_id', $this->agent->id)
+        $this->assertSame(10, Number::acrossAllAccounts()
+            ->where('assigned_agent_id', $this->agent->id)
             ->where('status', 'assigned')
             ->count());
     }
 
     public function test_allocate_respects_daily_limit(): void
     {
+        // 150 free in total, but the range's daily_limit is 100.
+        Number::factory(100)->for($this->range)->create(['status' => 'free']);
+
         $service = new AllocationService($this->range, $this->agent, 150);
 
-        $this->expectException(AllocationLimitReached::class);
-        $service->allocate();
+        $this->assertSame(100, $service->allocate());
     }
 
     public function test_allocate_respects_weekly_limit(): void
     {
+        Setting::put('daily_max_per_agent', '100');
+
         // Fill up daily limit
         Number::factory(100)->for($this->range)->create(['status' => 'free']);
 
@@ -75,13 +80,16 @@ class AllocationTest extends TestCase
 
     public function test_partial_allocation_recorded(): void
     {
+        // 100 requested, only the 50 free from setUp available.
         $service = new AllocationService($this->range, $this->agent, 100);
 
-        try {
-            $service->allocate();
-        } catch (AllocationLimitReached $e) {
-            $this->assertLessThan(100, $e->given);
-        }
+        $this->assertSame(50, $service->allocate());
+        $this->assertDatabaseHas('number_allocations', [
+            'range_id' => $this->range->id,
+            'agent_id' => $this->agent->id,
+            'requested' => 100,
+            'given' => 50,
+        ]);
     }
 
     public function test_concurrent_requests_issue_zero_duplicates(): void
@@ -114,7 +122,8 @@ class AllocationTest extends TestCase
         $this->assertSame(0, $duplicates, 'Found duplicate number assignments.');
 
         // Check totals match
-        $uniqueAssigned = Number::where('range_id', $this->range->id)
+        $uniqueAssigned = Number::acrossAllAccounts()
+            ->where('range_id', $this->range->id)
             ->where('status', 'assigned')
             ->distinct('id')
             ->count();
@@ -147,7 +156,8 @@ class AllocationTest extends TestCase
             ->assertRedirect()
             ->assertSessionHas('status');
 
-        $this->assertSame(10, Number::where('assigned_agent_id', $manager->id)
+        $this->assertSame(10, Number::acrossAllAccounts()
+            ->where('assigned_agent_id', $manager->id)
             ->where('status', 'assigned')
             ->count());
     }

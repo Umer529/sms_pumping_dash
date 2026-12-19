@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToAccount;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -12,7 +13,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Number extends Model
 {
-    use BelongsToAccount;
+    /** @use HasFactory<\Database\Factories\NumberFactory> */
+    use HasFactory, BelongsToAccount;
 
     protected $table = 'numbers';
 
@@ -24,6 +26,9 @@ class Number extends Model
         'assigned_client_id',
         'payment_term',
         'agent_payout',
+        'allocated_at',
+        'auto_unassign_at',
+        'last_sms_at',
     ];
 
     protected function casts(): array
@@ -57,5 +62,16 @@ class Number extends Model
     public function client(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_client_id');
+    }
+
+    public function range(): BelongsTo
+    {
+        return $this->belongsTo(NumberRange::class, 'range_id');
+    }
+
+    /** Alias matching the factory convention (model class → camelCase method). */
+    public function numberRange(): BelongsTo
+    {
+        return $this->range();
     }
 }

@@ -6,6 +6,7 @@ use App\Exceptions\AllocationLimitReached;
 use App\Models\Number;
 use App\Models\NumberRange;
 use App\Models\NumberAllocation;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -33,8 +34,9 @@ class AllocationService
         // Lock the range row to serialize allocations
         $range = NumberRange::lockForUpdate()->find($this->range->id);
 
-        // Check daily cap on this range
-        $allocatedToday = Number::where('range_id', $range->id)
+        // Check daily cap on this range (system context: bypass account scope)
+        $allocatedToday = Number::acrossAllAccounts()
+            ->where('range_id', $range->id)
             ->where('status', 'assigned')
             ->where(DB::raw('DATE(allocated_at)'), now()->toDateString())
             ->count();
@@ -49,7 +51,7 @@ class AllocationService
         $weekStart = now()->startOfWeek();
         $allocatedThisWeek = NumberAllocation::where('agent_id', $this->agent->id)
             ->where('allocated_at', '>=', $weekStart)
-            ->sum('count_given');
+            ->sum('given');
 
         $weeklyLimit = Setting::get('daily_max_per_agent', '1000');
         $weeklyAvailable = max(0, (int) $weeklyLimit - $allocatedThisWeek);
@@ -62,10 +64,10 @@ class AllocationService
         }
 
         // Fetch free numbers with pessimistic lock (skipLocked skips locked rows)
-        $numbers = Number::where('range_id', $this->range->id)
+        $numbers = Number::acrossAllAccounts()
+            ->where('range_id', $this->range->id)
             ->where('status', 'free')
-            ->lockForUpdate()
-            ->skipLocked()
+            ->lock('for update skip locked')
             ->limit($toAllocate)
             ->pluck('id')
             ->all();
@@ -73,7 +75,7 @@ class AllocationService
         $allocated = count($numbers);
 
         if ($allocated > 0) {
-            Number::whereIn('id', $numbers)->update([
+            Number::acrossAllAccounts()->whereIn('id', $numbers)->update([
                 'status' => 'assigned',
                 'assigned_agent_id' => $this->agent->id,
                 'allocated_at' => now(),

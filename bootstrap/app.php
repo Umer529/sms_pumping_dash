@@ -20,6 +20,13 @@ return Application::configure(basePath: dirname(__DIR__))
             ResolveAccountContext::class,
         ]);
 
+        // Implicit route-model binding queries scoped models, so the context
+        // must exist before SubstituteBindings resolves them.
+        $middleware->prependToPriorityList(
+            \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            ResolveAccountContext::class,
+        );
+
         $middleware->alias([
             'role' => EnsureRole::class,
         ]);

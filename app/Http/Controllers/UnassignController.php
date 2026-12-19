@@ -16,7 +16,7 @@ class UnassignController extends Controller
     }
 
     public function store(UnassignRequest $request): RedirectResponse
-
+    {
         $msisdns = $request->validated('msisdns');
         $count = 0;
 

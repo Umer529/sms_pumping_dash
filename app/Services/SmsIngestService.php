@@ -31,6 +31,11 @@ class SmsIngestService
         }
 
         $this->checkCap();
+
+        if (!$this->rangeId) {
+            return; // Daily cap reached
+        }
+
         $this->insertMessage($connectionId, $operatorRef);
     }
 
@@ -62,8 +67,9 @@ class SmsIngestService
             return;
         }
 
-        // Check daily cap
-        $count = Number::where('range_id', $range->id)
+        // Check daily cap (system context: bypass account scope)
+        $count = Number::acrossAllAccounts()
+            ->where('range_id', $range->id)
             ->where('status', 'in_use')
             ->where(DB::raw('DATE(last_sms_at)'), now()->toDateString())
             ->count();
@@ -75,16 +81,21 @@ class SmsIngestService
 
     private function insertMessage(int $connectionId, ?string $operatorRef): void
     {
-        $number = Number::where('range_id', $this->rangeId)
+        $number = Number::acrossAllAccounts()
+            ->where('range_id', $this->rangeId)
             ->where('msisdn', $this->msisdn)
             ->first();
 
         SmsMessage::create([
-            'connection_id' => $connectionId,
-            'number_id' => $number?->id,
             'msisdn' => $this->msisdn,
+            'cli' => $operatorRef,
             'message' => mb_substr($this->message, 0, 160),
-            'operator_ref' => $operatorRef,
+            'source' => 'http',
+            'status' => 'delivered',
+            'range_id' => $this->rangeId,
+            'number_id' => $number?->id,
+            'agent_id' => $number?->assigned_agent_id,
+            'client_id' => $number?->assigned_client_id,
             'received_at' => now(),
         ]);
 

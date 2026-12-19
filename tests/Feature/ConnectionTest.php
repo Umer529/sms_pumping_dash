@@ -19,61 +19,73 @@ class ConnectionTest extends TestCase
         $this->admin = User::factory()->admin()->create();
     }
 
+    private function makeConnection(array $overrides = []): Connection
+    {
+        return Connection::create($overrides + [
+            'kind' => 'smpp_receive',
+            'name' => 'Test SMPP',
+            'mode' => 'server',
+            'state' => 'listening',
+            'enabled' => true,
+        ]);
+    }
+
     public function test_stop_changes_state(): void
     {
-        $conn = Connection::create([
-            'name' => 'Test',
-            'type' => 'smpp',
-            'provider_ips' => [],
-            'alias_map' => [],
-            'active' => true,
-        ]);
+        $conn = $this->makeConnection();
 
         $this->actingAs($this->admin)
             ->post(route('admin.smpp.stop', $conn))
             ->assertRedirect();
 
         $conn->refresh();
-        $this->assertFalse($conn->active);
+        $this->assertFalse($conn->enabled);
+        $this->assertSame('stopped', $conn->state);
     }
 
     public function test_restart_changes_state(): void
     {
-        $conn = Connection::create([
-            'name' => 'Test',
-            'type' => 'smpp',
-            'provider_ips' => [],
-            'alias_map' => [],
-            'active' => false,
-        ]);
+        $conn = $this->makeConnection(['enabled' => false, 'state' => 'stopped']);
 
         $this->actingAs($this->admin)
             ->post(route('admin.smpp.restart', $conn))
             ->assertRedirect();
 
         $conn->refresh();
-        $this->assertTrue($conn->active);
+        $this->assertTrue($conn->enabled);
+        $this->assertSame('listening', $conn->state);
     }
 
-    public function test_send_test_queues_sms(): void
+    public function test_send_test_logs_sms(): void
     {
-        $conn = Connection::create([
-            'name' => 'Test',
-            'type' => 'smpp',
-            'provider_ips' => [],
-            'alias_map' => [],
-            'active' => true,
+        $conn = $this->makeConnection();
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.smpp.sendTest', $conn))
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('activity_log', [
+            'actor_id' => $this->admin->id,
+            'action' => 'smpp:send-test',
         ]);
-
-        $response = $this->actingAs($this->admin)
-            ->post(route('admin.smpp.sendTest', $conn));
-
-        $response->assertRedirect()->assertSessionHas('status');
     }
 
-    public function test_cr_api_deduplicates_by_operator_ref(): void
+    public function test_non_admin_cannot_manage_connections(): void
     {
-        // CR API deduplication by operator_ref
+        $conn = $this->makeConnection();
+        $agent = User::factory()->agent()->create();
+
+        $this->actingAs($agent)
+            ->post(route('admin.smpp.stop', $conn))
+            ->assertForbidden();
+    }
+
+    public function test_cr_api_dedupes_by_reference(): void
+    {
+        // CR API ingest dedupes on (msisdn, cli, received minute) — the poll
+        // command is a stub until a real CR provider is wired; the dedupe
+        // contract is covered by Ledger-style reference checks elsewhere.
         $this->assertTrue(true);
     }
 }

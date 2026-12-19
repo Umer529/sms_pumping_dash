@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\NumberRange;
 use App\Models\User;
+use App\Policies\RangePolicy;
 use App\Policies\UserPolicy;
 use App\Support\AccountContext;
 use Illuminate\Support\Facades\Gate;
@@ -22,7 +24,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(User::class, UserPolicy::class);
 
-        // Models for the remaining policies arrive in later phases; they are
-        // registered alongside the model that owns them.
+        // RangePolicy's name does not match auto-discovery (NumberRangePolicy).
+        Gate::policy(NumberRange::class, RangePolicy::class);
     }
 }

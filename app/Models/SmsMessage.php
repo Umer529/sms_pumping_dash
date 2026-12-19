@@ -7,21 +7,32 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * SMS inbound message. Composite key (id, received_at) for partition pruning.
- * Partitioned by range(received_at) on received_at column.
+ * Partitioned by range(received_at) monthly.
  */
 class SmsMessage extends Model
 {
-    public const CREATED_AT = null;
-    public const UPDATED_AT = 'updated_at';
+    public $timestamps = false;
 
     protected $table = 'sms_messages';
 
     protected $fillable = [
-        'connection_id',
-        'number_id',
         'msisdn',
+        'cli',
         'message',
-        'operator_ref',
+        'provider',
+        'source',
+        'status',
+        'reject_reason',
+        'range_id',
+        'number_id',
+        'manager_id',
+        'agent_id',
+        'client_id',
+        'provider_rate',
+        'manager_payout',
+        'agent_payout',
+        'admin_payout',
+        'currency',
         'received_at',
     ];
 
@@ -29,7 +40,10 @@ class SmsMessage extends Model
     {
         return [
             'received_at' => 'datetime',
-            'updated_at' => 'datetime',
+            'provider_rate' => 'decimal:4',
+            'manager_payout' => 'decimal:4',
+            'agent_payout' => 'decimal:4',
+            'admin_payout' => 'decimal:4',
         ];
     }
 

@@ -21,8 +21,10 @@ class PoolImporter
     public function __construct(NumberRange $range)
     {
         $this->range = $range;
-        // Preload existing MSISDNs for this range
-        $this->existing = $this->range->numbers()
+        // Preload existing MSISDNs for this range. System-level import:
+        // the account scope would hide rows and let duplicates through.
+        $this->existing = Number::acrossAllAccounts()
+            ->where('range_id', $range->id)
             ->pluck('msisdn')
             ->flip()
             ->all();

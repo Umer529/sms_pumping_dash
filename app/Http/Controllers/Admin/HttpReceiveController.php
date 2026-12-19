@@ -14,7 +14,7 @@ class HttpReceiveController extends Controller
         $this->authorize('viewAny', Connection::class);
 
         return view('admin.http.receive', [
-            'connections' => Connection::get(),
+            'connections' => Connection::where('kind', 'http_receive')->get(),
         ]);
     }
 
@@ -22,18 +22,7 @@ class HttpReceiveController extends Controller
     {
         $this->authorize('create', Connection::class);
 
-        $data = request()->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'type' => ['required', 'in:http,smpp'],
-            'provider_ips' => ['required', 'string'],
-            'alias_map' => ['required', 'json'],
-            'active' => ['boolean'],
-        ]);
-
-        $data['provider_ips'] = array_filter(array_map('trim', explode(',', $data['provider_ips'])));
-        $data['alias_map'] = json_decode($data['alias_map'], true);
-
-        Connection::create($data);
+        Connection::create($this->validated() + ['kind' => 'http_receive']);
 
         return back()->with('status', 'Connection created.');
     }
@@ -42,18 +31,7 @@ class HttpReceiveController extends Controller
     {
         $this->authorize('update', $connection);
 
-        $data = request()->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'type' => ['required', 'in:http,smpp'],
-            'provider_ips' => ['required', 'string'],
-            'alias_map' => ['required', 'json'],
-            'active' => ['boolean'],
-        ]);
-
-        $data['provider_ips'] = array_filter(array_map('trim', explode(',', $data['provider_ips'])));
-        $data['alias_map'] = json_decode($data['alias_map'], true);
-
-        $connection->update($data);
+        $connection->update($this->validated());
 
         return back()->with('status', 'Connection updated.');
     }
@@ -65,5 +43,20 @@ class HttpReceiveController extends Controller
         $connection->delete();
 
         return back()->with('status', 'Connection deleted.');
+    }
+
+    private function validated(): array
+    {
+        $data = request()->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'ip_whitelist' => ['required', 'string'],
+            'field_map' => ['required', 'json'],
+            'enabled' => ['boolean'],
+        ]);
+
+        $data['ip_whitelist'] = array_values(array_filter(array_map('trim', explode(',', $data['ip_whitelist']))));
+        $data['field_map'] = json_decode($data['field_map'], true);
+
+        return $data;
     }
 }

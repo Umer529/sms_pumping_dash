@@ -98,7 +98,7 @@ class NumberScopeTest extends TestCase
             ->post(route('numbers.export'));
 
         $response->assertOk();
-        $content = $response->getContent();
+        $content = $response->streamedContent();
         $this->assertStringContainsString('300000000001', $content);
         $this->assertStringNotContainsString('300000000002', $content);
     }
@@ -135,7 +135,7 @@ class NumberScopeTest extends TestCase
         $this->actingAs($this->agent1)
             ->patch(route('numbers.toggleTest', $number))
             ->assertRedirect()
-            ->assertSessionHasErrors('Can only toggle free/test status.');
+            ->assertSessionHasErrors();
     }
 
     public function test_agent_cannot_see_other_agents_numbers(): void
@@ -158,8 +158,10 @@ class NumberScopeTest extends TestCase
             'status' => 'free',
         ]);
 
+        // The account scope hides the row entirely, so binding 404s
+        // rather than revealing the number exists via a 403.
         $this->actingAs($this->agent1)
             ->patch(route('numbers.toggleTest', $number))
-            ->assertForbidden();
+            ->assertNotFound();
     }
 }

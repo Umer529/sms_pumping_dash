@@ -31,7 +31,7 @@
                 <div class="mb-4 flex justify-between items-start">
                     <div>
                         <h3 class="font-semibold text-slate-800">{{ $conn->name }}</h3>
-                        <p class="text-xs text-slate-500">{{ ucfirst($conn->type) }} — {{ $conn->active ? '✓ Active' : '✗ Inactive' }}</p>
+                        <p class="text-xs text-slate-500">{{ ucfirst($conn->kind) }} — {{ $conn->enabled ? '✓ Active' : '✗ Inactive' }}</p>
                     </div>
                     <div class="flex gap-2">
                         <button x-data="{ open: false }" @click="open = true" class="text-sm text-teal-600 hover:underline">Edit</button>
@@ -46,7 +46,7 @@
                 <div class="mb-3 space-y-1 text-xs text-slate-600">
                     <p><strong>IPs:</strong> <code class="bg-slate-50 px-1">{{ implode(', ', $conn->getIps()) }}</code></p>
                     <p><strong>Aliases:</strong></p>
-                    <pre class="bg-slate-50 overflow-x-auto p-2 rounded text-xs">{{ json_encode($conn->alias_map, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
+                    <pre class="bg-slate-50 overflow-x-auto p-2 rounded text-xs">{{ json_encode($conn->field_map, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</pre>
                 </div>
             </div>
         @empty

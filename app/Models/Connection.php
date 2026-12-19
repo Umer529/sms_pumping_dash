@@ -5,44 +5,55 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * HTTP provider connection: webhook IP whitelist and alias map to range/provider.
+ * A provider link: SMPP (server/client), HTTP receive/send, or CR API.
+ * ip_whitelist guards inbound webhooks; field_map aliases payload keys
+ * (and range aliases) to platform ids.
  */
 class Connection extends Model
 {
     protected $fillable = [
+        'kind',
         'name',
-        'type',
-        'provider_ips',
-        'alias_map',
-        'active',
+        'mode',
+        'host',
+        'port',
+        'system_id',
+        'password',
+        'bind_type',
+        'ip_whitelist',
+        'url',
+        'headers',
+        'field_map',
+        'poll_seconds',
+        'owner_id',
+        'state',
+        'enabled',
     ];
+
+    protected $hidden = ['password'];
 
     protected function casts(): array
     {
         return [
-            'provider_ips' => 'json',
-            'alias_map' => 'json',
-            'active' => 'boolean',
+            'ip_whitelist' => 'array',
+            'headers' => 'array',
+            'field_map' => 'array',
+            'enabled' => 'boolean',
+            'last_hit_at' => 'datetime',
         ];
     }
 
-    /** Parse comma-separated IPs into array. */
+    /** Whitelisted provider IPs. */
     public function getIps(): array
     {
-        if (is_array($this->provider_ips)) {
-            return $this->provider_ips;
-        }
-
-        return array_filter(array_map('trim', explode(',', (string) $this->provider_ips)));
+        return is_array($this->ip_whitelist) ? array_values($this->ip_whitelist) : [];
     }
 
-    /** Look up range/provider by alias. */
+    /** Look up range/provider by alias in field_map. */
     public function resolveAlias(string $alias): ?array
     {
-        if (!is_array($this->alias_map)) {
-            return null;
-        }
+        $map = $this->field_map;
 
-        return $this->alias_map[$alias] ?? null;
+        return is_array($map) ? ($map[$alias] ?? null) : null;
     }
 }
