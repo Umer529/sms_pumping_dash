@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Number;
+use App\Models\NumberRange;
+use App\Models\SmsMessage;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Ingest SMS: normalise, longest-prefix match to range, cap check, split, insert.
+ */
+class SmsIngestService
+{
+    private string $msisdn;
+    private string $message;
+    private ?int $rangeId = null;
+
+    public function __construct(string $msisdn, string $message)
+    {
+        $this->msisdn = $this->normalise($msisdn);
+        $this->message = $message;
+    }
+
+    public function ingest(int $connectionId, ?string $operatorRef = null): void
+    {
+        $this->findRange();
+
+        if (!$this->rangeId) {
+            return; // No matching range
+        }
+
+        $this->checkCap();
+        $this->insertMessage($connectionId, $operatorRef);
+    }
+
+    private function normalise(string $msisdn): string
+    {
+        return preg_replace('/\D+/', '', $msisdn);
+    }
+
+    private function findRange(): void
+    {
+        $ranges = NumberRange::orderBy(DB::raw('LENGTH(prefix)'), 'desc')
+            ->pluck('id', 'prefix')
+            ->all();
+
+        foreach ($ranges as $prefix => $rangeId) {
+            if (str_starts_with($this->msisdn, $prefix)) {
+                $this->rangeId = $rangeId;
+                break;
+            }
+        }
+    }
+
+    private function checkCap(): void
+    {
+        $range = NumberRange::find($this->rangeId);
+
+        if (!$range) {
+            $this->rangeId = null;
+            return;
+        }
+
+        // Check daily cap
+        $count = Number::where('range_id', $range->id)
+            ->where('status', 'in_use')
+            ->where(DB::raw('DATE(last_sms_at)'), now()->toDateString())
+            ->count();
+
+        if ($count >= $range->daily_limit) {
+            $this->rangeId = null;
+        }
+    }
+
+    private function insertMessage(int $connectionId, ?string $operatorRef): void
+    {
+        $number = Number::where('range_id', $this->rangeId)
+            ->where('msisdn', $this->msisdn)
+            ->first();
+
+        SmsMessage::create([
+            'connection_id' => $connectionId,
+            'number_id' => $number?->id,
+            'msisdn' => $this->msisdn,
+            'message' => mb_substr($this->message, 0, 160),
+            'operator_ref' => $operatorRef,
+            'received_at' => now(),
+        ]);
+
+        if ($number) {
+            $number->update(['last_sms_at' => now()]);
+        }
+    }
+}
