@@ -18,6 +18,11 @@ Route::post('/logout', [LoginController::class, 'destroy'])
 Route::middleware('auth')->group(function () {
     Route::get('/', fn () => view('welcome'))->name('dashboard');
 
+    Route::get('numbers', [App\Http\Controllers\NumberController::class, 'index'])->name('numbers.index');
+    Route::post('numbers/export', [App\Http\Controllers\NumberController::class, 'export'])->name('numbers.export');
+    Route::patch('numbers/{number}/toggleTest', [App\Http\Controllers\NumberController::class, 'toggleTest'])->name('numbers.toggleTest');
+    Route::delete('numbers/{number}', [App\Http\Controllers\NumberController::class, 'destroy'])->name('numbers.destroy');
+
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');

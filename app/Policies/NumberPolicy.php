@@ -38,10 +38,15 @@ class NumberPolicy
         return $actor->isActive();
     }
 
-    /** Flipping a number to/from test status is platform configuration. */
-    public function toggleTest(User $actor): bool
+    public function update(User $actor, $number): bool
     {
-        return $actor->isAdmin();
+        return $this->owns($actor, $number);
+    }
+
+    /** Flipping a number to/from test status. */
+    public function toggleTest(User $actor, $number): bool
+    {
+        return $this->owns($actor, $number);
     }
 
     public function unassign(User $actor, $number): bool
@@ -53,9 +58,13 @@ class NumberPolicy
         return $actor->hasRole(AccountContext::ROLE_MANAGER) && $this->owns($actor, $number);
     }
 
-    public function delete(User $actor): bool
+    public function delete(User $actor, $number): bool
     {
-        return $actor->isAdmin();
+        if ($actor->isAdmin()) {
+            return true;
+        }
+
+        return $actor->hasRole(AccountContext::ROLE_MANAGER) && $this->owns($actor, $number);
     }
 
     private function owns(User $actor, $number): bool
