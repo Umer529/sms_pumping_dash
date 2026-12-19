@@ -1,0 +1,26 @@
+{
+  "name": "sms-pumping-dash",
+  "version": "1.0.0",
+  "description": "SMS Pumping Dashboard with SMPP Node daemon",
+  "main": "daemon/smpp-server.js",
+  "scripts": {
+    "start": "node daemon/smpp-server.js",
+    "dev": "nodemon daemon/smpp-server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "sms",
+    "smpp",
+    "dashboard"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "smpp": "^0.6.0",
+    "redis": "^4.6.0",
+    "dotenv": "^16.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.0"
+  }
+}
