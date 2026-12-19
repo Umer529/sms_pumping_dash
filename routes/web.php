@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AllocationController;
+use App\Http\Controllers\UnassignController;
 use App\Http\Controllers\Admin\PoolController;
 use App\Http\Controllers\Admin\RangeController;
 use App\Http\Controllers\Admin\SettingController;
@@ -26,6 +27,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('allocate', [AllocationController::class, 'index'])->name('allocate.index');
     Route::post('allocate', [AllocationController::class, 'store'])->name('allocate.store');
+
+    Route::get('unassign', [UnassignController::class, 'index'])->name('unassign.index');
+    Route::post('unassign', [UnassignController::class, 'store'])->name('unassign.store');
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
