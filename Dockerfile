@@ -5,12 +5,16 @@ WORKDIR /app
 # Install system dependencies
 RUN apk add --no-cache \
     build-base \
+    autoconf \
     curl \
     git \
+    icu-dev \
     libpng-dev \
     libjpeg-turbo-dev \
     freetype-dev \
-    postgresql-dev \
+    libpq-dev \
+    postgresql16-client \
+    linux-headers \
     zip \
     unzip
 
@@ -21,13 +25,10 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg && \
     pdo \
     pdo_pgsql \
     bcmath \
-    ctype \
-    fileinfo \
-    json \
-    mbstring \
-    openssl \
-    tokenizer \
-    xml
+    intl \
+    pcntl \
+    sockets \
+    opcache
 
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
@@ -36,13 +37,12 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 COPY . .
 
 # Install PHP dependencies
-RUN composer install --no-interaction --prefer-dist
+RUN composer install --no-interaction --prefer-dist --no-scripts
 
 # Set permissions
 RUN chown -R www-data:www-data /app && \
-    chmod -R 755 /app/storage && \
-    chmod -R 755 /app/bootstrap/cache
+    chmod -R 775 /app/storage /app/bootstrap/cache
 
-EXPOSE 8000
+EXPOSE 9000
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+CMD ["php-fpm"]
