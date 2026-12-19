@@ -1,0 +1,1 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Dashboard</title>@vite(['resources/css/app.css'])</head><body class="bg-slate-100"><div class="p-6"><h1 class="text-3xl font-bold">Dashboard</h1><p>{{ auth()->user()->name }} ({{ auth()->user()->role }})</p></div></body></html>
