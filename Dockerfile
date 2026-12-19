@@ -9,7 +9,7 @@ RUN apk add --no-cache \
     git \
     libpng-dev \
     libjpeg-turbo-dev \
-    libfreetype6-dev \
+    freetype-dev \
     postgresql-dev \
     zip \
     unzip
