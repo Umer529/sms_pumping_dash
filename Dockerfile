@@ -1,4 +1,8 @@
-FROM php:8.3-fpm-alpine
+# Alpine 3.20 is pinned because it carries postgresql16-client; newer Alpine
+# ships pg17+, whose pg_restore emits SET transaction_timeout and fails
+# against a Postgres 16 server.
+FROM php:8.3-fpm-alpine3.20
+
 
 WORKDIR /app
 
@@ -6,6 +10,7 @@ WORKDIR /app
 RUN apk add --no-cache \
     build-base \
     autoconf \
+    bash \
     curl \
     git \
     icu-dev \
