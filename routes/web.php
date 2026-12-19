@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\PoolController;
 use App\Http\Controllers\Admin\RangeController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Auth\LoginController;
@@ -21,5 +22,7 @@ Route::middleware('auth')->group(function () {
         Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
         Route::resource('ranges', RangeController::class);
+        Route::get('pool', [PoolController::class, 'index'])->name('pool.index');
+        Route::post('pool', [PoolController::class, 'store'])->name('pool.store');
     });
 });
