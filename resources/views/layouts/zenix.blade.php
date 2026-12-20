@@ -22,18 +22,20 @@
         .sidebar .welcome .clock { font-size: 12px; color: #666; }
         .sidebar .welcome .token { font-size: 11px; color: #777; font-family: Consolas, monospace;
             margin-top: 6px; word-break: break-all; }
-        .sidebar nav a, .sidebar nav summary { display: block; padding: 13px 18px; font-weight: 600;
+        .sidebar nav a { display: block; padding: 13px 18px; font-weight: 600;
             font-size: 13px; text-transform: uppercase; color: #e8f1f8; border-bottom: 1px solid #113a5a;
-            cursor: pointer; list-style: none; position: relative; }
-        .sidebar nav summary::-webkit-details-marker { display: none; }
-        .sidebar nav summary::after { content: "\2935"; position: absolute; right: 16px; }
-        .sidebar nav details[open] > summary::after { content: "\2934"; }
+            cursor: pointer; position: relative; }
+        .sidebar nav .grp-head::after { content: "\2935"; position: absolute; right: 16px; }
+        .sidebar nav .grp.open > .grp-head::after { content: "\2934"; }
         .sidebar nav a.active { background: #ffffff; color: #16486e; }
-        .sidebar nav a:hover:not(.active), .sidebar nav summary:hover { background: #1d5a85; }
-        .sidebar nav details a { background: #0f3553; padding-left: 36px; text-transform: none;
+        .sidebar nav a:hover:not(.active) { background: #1d5a85; }
+        /* Accordion: one group open at a time, sliding open and shut */
+        .sidebar nav .grp-items { max-height: 0; overflow: hidden; transition: max-height .3s ease; }
+        .sidebar nav .grp.open > .grp-items { max-height: 400px; }
+        .sidebar nav .grp-items a { background: #0f3553; padding-left: 36px; text-transform: none;
             font-weight: 500; }
-        .sidebar nav details a.active { background: #ffffff; color: #16486e; }
-        .sidebar nav details a:hover:not(.active) { background: #1d5a85; }
+        .sidebar nav .grp-items a.active { background: #ffffff; color: #16486e; }
+        .sidebar nav .grp-items a:hover:not(.active) { background: #1d5a85; }
         .sidebar nav .icon { display: inline-block; width: 22px; }
 
         .main { margin-left: 250px; min-width: 0; }
@@ -139,32 +141,38 @@
         <nav>
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 <span class="icon">&#128200;</span>Dashboard</a>
-            <details open>
-                <summary><span class="icon">&#128241;</span>IPRN SMS Module</summary>
-                @if ($zxUser->isAdmin())
-                    <a href="{{ route('admin.pool.index') }}" class="{{ request()->routeIs('admin.pool.*') ? 'active' : '' }}">Number Pool</a>
-                @endif
-                <a href="{{ route('numbers.index') }}" class="{{ request()->routeIs('numbers.*') ? 'active' : '' }}">My Numbers</a>
-                @if ($zxUser->isAdmin())
-                    <a href="{{ route('admin.ranges.index') }}" class="{{ request()->routeIs('admin.ranges.*') ? 'active' : '' }}">Number Range</a>
-                @endif
-                <a href="{{ route('allocate.index') }}" class="{{ request()->routeIs('allocate.*') ? 'active' : '' }}">Allocate Numbers</a>
-                @if ($zxUser->hasRole('manager', 'admin'))
-                    <a href="{{ route('unassign.index') }}" class="{{ request()->routeIs('unassign.*') ? 'active' : '' }}">Unassign Numbers</a>
-                @endif
-            </details>
+            <div class="grp {{ request()->routeIs('admin.pool.*', 'numbers.*', 'admin.ranges.*', 'allocate.*', 'unassign.*') ? 'open' : '' }}">
+                <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128241;</span>IPRN SMS Module</a>
+                <div class="grp-items">
+                    @if ($zxUser->isAdmin())
+                        <a href="{{ route('admin.pool.index') }}" class="{{ request()->routeIs('admin.pool.*') ? 'active' : '' }}">Number Pool</a>
+                    @endif
+                    <a href="{{ route('numbers.index') }}" class="{{ request()->routeIs('numbers.*') ? 'active' : '' }}">My Numbers</a>
+                    @if ($zxUser->isAdmin())
+                        <a href="{{ route('admin.ranges.index') }}" class="{{ request()->routeIs('admin.ranges.*') ? 'active' : '' }}">Number Range</a>
+                    @endif
+                    <a href="{{ route('allocate.index') }}" class="{{ request()->routeIs('allocate.*') ? 'active' : '' }}">Allocate Numbers</a>
+                    @if ($zxUser->hasRole('manager', 'admin'))
+                        <a href="{{ route('unassign.index') }}" class="{{ request()->routeIs('unassign.*') ? 'active' : '' }}">Unassign Numbers</a>
+                    @endif
+                </div>
+            </div>
             @if ($zxUser->isAdmin())
-                <details {{ request()->routeIs('admin.smpp.*', 'admin.crapi.*') ? 'open' : '' }}>
-                    <summary><span class="icon">&#128225;</span>SMPP Module</summary>
-                    <a href="{{ route('admin.smpp.index') }}" class="{{ request()->routeIs('admin.smpp.index') ? 'active' : '' }}">SMPP Receive</a>
-                    <a href="{{ route('admin.smpp.send') }}" class="{{ request()->routeIs('admin.smpp.send') ? 'active' : '' }}">SMPP Send</a>
-                    <a href="{{ route('admin.crapi.index') }}" class="{{ request()->routeIs('admin.crapi.*') ? 'active' : '' }}">CR API Connection</a>
-                </details>
-                <details {{ request()->routeIs('admin.http-receive.*', 'admin.http-send.*') ? 'open' : '' }}>
-                    <summary><span class="icon">&#127760;</span>HTTP Module</summary>
-                    <a href="{{ route('admin.http-receive.index') }}" class="{{ request()->routeIs('admin.http-receive.*') ? 'active' : '' }}">HTTP Receive</a>
-                    <a href="{{ route('admin.http-send.index') }}" class="{{ request()->routeIs('admin.http-send.*') ? 'active' : '' }}">HTTP Send</a>
-                </details>
+                <div class="grp {{ request()->routeIs('admin.smpp.*', 'admin.crapi.*') ? 'open' : '' }}">
+                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128225;</span>SMPP Module</a>
+                    <div class="grp-items">
+                        <a href="{{ route('admin.smpp.index') }}" class="{{ request()->routeIs('admin.smpp.index') ? 'active' : '' }}">SMPP Receive</a>
+                        <a href="{{ route('admin.smpp.send') }}" class="{{ request()->routeIs('admin.smpp.send') ? 'active' : '' }}">SMPP Send</a>
+                        <a href="{{ route('admin.crapi.index') }}" class="{{ request()->routeIs('admin.crapi.*') ? 'active' : '' }}">CR API Connection</a>
+                    </div>
+                </div>
+                <div class="grp {{ request()->routeIs('admin.http-receive.*', 'admin.http-send.*') ? 'open' : '' }}">
+                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#127760;</span>HTTP Module</a>
+                    <div class="grp-items">
+                        <a href="{{ route('admin.http-receive.index') }}" class="{{ request()->routeIs('admin.http-receive.*') ? 'active' : '' }}">HTTP Receive</a>
+                        <a href="{{ route('admin.http-send.index') }}" class="{{ request()->routeIs('admin.http-send.*') ? 'active' : '' }}">HTTP Send</a>
+                    </div>
+                </div>
                 <a href="{{ route('admin.settings.edit') }}" class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
                     <span class="icon">&#9881;</span>Settings</a>
             @endif
@@ -210,5 +218,15 @@
         </div>
     </div>
 </div>
+<script>
+    // Sidebar accordion: opening a module group slides the others shut.
+    function zxGroup(head) {
+        const grp = head.parentElement;
+        document.querySelectorAll('.sidebar .grp.open').forEach(g => {
+            if (g !== grp) g.classList.remove('open');
+        });
+        grp.classList.toggle('open');
+    }
+</script>
 </body>
 </html>
