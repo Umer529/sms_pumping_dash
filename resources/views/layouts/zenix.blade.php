@@ -267,6 +267,7 @@
                     $L('Payment Requests', 'payouts.index', 'payouts.*', $earners, 'payments'),
                     $G('Account', 'settings', [
                         $L('My Profile', 'profile.edit', 'profile.*'),
+                        $L('REST API', 'rest-api.index', 'rest-api.*', ['agent', 'manager', 'client']),
                         $L('Audit Log', 'audit.index', 'audit.*'),
                         $L('Settings', 'admin.settings.edit', 'admin.settings.*', ['admin']),
                     ]),

@@ -65,6 +65,7 @@ Route::middleware('auth')->group(function () {
     // Own traffic. Admins have the full reports under the SMS Module instead.
     Route::middleware('role:agent,manager,client')->group(function () {
         Route::get('my-sms', [App\Http\Controllers\MySmsController::class, 'index'])->name('my-sms.index');
+        Route::view('rest-api', 'rest-api.index')->name('rest-api.index');
     });
 
     // Agent self-service: ask for numbers, ask to be paid.
