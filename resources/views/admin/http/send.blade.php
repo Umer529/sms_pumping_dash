@@ -9,7 +9,10 @@
         <p><strong>Giving HTTP to a customer.</strong> The mirror image of receiving.</p>
         <ol style="color:#444">
             <li>They give you <strong>their URL</strong>. You add it below and pick whose traffic to push.</li>
-            <li>You give them <strong>our IP</strong> &mdash; they whitelist it.</li>
+            <li>You give them <strong>our IP</strong>
+                @php($zxIp = \App\Models\Setting::get('public_ip'))
+                @if ($zxIp)(<span class="code-chip">{{ $zxIp }}</span>)@endif
+                &mdash; they whitelist it.</li>
         </ol>
         <p class="hint" style="color:#888; margin-bottom:0">Every SMS for the selected account is pushed to their URL as it arrives.</p>
     </div>

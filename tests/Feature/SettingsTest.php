@@ -62,6 +62,30 @@ class SettingsTest extends TestCase
         $this->assertSame('EUR', Setting::get('currency'));
     }
 
+    public function test_defaults_feed_the_new_range_form(): void
+    {
+        Setting::put('test_numbers_per_range', '10');
+        Setting::put('max_per_agent_per_range', '77');
+
+        $html = $this->actingAs(User::factory()->admin()->create())
+            ->get(route('admin.ranges.create'))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('name="test_number_count" value="10"', $html);
+        $this->assertStringContainsString('name="max_per_agent" value="77"', $html);
+    }
+
+    public function test_public_ip_shows_on_the_http_send_page(): void
+    {
+        Setting::put('public_ip', '203.0.113.9');
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get(route('admin.http-send.index'))
+            ->assertOk()
+            ->assertSee('203.0.113.9');
+    }
+
     public function test_non_admin_cannot_reach_settings(): void
     {
         $this->actingAs(User::factory()->agent()->create())

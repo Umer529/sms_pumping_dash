@@ -107,7 +107,7 @@
                     <p class="hint3">Messages beyond the cap are recorded as FAILED and are not billed.</p>
 
                     <label class="f">Test numbers per range</label>
-                    <input type="number" min="0" name="test_number_count" value="{{ old('test_number_count', $range?->test_number_count ?? 3) }}" required>
+                    <input type="number" min="0" name="test_number_count" value="{{ old('test_number_count', $range?->test_number_count ?? \App\Models\Setting::get('test_numbers_per_range', '3')) }}" required>
                     <p class="hint3">Picked automatically as SMS Test Panel numbers when numbers are added to the pool.</p>
 
                     <div class="subhead">Agent Self-Allocation</div>
@@ -121,8 +121,9 @@
                         instead of allocating numbers.</p>
 
                     <label class="f">Max numbers per agent</label>
-                    <input type="number" min="0" name="max_per_agent" value="{{ old('max_per_agent', $range?->max_per_agent ?? 0) }}">
-                    <p class="hint3">Ceiling for one agent in this range. 0 uses no per-range ceiling.</p>
+                    <input type="number" min="0" name="max_per_agent" value="{{ old('max_per_agent', $range?->max_per_agent ?? \App\Models\Setting::get('max_per_agent_per_range', '50')) }}">
+                    <p class="hint3">Ceiling for one agent in this range. 0 uses no per-range ceiling.
+                        New ranges start from the default in Settings.</p>
 
                     <label class="f">Memo Text</label>
                     <textarea name="memo" rows="4" placeholder="No Payout for UK CLI">{{ old('memo', $range?->memo) }}</textarea>

@@ -46,7 +46,8 @@ download their numbers or CDR.</p>
                     <input type="text" name="settings[favicon_url]" value="{{ $settings['favicon_url'] ?? '' }}"></div>
                 <div class="row2"><label>Theme</label>
                     <select name="settings[theme]" style="max-width:220px">
-                        @foreach (['blue' => 'Blue', 'dark' => 'Dark'] as $v => $label)
+                        {{-- Only Blue exists; nothing renders a second theme yet. --}}
+                        @foreach (['blue' => 'Blue'] as $v => $label)
                             <option value="{{ $v }}" @selected(($settings['theme'] ?? 'blue') === $v)>{{ $label }}</option>
                         @endforeach
                     </select></div>
@@ -67,12 +68,12 @@ download their numbers or CDR.</p>
                     <span style="display:flex;gap:8px;align-items:center">
                         <input type="color" name="settings[login_box_colour]" value="{{ $settings['login_box_colour'] ?? '#ffffff' }}">
                         <input type="color" name="settings[login_box_text_colour]" value="{{ $settings['login_box_text_colour'] ?? '#333333' }}">
-                        <small class="hint">Box colour and its text colour.</small>
+                        <small class="hint">Box colour and its text colour. <a href="{{ route('login') }}" target="_blank">Preview the login page</a> after saving.</small>
                     </span></div>
                 <div class="row2"><label>Title colour</label>
                     <span style="display:flex;gap:8px;align-items:center">
                         <input type="color" name="settings[login_title_colour]" value="{{ $settings['login_title_colour'] ?? '#333333' }}">
-                        <small class="hint">Colour of the heading on the login page.</small>
+                        <small class="hint">Colour of the &quot;Please sign in to continue&quot; heading on the login page.</small>
                     </span></div>
 
                 <div class="sec">Download file names</div>
@@ -98,7 +99,7 @@ download their numbers or CDR.</p>
                             @endforeach
                         </select>
                         <select name="settings[per_page]">
-                            @foreach ([25, 50, 100] as $pp)
+                            @foreach ([25, 50, 100, 500, 1000] as $pp)
                                 <option value="{{ $pp }}" @selected((int) ($settings['per_page'] ?? 25) === $pp)>{{ $pp }} per page</option>
                             @endforeach
                         </select>
@@ -108,14 +109,14 @@ download their numbers or CDR.</p>
                     <small class="hint">Minimum amount an agent can request for payout (in default currency).</small></span></div>
                 <div class="row2"><label>Test numbers per range</label>
                     <span><select name="settings[test_numbers_per_range]" style="max-width:220px">
-                        @foreach (range(0, 5) as $n)
-                            <option value="{{ $n }}" @selected((int) ($settings['test_numbers_per_range'] ?? 3) === $n)>{{ $n }} number(s)</option>
+                        @foreach ([0, 1, 2, 3, 4, 5, 10] as $n)
+                            <option value="{{ $n }}" @selected((int) ($settings['test_numbers_per_range'] ?? 3) === $n)>{{ $n === 0 ? 'Disabled' : $n . ' number(s)' }}</option>
                         @endforeach
                     </select>
-                    <small class="hint">How many numbers of each range are picked automatically as test numbers when you add numbers to the pool.</small></span></div>
+                    <small class="hint">How many numbers of each range are picked automatically as SMS Test Panel numbers when you add numbers to the pool.</small></span></div>
                 <div class="row2"><label>Max numbers per agent, per range</label>
                     <span><input type="number" name="settings[max_per_agent_per_range]" value="{{ $settings['max_per_agent_per_range'] ?? 50 }}" style="max-width:220px">
-                    <small class="hint">Default ceiling when an agent requests numbers itself.</small></span></div>
+                    <small class="hint">Default ceiling when an agent requests numbers itself. A range can override this on its own edit form.</small></span></div>
                 <div class="row2"><label>Request batch sizes</label>
                     <span><input type="text" name="settings[request_batch_sizes]" value="{{ $settings['request_batch_sizes'] ?? '' }}" placeholder="5,10,20,30,40,50,100">
                     <small class="hint">Comma-separated choices in the agent's Request Numbers dropdown.</small></span></div>
