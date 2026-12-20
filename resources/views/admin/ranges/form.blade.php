@@ -127,6 +127,15 @@
                     <label class="f">Memo Text</label>
                     <textarea name="memo" rows="4" placeholder="No Payout for UK CLI">{{ old('memo', $range?->memo) }}</textarea>
 
+                    <label class="f">CLI Limits List</label>
+                    <select name="cli_list_id">
+                        <option value="">None</option>
+                        @foreach ($cliLists as $list)
+                            <option value="{{ $list->id }}" @selected(old('cli_list_id', $range?->cli_list_id) == $list->id)>{{ $list->name }}</option>
+                        @endforeach
+                    </select>
+                    <p class="hint3">Blocks payout for CLIs on the chosen list.</p>
+
                     <label class="f">Test Number</label>
                     <input type="text" name="test_number" value="{{ old('test_number', $range?->test_number) }}" placeholder="93701306190" maxlength="20">
 

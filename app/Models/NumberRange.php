@@ -51,6 +51,7 @@ class NumberRange extends Model
         'test_number',
         'default_term',
         'connection_id',
+        'cli_list_id',
         'allow_self_alloc',
         'max_per_agent',
         'disabled_terms',
@@ -101,6 +102,11 @@ class NumberRange extends Model
     public function numbers(): HasMany
     {
         return $this->hasMany(Number::class, 'range_id');
+    }
+
+    public function cliList(): BelongsTo
+    {
+        return $this->belongsTo(CliList::class);
     }
 
     /** Label for lists: country + prefix */

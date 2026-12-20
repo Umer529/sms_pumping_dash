@@ -46,6 +46,7 @@ class RangeRequest extends FormRequest
             'test_number' => ['nullable', 'string', 'max:20'],
             'default_term' => ['nullable', 'in:' . implode(',', array_keys(\App\Models\NumberRange::TERMS))],
             'connection_id' => ['nullable', 'integer', 'exists:connections,id'],
+            'cli_list_id' => ['nullable', 'integer', 'exists:cli_lists,id'],
             'allow_self_alloc' => ['nullable', 'boolean'],
             'max_per_agent' => ['nullable', 'integer', 'min:0'],
             // The form posts the ticked (offered) terms; the controller stores the inverse.

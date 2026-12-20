@@ -40,6 +40,7 @@ class RangeController extends Controller
         return view('admin.ranges.form', [
             'range' => null,
             'connections' => \App\Models\Connection::orderBy('name')->get(['id', 'name', 'kind']),
+            'cliLists' => \App\Models\CliList::orderBy('name')->get(['id', 'name']),
         ]);
     }
 
@@ -72,6 +73,7 @@ class RangeController extends Controller
         return view('admin.ranges.form', [
             'range' => $range,
             'connections' => \App\Models\Connection::orderBy('name')->get(['id', 'name', 'kind']),
+            'cliLists' => \App\Models\CliList::orderBy('name')->get(['id', 'name']),
         ]);
     }
 

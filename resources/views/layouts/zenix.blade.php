@@ -141,7 +141,7 @@
         <nav>
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 <span class="icon">&#128200;</span>Dashboard</a>
-            <div class="grp {{ request()->routeIs('admin.pool.*', 'numbers.*', 'admin.ranges.*', 'allocate.*', 'unassign.*') ? 'open' : '' }}">
+            <div class="grp {{ request()->routeIs('admin.pool.*', 'numbers.*', 'admin.ranges.*', 'allocate.*', 'unassign.*', 'admin.cli-lists.*') ? 'open' : '' }}">
                 <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128241;</span>IPRN SMS Module</a>
                 <div class="grp-items">
                     @if ($zxUser->isAdmin())
@@ -154,6 +154,9 @@
                     <a href="{{ route('allocate.index') }}" class="{{ request()->routeIs('allocate.*') ? 'active' : '' }}">Allocate Numbers</a>
                     @if ($zxUser->hasRole('manager', 'admin'))
                         <a href="{{ route('unassign.index') }}" class="{{ request()->routeIs('unassign.*') ? 'active' : '' }}">Unassign Numbers</a>
+                    @endif
+                    @if ($zxUser->isAdmin())
+                        <a href="{{ route('admin.cli-lists.index') }}" class="{{ request()->routeIs('admin.cli-lists.*') ? 'active' : '' }}">CLI Limits</a>
                     @endif
                 </div>
             </div>

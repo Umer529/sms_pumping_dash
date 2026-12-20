@@ -15,6 +15,7 @@ class SmsIngestService
     private string $msisdn;
     private string $message;
     private ?int $rangeId = null;
+    private ?NumberRange $range = null;
 
     public function __construct(string $msisdn, string $message)
     {
@@ -60,7 +61,7 @@ class SmsIngestService
 
     private function checkCap(): void
     {
-        $range = NumberRange::find($this->rangeId);
+        $range = $this->range = NumberRange::with('cliList')->find($this->rangeId);
 
         if (!$range) {
             $this->rangeId = null;
@@ -86,16 +87,21 @@ class SmsIngestService
             ->where('msisdn', $this->msisdn)
             ->first();
 
+        // A CLI on the range's limit list still delivers but earns nothing.
+        $blocked = (bool) $this->range?->cliList?->blocks($operatorRef);
+
         SmsMessage::create([
             'msisdn' => $this->msisdn,
             'cli' => $operatorRef,
             'message' => mb_substr($this->message, 0, 160),
             'source' => 'http',
             'status' => 'delivered',
+            'reject_reason' => $blocked ? 'cli_blocked' : null,
             'range_id' => $this->rangeId,
             'number_id' => $number?->id,
             'agent_id' => $number?->assigned_agent_id,
             'client_id' => $number?->assigned_client_id,
+            'agent_payout' => $blocked ? 0 : (float) ($number?->agent_payout ?? 0),
             'received_at' => now(),
         ]);
 

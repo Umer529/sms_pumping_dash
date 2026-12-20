@@ -47,6 +47,11 @@ Route::middleware('auth')->group(function () {
     Route::post('profile/token', [App\Http\Controllers\ProfileController::class, 'regenerateToken'])->name('profile.token');
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('cli-lists', [App\Http\Controllers\Admin\CliListController::class, 'index'])->name('cli-lists.index');
+        Route::post('cli-lists', [App\Http\Controllers\Admin\CliListController::class, 'store'])->name('cli-lists.store');
+        Route::put('cli-lists/{cliList}', [App\Http\Controllers\Admin\CliListController::class, 'update'])->name('cli-lists.update');
+        Route::delete('cli-lists/{cliList}', [App\Http\Controllers\Admin\CliListController::class, 'destroy'])->name('cli-lists.destroy');
+
         Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
         Route::post('settings/upload', [SettingController::class, 'upload'])->name('settings.upload');
