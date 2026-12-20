@@ -22,7 +22,8 @@ Route::post('/logout', [LoginController::class, 'destroy'])
     ->name('logout');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/', fn () => view('welcome'))->name('dashboard');
+    Route::get('/', [App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
+    Route::redirect('/dashboard', '/');
 
     Route::get('numbers', [App\Http\Controllers\NumberController::class, 'index'])->name('numbers.index');
     Route::post('numbers/export', [App\Http\Controllers\NumberController::class, 'export'])->name('numbers.export');
