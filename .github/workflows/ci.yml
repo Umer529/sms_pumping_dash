@@ -7,18 +7,32 @@ jobs:
       postgres:
         image: postgres:16
         env:
+          POSTGRES_USER: zenix
           POSTGRES_PASSWORD: zenix
-          POSTGRES_DB: zenix
+          POSTGRES_DB: zenix_test
+        ports:
+          - 5432:5432
         options: >-
           --health-cmd pg_isready
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
     steps:
-      - uses: actions/checkout@v3
-      - uses: php-actions/setup-php@v1
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.3
-      - run: composer install
-      - run: php artisan migrate --force
-      - run: php artisan test
+          php-version: '8.3'
+          extensions: pdo_pgsql, pcntl, sockets
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Generate test app key
+        run: echo "APP_KEY=$(php artisan key:generate --show)" >> "$GITHUB_ENV"
+      - name: Run tests
+        run: php vendor/bin/phpunit
+        env:
+          DB_CONNECTION: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: zenix_test
+          DB_USERNAME: zenix
+          DB_PASSWORD: zenix
