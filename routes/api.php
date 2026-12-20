@@ -20,6 +20,12 @@ Route::prefix('v1')->name('api.v1.')
         Route::get('stats', 'stats')->name('stats');
     });
 
+// WhatsApp daemon bridge, guarded by the X-Bot-Secret shared secret.
+Route::prefix('internal/wa')->controller(App\Http\Controllers\Api\WaBridgeController::class)->group(function () {
+    Route::post('sync', 'sync')->name('api.wa.sync');
+    Route::post('message', 'message')->name('api.wa.message');
+});
+
 // The URL providers are given. GET and POST (JSON or form) behave the same.
 Route::match(['get', 'post'], '/apis', [HttpReceiveController::class, 'store'])
     ->middleware('App\Http\Middleware\WhitelistProviderIp')

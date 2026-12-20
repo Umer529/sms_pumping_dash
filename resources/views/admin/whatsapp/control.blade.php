@@ -58,6 +58,20 @@
                         try again tomorrow.&rdquo; Allowed: 0&ndash;10000.</div>
                 </div>
             </div>
+            <div class="ctl-row">
+                <label>Self-Signup: Manager For New Agents</label>
+                <div>
+                    <select name="wa_signup_manager_id" style="width:220px">
+                        <option value="">&mdash; signup closed &mdash;</option>
+                        @foreach ($managers as $id => $username)
+                            <option value="{{ $id }}" @selected((string) old('wa_signup_manager_id', $signupManager) === (string) $id)>{{ $username }}</option>
+                        @endforeach
+                    </select>
+                    <div class="ctl-hint">Someone whose phone is not linked to an account can send
+                        &ldquo;REGISTER Their Name&rdquo;. The bot creates a <strong>disabled</strong> agent under this
+                        manager; it can log in and use the bot only after an admin enables it.</div>
+                </div>
+            </div>
             <div style="margin-top:8px">
                 <button class="zx-btn blue">Save / Update Settings</button>
                 <a href="{{ route('admin.whatsapp.index') }}" class="zx-btn gray">Back to Connection</a>

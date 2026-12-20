@@ -139,6 +139,22 @@ services:
       redis:
         condition: service_healthy
 
+  # WhatsApp bot (Baileys linked device). Talks to the app only through
+  # nginx with WA_BOT_SECRET; its session lives in the wa_auth volume.
+  wa:
+    build: ./wa-bot
+    container_name: sms_wa
+    restart: unless-stopped
+    environment:
+      LARAVEL_URL: http://nginx
+      WA_BOT_SECRET: ${WA_BOT_SECRET:-}
+    volumes:
+      - wa_auth:/data
+    networks:
+      - sms_network
+    depends_on:
+      - nginx
+
   nginx:
     image: nginx:alpine
     container_name: sms_nginx
@@ -155,6 +171,7 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  wa_auth:
 
 networks:
   sms_network:

@@ -211,12 +211,14 @@ class AccountManagementTest extends TestCase
         $this->actingAs($this->admin)
             ->post(route('admin.whatsapp.pair'), ['phone' => '923001234567'])
             ->assertRedirect();
-        $this->assertSame(8, strlen((string) Setting::get('wa_pairing_code')));
+        $this->assertNotNull(Setting::get('wa_pair_request'));
 
+        // Logout supersedes a pending pairing.
         $this->actingAs($this->admin)
             ->post(route('admin.whatsapp.reset'))
             ->assertRedirect();
-        $this->assertNull(Setting::get('wa_pairing_code'));
+        $this->assertNull(Setting::get('wa_pair_request'));
+        $this->assertNotNull(Setting::get('wa_reset_request'));
     }
 
     public function test_allocation_respects_per_request_ceiling(): void

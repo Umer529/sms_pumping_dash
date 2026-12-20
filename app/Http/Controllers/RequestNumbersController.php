@@ -62,18 +62,7 @@ class RequestNumbersController extends Controller
 
         $range = NumberRange::where('active', true)->findOrFail($data['range_id']);
 
-        // Self-service ceiling. Admin and manager allocation is not capped here.
-        $cap = $range->max_per_agent > 0
-            ? (int) $range->max_per_agent
-            : (int) Setting::get('max_per_agent_per_range', '50');
-
-        $held = (int) DB::table('numbers')
-            ->where('range_id', $range->id)
-            ->where('assigned_agent_id', $agent->id)
-            ->whereIn('status', ['assigned', 'in_use'])
-            ->count();
-
-        $headroom = $cap > 0 ? max(0, $cap - $held) : (int) $data['count'];
+        [$cap, $held, $headroom] = AllocationService::selfServiceHeadroom($range, $agent, (int) $data['count']);
 
         if ($headroom === 0) {
             return back()->withErrors(

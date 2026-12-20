@@ -26,22 +26,26 @@
 @endpush
 
 @section('content')
+@php
+    $st = $state['status'] ?? null;
+    $code = $st === 'pairing' ? ($state['code'] ?? null) : null;
+@endphp
 <div class="panel">
     <div class="head">WhatsApp Bot &mdash; Connection
         <span class="wa-tabs">
             <a href="{{ route('admin.whatsapp.index') }}" class="on">Connection</a>
             <a href="{{ route('admin.whatsapp.control') }}">Bot Control</a>
-            <span class="wa-state">Disconnected</span>
+            <span class="wa-state {{ $st === 'open' ? 'on' : '' }}">{{ $st === 'open' ? 'Connected' : 'Disconnected' }}</span>
         </span>
     </div>
     <div class="body wa-grid">
         <div>
             <table class="kv">
-                <tr><td>Bot number</td><td>{{ $botPhone ? '+' . $botPhone : '— not connected —' }}</td></tr>
-                <tr><td>Daemon</td><td>unreachable</td></tr>
-                <tr><td>Connection</td><td>unreachable</td></tr>
-                <tr><td>Started</td><td>&mdash;</td></tr>
-                <tr><td>Last error</td><td style="color:#d9534f">fetch failed</td></tr>
+                <tr><td>Bot number</td><td>{{ ! empty($state['me']) ? '+' . $state['me'] : '— not connected —' }}</td></tr>
+                <tr><td>Daemon</td><td>{{ $state ? 'running (seen ' . \Illuminate\Support\Carbon::parse($state['seen_at'])->diffForHumans() . ')' : 'unreachable' }}</td></tr>
+                <tr><td>Connection</td><td>{{ $st ? str_replace('_', ' ', $st) : 'unreachable' }}</td></tr>
+                <tr><td>Started</td><td>{{ ! empty($state['started_at']) ? \Illuminate\Support\Carbon::parse($state['started_at'])->format('Y-m-d H:i:s') : '—' }}</td></tr>
+                <tr><td>Last error</td><td style="color:#d9534f">{{ $state ? ($state['error'] ?? '—') : 'no heartbeat from the sms_wa container' }}</td></tr>
             </table>
             <form method="POST" action="{{ route('admin.whatsapp.pair') }}" class="zx-form" style="margin-top:14px">
                 @csrf
@@ -60,8 +64,14 @@
         </div>
         <div class="pair-box">
             <div class="label">PAIRING CODE</div>
-            @if ($pairingCode)
-                <div class="code">{{ $pairingCode }}</div>
+            @if ($code)
+                <div class="code">{{ $code }}</div>
+                <div class="wa-hint">Codes expire after about a minute &mdash; generate a new one if it is refused.</div>
+            @elseif ($pending)
+                <div class="dots">&bull; &bull; &bull; &bull; &bull; &bull; &bull; &bull;</div>
+                <div class="wa-hint">Waiting for the bot daemon&hellip;</div>
+            @elseif ($st === 'open')
+                <div class="wa-hint" style="color:#15803d;font-weight:600">Linked. Use Logout / Reset to pair another number.</div>
             @else
                 <div class="dots">&bull; &bull; &bull; &bull; &bull; &bull; &bull; &bull;</div>
                 <div class="wa-hint">Enter a number and click Generate.</div>
@@ -114,4 +124,7 @@
     <div class="zx-empty" style="font-size:12px">Agent accounts carry balance and allocation rights &mdash;
         review bot-created accounts and disable self-signup on the Bot Control page once onboarding is done.</div>
 </div>
+@if ($pending || $st === 'pairing' || $st === 'connecting')
+    <script>setTimeout(() => location.reload(), 4000);</script>
+@endif
 @endsection

@@ -1,0 +1,16 @@
+{
+  "name": "zenix-wa-bot",
+  "private": true,
+  "type": "module",
+  "description": "WhatsApp bot daemon: relays messages between WhatsApp (Baileys) and the Laravel app",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.2.4",
+    "pino": "^9.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

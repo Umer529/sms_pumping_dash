@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // Shared secret the WhatsApp daemon (wa-bot/) sends as X-Bot-Secret.
+    'wa_bot' => [
+        'secret' => env('WA_BOT_SECRET'),
+    ],
+
 ];

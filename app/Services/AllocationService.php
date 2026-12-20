@@ -36,6 +36,28 @@ class AllocationService
         }
     }
 
+    /**
+     * Self-service ceiling (web Request Numbers and the WhatsApp bot): the
+     * range's own max_per_agent, or max_per_agent_per_range when it has none.
+     * Admin and manager allocation is not capped by this.
+     *
+     * @return array{0:int,1:int,2:int} [cap, held, headroom]
+     */
+    public static function selfServiceHeadroom(NumberRange $range, User $agent, int $wanted): array
+    {
+        $cap = $range->max_per_agent > 0
+            ? (int) $range->max_per_agent
+            : (int) Setting::get('max_per_agent_per_range', '50');
+
+        $held = (int) DB::table('numbers')
+            ->where('range_id', $range->id)
+            ->where('assigned_agent_id', $agent->id)
+            ->whereIn('status', ['assigned', 'in_use'])
+            ->count();
+
+        return [$cap, $held, $cap > 0 ? max(0, $cap - $held) : $wanted];
+    }
+
     public function allocate(): int
     {
         return DB::transaction(fn () => $this->doAllocate());
