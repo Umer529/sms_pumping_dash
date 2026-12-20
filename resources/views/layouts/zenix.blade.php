@@ -161,6 +161,18 @@
                 </div>
             </div>
             @if ($zxUser->isAdmin())
+                <div class="grp {{ request()->routeIs('admin.managers.*', 'admin.agents.*', 'admin.performance.*', 'admin.test-accounts.*', 'admin.clients.*', 'admin.whatsapp.*') ? 'open' : '' }}">
+                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128101;</span>Account Management</a>
+                    <div class="grp-items">
+                        <a href="{{ route('admin.managers.index') }}" class="{{ request()->routeIs('admin.managers.*') ? 'active' : '' }}">Manage Manager</a>
+                        <a href="{{ route('admin.agents.index') }}" class="{{ request()->routeIs('admin.agents.*') ? 'active' : '' }}">Manage Agent</a>
+                        <a href="{{ route('admin.performance.index') }}" class="{{ request()->routeIs('admin.performance.*') ? 'active' : '' }}">Agent Performance</a>
+                        <a href="{{ route('admin.test-accounts.index') }}" class="{{ request()->routeIs('admin.test-accounts.*') ? 'active' : '' }}">Test Account Management</a>
+                        <a href="{{ route('admin.clients.index') }}" class="{{ request()->routeIs('admin.clients.*') ? 'active' : '' }}">Client Accounts</a>
+                        <a href="{{ route('admin.whatsapp.index') }}" class="{{ request()->routeIs('admin.whatsapp.index') ? 'active' : '' }}">Manage WhatsApp Bot</a>
+                        <a href="{{ route('admin.whatsapp.control') }}" class="{{ request()->routeIs('admin.whatsapp.control') ? 'active' : '' }}">Bot Control</a>
+                    </div>
+                </div>
                 <div class="grp {{ request()->routeIs('admin.smpp.*', 'admin.crapi.*') ? 'open' : '' }}">
                     <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128225;</span>SMPP Module</a>
                     <div class="grp-items">

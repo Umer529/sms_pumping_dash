@@ -1,0 +1,117 @@
+@extends('layouts.zenix')
+
+@section('title', 'WhatsApp Bot')
+
+@push('styles')
+    <style>
+        .wa-tabs { float: right; display: flex; gap: 4px; align-items: center; }
+        .wa-tabs a { padding: 6px 14px; border-radius: 3px 3px 0 0; text-decoration: none;
+            background: #eee; color: #333; font-weight: 600; font-size: 12px; }
+        .wa-tabs a.on { background: #2a7cc3; color: #fff; }
+        .wa-state { background: #d9534f; color: #fff; padding: 4px 12px; border-radius: 3px;
+            font-weight: 700; font-size: 11px; }
+        .wa-state.on { background: #3f9c35; }
+        .wa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+        @media (max-width: 1100px) { .wa-grid { grid-template-columns: 1fr; } }
+        .kv td:first-child { font-weight: 600; width: 35%; }
+        .pair-box { border: 2px dashed #bbb; border-radius: 6px; padding: 28px; text-align: center; color: #999; }
+        .pair-box .label { letter-spacing: 2px; font-weight: 600; margin-bottom: 14px; }
+        .pair-box .code { font-size: 28px; letter-spacing: 10px; font-family: Consolas, monospace; color: #16486e; font-weight: 700; }
+        .pair-box .dots { font-size: 22px; letter-spacing: 14px; }
+        .wa-hint { color: #888; font-size: 12px; margin-top: 8px; }
+        .wa-chip { background: #f6e8e8; color: #c0392b; font-family: Consolas, monospace;
+            font-size: 11px; padding: 2px 8px; border-radius: 3px; }
+        .role-chip { background: #999; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 3px; }
+    </style>
+@endpush
+
+@section('content')
+<div class="panel">
+    <div class="head">WhatsApp Bot &mdash; Connection
+        <span class="wa-tabs">
+            <a href="{{ route('admin.whatsapp.index') }}" class="on">Connection</a>
+            <a href="{{ route('admin.whatsapp.control') }}">Bot Control</a>
+            <span class="wa-state">&#128683; Disconnected</span>
+        </span>
+    </div>
+    <div class="body wa-grid">
+        <div>
+            <table class="kv">
+                <tr><td>Bot number</td><td>{{ $botPhone ? '+' . $botPhone : '— not connected —' }}</td></tr>
+                <tr><td>Daemon</td><td>unreachable</td></tr>
+                <tr><td>Connection</td><td>unreachable</td></tr>
+                <tr><td>Started</td><td>&mdash;</td></tr>
+                <tr><td>Last error</td><td style="color:#d9534f">fetch failed</td></tr>
+            </table>
+            <form method="POST" action="{{ route('admin.whatsapp.pair') }}" class="zx-form" style="margin-top:14px">
+                @csrf
+                <label class="f">Bot phone number (country code, digits only)</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+                    <input type="text" name="phone" value="{{ old('phone', $botPhone) }}" placeholder="e.g. 923001234567"
+                           style="flex:1;min-width:200px" required>
+                    <button class="zx-btn blue">Generate Pairing Code</button>
+                    <button class="zx-btn red" form="wa-reset">Logout / Reset Session</button>
+                </div>
+            </form>
+            <form id="wa-reset" method="POST" action="{{ route('admin.whatsapp.reset') }}"
+                  onsubmit="return confirm('Reset the bot session?')">@csrf</form>
+            <div class="wa-hint">Open WhatsApp on that phone &rarr; Linked Devices &rarr; <em>Link with phone
+                number</em>, then enter the 8-digit code below. No QR scan needed.</div>
+        </div>
+        <div class="pair-box">
+            <div class="label">PAIRING CODE</div>
+            @if ($pairingCode)
+                <div class="code">{{ $pairingCode }}</div>
+            @else
+                <div class="dots">&bull; &bull; &bull; &bull; &bull; &bull; &bull; &bull;</div>
+                <div class="wa-hint">Enter a number and click Generate.</div>
+            @endif
+        </div>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="head">WhatsApp-Linked Accounts</div>
+    @if ($linked->isEmpty())
+        <div class="zx-empty">No accounts have a phone number linked yet.</div>
+    @else
+        <table>
+            <tr><th>#</th><th>Username</th><th>Role</th><th>Name</th><th>Phone</th><th>Status</th><th>Created</th></tr>
+            @foreach ($linked as $u)
+                <tr>
+                    <td>{{ $loop->iteration }}</td>
+                    <td style="font-weight:600">{{ $u->username }}</td>
+                    <td><span class="role-chip">{{ $u->role }}</span></td>
+                    <td>{{ $u->name }}</td>
+                    <td>{{ $u->phone }}</td>
+                    <td>{{ ucfirst($u->status) }}</td>
+                    <td>{{ $u->created_at?->format('Y-m-d H:i:s') }}</td>
+                </tr>
+            @endforeach
+        </table>
+    @endif
+</div>
+
+<div class="panel">
+    <div class="head">Accounts Auto-Created by the Bot</div>
+    @if ($autoCreated->isEmpty())
+        <div class="zx-empty">The bot has not created any accounts yet.</div>
+    @else
+        <table>
+            <tr><th>#</th><th>Username</th><th>Name</th><th>Phone</th><th>Status</th><th>Created</th></tr>
+            @foreach ($autoCreated as $u)
+                <tr>
+                    <td>{{ $loop->iteration }}</td>
+                    <td><span class="wa-chip">{{ $u->username }}</span></td>
+                    <td>{{ $u->name }}</td>
+                    <td>{{ $u->phone }}</td>
+                    <td>{{ ucfirst($u->status) }}</td>
+                    <td>{{ $u->created_at?->format('Y-m-d H:i:s') }}</td>
+                </tr>
+            @endforeach
+        </table>
+    @endif
+    <div class="zx-empty" style="font-size:12px">Agent accounts carry balance and allocation rights &mdash;
+        review bot-created accounts and disable self-signup on the Bot Control page once onboarding is done.</div>
+</div>
+@endsection

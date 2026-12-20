@@ -34,6 +34,7 @@ class User extends Authenticatable
         'currency',
         'api_token',
         'status',
+        'created_via',
     ];
 
     protected $hidden = [

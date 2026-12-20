@@ -11,9 +11,10 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Allocate numbers to agents with pessimistic locking and dual caps:
- * daily_limit per range, weekly_limit per agent globally, plus the
- * range's optional max_per_agent ceiling. Stamps each number with the
+ * Allocate numbers to agents with pessimistic locking and layered caps:
+ * daily_limit per range, a daily per-agent total across all ranges, a
+ * per-request hard ceiling (both editable on the Bot Control page), plus
+ * the range's optional max_per_agent ceiling. Stamps each number with the
  * payment term and payout, and records the allocation (with its msisdn
  * list) for the downloadable .txt file.
  */
@@ -60,17 +61,28 @@ class AllocationService
             throw new AllocationLimitReached($this->requested, 0, 'Daily limit reached.');
         }
 
-        // Check weekly cap on agent
-        $weekStart = now()->startOfWeek();
-        $allocatedThisWeek = NumberAllocation::where('agent_id', $this->agent->id)
-            ->where('allocated_at', '>=', $weekStart)
+        // Daily cap per agent across every range (resets at 00:00). The
+        // WhatsApp bot and the web panel share this counter.
+        $allocatedTodayByAgent = NumberAllocation::where('agent_id', $this->agent->id)
+            ->where('allocated_at', '>=', now()->startOfDay())
             ->sum('given');
 
-        $weeklyLimit = Setting::get('daily_max_per_agent', '1000');
-        $weeklyAvailable = max(0, (int) $weeklyLimit - $allocatedThisWeek);
+        $dailyAgentLimit = (int) Setting::get('daily_max_per_agent', '1000');
+        $dailyAgentAvailable = max(0, $dailyAgentLimit - $allocatedTodayByAgent);
 
-        // Apply both caps
-        $toAllocate = min($this->requested, $available, $weeklyAvailable);
+        if ($dailyAgentAvailable === 0) {
+            throw new AllocationLimitReached(
+                $this->requested,
+                0,
+                'Daily total limit reached. You cannot exceed your daily allocation limit across all ranges.'
+            );
+        }
+
+        // Hard ceiling on how many numbers one request may take out of a range
+        $perRequestCap = (int) Setting::get('wa_max_alloc_per_request', '300');
+
+        // Apply all caps
+        $toAllocate = min($this->requested, $available, $dailyAgentAvailable, max(1, $perRequestCap));
 
         // Range-level ceiling for one agent, when set
         if ($range->max_per_agent > 0) {

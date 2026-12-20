@@ -47,6 +47,38 @@ Route::middleware('auth')->group(function () {
     Route::post('profile/token', [App\Http\Controllers\ProfileController::class, 'regenerateToken'])->name('profile.token');
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('accounts/managers', [App\Http\Controllers\Admin\ManagerController::class, 'index'])->name('managers.index');
+        Route::post('accounts/managers', [App\Http\Controllers\Admin\ManagerController::class, 'store'])->name('managers.store');
+        Route::post('accounts/managers/assign', [App\Http\Controllers\Admin\ManagerController::class, 'assign'])->name('managers.assign');
+        Route::put('accounts/managers/{user}/password', [App\Http\Controllers\Admin\ManagerController::class, 'password'])->name('managers.password');
+        Route::patch('accounts/managers/{user}/toggle', [App\Http\Controllers\Admin\ManagerController::class, 'toggle'])->name('managers.toggle');
+        Route::delete('accounts/managers/{user}', [App\Http\Controllers\Admin\ManagerController::class, 'destroy'])->name('managers.destroy');
+
+        Route::get('accounts/agents', [App\Http\Controllers\Admin\AgentAccountController::class, 'index'])->name('agents.index');
+        Route::get('accounts/agents/add', [App\Http\Controllers\Admin\AgentAccountController::class, 'create'])->name('agents.create');
+        Route::post('accounts/agents', [App\Http\Controllers\Admin\AgentAccountController::class, 'store'])->name('agents.store');
+        Route::get('accounts/agents/{user}/edit', [App\Http\Controllers\Admin\AgentAccountController::class, 'edit'])->name('agents.edit');
+        Route::put('accounts/agents/{user}', [App\Http\Controllers\Admin\AgentAccountController::class, 'update'])->name('agents.update');
+        Route::patch('accounts/agents/{user}/toggle', [App\Http\Controllers\Admin\AgentAccountController::class, 'toggle'])->name('agents.toggle');
+        Route::delete('accounts/agents/{user}', [App\Http\Controllers\Admin\AgentAccountController::class, 'destroy'])->name('agents.destroy');
+
+        Route::get('accounts/performance', [App\Http\Controllers\Admin\AgentPerformanceController::class, 'index'])->name('performance.index');
+
+        Route::get('accounts/test', [App\Http\Controllers\Admin\TestAccountController::class, 'index'])->name('test-accounts.index');
+        Route::post('accounts/test', [App\Http\Controllers\Admin\TestAccountController::class, 'store'])->name('test-accounts.store');
+        Route::put('accounts/test/{user}', [App\Http\Controllers\Admin\TestAccountController::class, 'update'])->name('test-accounts.update');
+        Route::delete('accounts/test/{user}', [App\Http\Controllers\Admin\TestAccountController::class, 'destroy'])->name('test-accounts.destroy');
+
+        Route::get('accounts/clients', [App\Http\Controllers\Admin\ClientAccountController::class, 'index'])->name('clients.index');
+        Route::put('accounts/clients/{user}/password', [App\Http\Controllers\Admin\ClientAccountController::class, 'password'])->name('clients.password');
+        Route::patch('accounts/clients/{user}/toggle', [App\Http\Controllers\Admin\ClientAccountController::class, 'toggle'])->name('clients.toggle');
+
+        Route::get('whatsapp', [App\Http\Controllers\Admin\WhatsappBotController::class, 'index'])->name('whatsapp.index');
+        Route::post('whatsapp/pair', [App\Http\Controllers\Admin\WhatsappBotController::class, 'pair'])->name('whatsapp.pair');
+        Route::post('whatsapp/reset', [App\Http\Controllers\Admin\WhatsappBotController::class, 'reset'])->name('whatsapp.reset');
+        Route::get('whatsapp/control', [App\Http\Controllers\Admin\WhatsappBotController::class, 'control'])->name('whatsapp.control');
+        Route::put('whatsapp/control', [App\Http\Controllers\Admin\WhatsappBotController::class, 'saveControl'])->name('whatsapp.saveControl');
+
         Route::get('cli-lists', [App\Http\Controllers\Admin\CliListController::class, 'index'])->name('cli-lists.index');
         Route::post('cli-lists', [App\Http\Controllers\Admin\CliListController::class, 'store'])->name('cli-lists.store');
         Route::put('cli-lists/{cliList}', [App\Http\Controllers\Admin\CliListController::class, 'update'])->name('cli-lists.update');
