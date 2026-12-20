@@ -5,9 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\NumberFilterRequest;
 use App\Models\Number;
 use App\Models\NumberRange;
-use App\Services\FilenameTemplate;
+use App\Models\SmsMessage;
+use App\Models\User;
 use App\Services\NumberExport;
+use App\Support\AccountContext;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -17,27 +21,95 @@ class NumberController extends Controller
     {
         $this->authorize('viewAny', Number::class);
 
-        $query = Number::with('agent', 'client');
+        $query = Number::with('agent', 'client', 'range')
+            ->addSelect(['sms_count' => SmsMessage::selectRaw('count(*)')
+                ->whereColumn('number_id', 'numbers.id')]);
 
-        if ($request->has('range_id') && $request->range_id) {
+        if ($request->range_id) {
             $query->where('range_id', $request->range_id);
         }
-
-        if ($request->has('status') && $request->status) {
+        if ($request->agent_id) {
+            $query->where('assigned_agent_id', $request->agent_id);
+        }
+        if ($request->client_id) {
+            $query->where('assigned_client_id', $request->client_id);
+        }
+        if ($request->status) {
             $query->where('status', $request->status);
         }
-
-        if ($request->has('search') && $request->search) {
+        if ($request->search) {
             $query->where('msisdn', 'ilike', '%' . $request->search . '%');
         }
 
-        $numbers = $query->paginate(50);
+        $numbers = $query->orderBy('msisdn')
+            ->paginate((int) ($request->per_page ?: 25))
+            ->withQueryString();
+
+        $totals = DB::table('numbers')
+            ->selectRaw('count(*) as total')
+            ->selectRaw("count(*) filter (where status in ('assigned','in_use')) as allocated")
+            ->selectRaw("count(*) filter (where status = 'free') as free")
+            ->first();
+
+        $user = $request->user();
 
         return view('numbers.index', [
             'numbers' => $numbers,
-            'ranges' => NumberRange::get(),
+            'ranges' => NumberRange::orderBy('name')->get(),
             'statuses' => ['free', 'assigned', 'test', 'in_use'],
+            'totals' => $totals,
+            'agents' => $user->hasRole('manager', 'admin')
+                ? User::where('role', AccountContext::ROLE_AGENT)
+                    ->when(!$user->isAdmin(), fn ($q) => $q->where('parent_id', $user->id))
+                    ->orderBy('username')->get(['id', 'username'])
+                : collect(),
+            'clients' => $user->hasRole('manager', 'admin')
+                ? User::where('role', AccountContext::ROLE_CLIENT)->orderBy('username')->get(['id', 'username'])
+                : collect(),
         ]);
+    }
+
+    /** Bulk actions from the My Numbers list: allocate, unassign or delete the checked rows. */
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'action' => ['required', 'in:allocate,unassign,delete'],
+            'ids' => ['required', 'array', 'max:1000'],
+            'ids.*' => ['integer'],
+            'agent_id' => ['required_if:action,allocate', 'nullable', 'integer', 'exists:users,id'],
+        ]);
+
+        $done = 0;
+        foreach (Number::whereIn('id', $data['ids'])->get() as $number) {
+            if ($data['action'] === 'delete') {
+                if ($request->user()->can('delete', $number)) {
+                    $number->delete();
+                    $done++;
+                }
+                continue;
+            }
+
+            if (!$request->user()->can('update', $number)) {
+                continue;
+            }
+
+            if ($data['action'] === 'unassign') {
+                $number->update([
+                    'status' => 'free', 'assigned_agent_id' => null, 'assigned_client_id' => null,
+                    'payment_term' => null, 'allocated_at' => null, 'auto_unassign_at' => null,
+                ]);
+            } else {
+                $number->update([
+                    'status' => 'assigned',
+                    'assigned_agent_id' => $data['agent_id'],
+                    'allocated_at' => now(),
+                    'payment_term' => $number->payment_term ?: ($number->range->default_term ?? '7/7'),
+                ]);
+            }
+            $done++;
+        }
+
+        return back()->with('status', ucfirst($data['action']) . " applied to $done numbers.");
     }
 
     public function export(NumberFilterRequest $request): StreamedResponse

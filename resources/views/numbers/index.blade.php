@@ -2,77 +2,127 @@
 
 @section('title', 'My Numbers')
 
+@push('styles')
+    <style>
+        .filters-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .filters-bar select, .filters-bar input { min-width: 170px; }
+        .badge.test { background: #2a9fd6; }
+        .badge.term { background: #777; }
+        .muted { color: #999; }
+        .show-records { display: flex; justify-content: flex-end; align-items: center; gap: 8px;
+            padding: 12px 16px; border-bottom: 1px solid #e6ebf0; font-weight: 600; }
+        .show-records select { width: auto; }
+        .bulk-btns { display: flex; gap: 6px; }
+    </style>
+@endpush
+
 @section('content')
+<p class="info-lead">All numbers on the platform: <strong>{{ number_format($totals->total) }}</strong> total &mdash;
+    <strong>{{ number_format($totals->allocated) }}</strong> allocated to agents,
+    <strong>{{ number_format($totals->free) }}</strong> free.<br>
+    <span style="font-size:13px">Abbreviations : SD - SMS Daily, SW - SMS Weekly</span></p>
+
 <div class="panel">
-    <div class="head">Filter Numbers</div>
     <div class="body">
-        <form method="GET" class="zx-form" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap">
-            <div style="min-width:200px"><label style="display:block;margin-bottom:4px">Range</label>
-                <select name="range_id">
-                    <option value="">All ranges</option>
-                    @foreach ($ranges as $range)
-                        <option value="{{ $range->id }}" {{ request('range_id') == $range->id ? 'selected' : '' }}>
-                            {{ $range->country_code }}-{{ $range->prefix }}
-                        </option>
+        <form method="GET" class="zx-form filters-bar" id="filter-form">
+            <select name="range_id">
+                <option value="">Select Range</option>
+                @foreach ($ranges as $range)
+                    <option value="{{ $range->id }}" @selected(request('range_id') == $range->id)>{{ $range->name }}</option>
+                @endforeach
+            </select>
+            @if ($agents->isNotEmpty())
+                <select name="agent_id">
+                    <option value="">Select Agent</option>
+                    @foreach ($agents as $agent)
+                        <option value="{{ $agent->id }}" @selected(request('agent_id') == $agent->id)>{{ $agent->username }}</option>
                     @endforeach
-                </select></div>
-            <div style="min-width:160px"><label style="display:block;margin-bottom:4px">Status</label>
-                <select name="status">
-                    <option value="">All statuses</option>
-                    @foreach ($statuses as $s)
-                        <option value="{{ $s }}" {{ request('status') == $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
+                </select>
+                <select name="client_id">
+                    <option value="">Select Client</option>
+                    @foreach ($clients as $client)
+                        <option value="{{ $client->id }}" @selected(request('client_id') == $client->id)>{{ $client->username }}</option>
                     @endforeach
-                </select></div>
-            <div style="min-width:200px"><label style="display:block;margin-bottom:4px">Search MSISDN</label>
-                <input type="text" name="search" value="{{ request('search') }}"></div>
-            <button class="zx-btn blue">Filter</button>
+                </select>
+            @endif
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Search Number">
+            <select name="status" style="min-width:90px">
+                <option value="">All</option>
+                @foreach ($statuses as $s)
+                    <option value="{{ $s }}" @selected(request('status') == $s)>{{ ucfirst(str_replace('_', ' ', $s)) }}</option>
+                @endforeach
+            </select>
+            <button class="zx-btn red">Filter</button>
+            <button class="zx-btn orange" form="csv-form">CSV</button>
+        </form>
+        <form action="{{ route('numbers.export') }}" method="POST" id="csv-form">
+            @csrf
+            <input type="hidden" name="range_id" value="{{ request('range_id') }}">
+            <input type="hidden" name="status" value="{{ request('status') }}">
+            <input type="hidden" name="search" value="{{ request('search') }}">
         </form>
     </div>
 </div>
 
+<form action="{{ route('numbers.bulk') }}" method="POST" id="bulk-form">
+    @csrf
+    <input type="hidden" name="action" id="bulk-action">
+    <input type="hidden" name="agent_id" id="bulk-agent">
 <div class="panel">
     <div class="head">My Numbers
-        <span class="actions">
-            <form action="{{ route('numbers.export') }}" method="POST" style="display:inline">
-                @csrf
-                <input type="hidden" name="range_id" value="{{ request('range_id') }}">
-                <input type="hidden" name="status" value="{{ request('status') }}">
-                <input type="hidden" name="search" value="{{ request('search') }}">
-                <button class="zx-btn green">Export CSV</button>
-            </form>
+        <span class="bulk-btns">
+            <button type="button" class="zx-btn" style="background:#2a9fd6" onclick="zxBulk('allocate')">&#9989; Allocate</button>
+            <button type="button" class="zx-btn red" onclick="zxBulk('unassign')">&#8634; Un-assign</button>
+            <button type="button" class="zx-btn red" onclick="zxBulk('delete')">&#128465; Delete</button>
         </span>
+    </div>
+    <div class="show-records">
+        Show Records:
+        <select onchange="location = '{{ request()->fullUrlWithQuery(['per_page' => 'PP']) }}'.replace('PP', this.value)">
+            @foreach ([25, 50, 100, 250] as $pp)
+                <option value="{{ $pp }}" @selected((int) request('per_page', 25) === $pp)>{{ $pp }}</option>
+            @endforeach
+        </select>
+        entries
     </div>
     @if ($numbers->isEmpty())
         <div class="zx-empty">No numbers found.</div>
     @else
         <table>
-            <tr><th>MSISDN</th><th>Range</th><th>Status</th><th>Agent</th><th class="num">Payout</th><th>Term</th><th>Action</th></tr>
+            <tr>
+                <th><input type="checkbox" onclick="document.querySelectorAll('.row-ck').forEach(c => c.checked = this.checked)"></th>
+                <th>Range</th><th>Prefix</th><th>Number</th><th>Test</th><th>Agent</th><th>Term</th>
+                <th>Agent Payout</th><th>Billing</th><th>Limits</th><th class="num">SMS</th><th>Action</th>
+            </tr>
             @foreach ($numbers as $number)
                 <tr>
+                    <td><input type="checkbox" class="row-ck" name="ids[]" value="{{ $number->id }}"></td>
+                    <td>{{ $number->range->name }}</td>
+                    <td>{{ $number->range->prefix }}</td>
                     <td style="font-family:Consolas,monospace;font-weight:600">{{ $number->msisdn }}</td>
-                    <td>{{ $number->range->country_code }}-{{ $number->range->prefix }}</td>
+                    <td>@if ($number->status === 'test')<span class="badge test">TEST</span>@endif</td>
                     <td>
-                        <span class="badge {{ match($number->status) {
-                            'assigned', 'in_use' => 'enabled',
-                            'test' => 'mode',
-                            default => 'stopped',
-                        } }}">{{ strtoupper(str_replace('_', ' ', $number->status)) }}</span>
+                        @if ($number->agent)
+                            {{ $number->agent->username }}
+                        @else
+                            <span class="muted">unassigned</span>
+                        @endif
                     </td>
-                    <td>{{ $number->agent?->username ?? '-' }}</td>
-                    <td class="num">{{ number_format($number->agent_payout, 4) }}</td>
-                    <td>{{ $number->payment_term ?? '-' }}</td>
-                    <td>
+                    <td><span class="badge term">{{ $number->payment_term ?? $number->range->default_term ?? '7/7' }}</span></td>
+                    <td>$ {{ rtrim(rtrim(number_format((float) $number->agent_payout, 4), '0'), '.') ?: '0' }}</td>
+                    <td>{{ ucfirst($number->range->billing_cycle) }}</td>
+                    <td>SD : <strong>{{ $number->range->daily_limit }}</strong> | SW : <strong>{{ $number->range->weekly_limit }}</strong></td>
+                    <td class="num">{{ number_format($number->sms_count ?? 0) }}</td>
+                    <td style="white-space:nowrap">
                         @can('update', $number)
-                            <form action="{{ route('numbers.toggleTest', $number) }}" method="POST" style="display:inline">
-                                @csrf @method('PATCH')
-                                <button class="zx-btn orange" title="Toggle test status">Test</button>
-                            </form>
+                            <button type="submit" form="t-{{ $number->id }}"
+                                    class="zx-btn {{ $number->status === 'test' ? '' : 'gray' }}"
+                                    @if($number->status === 'test') style="background:#2a9fd6" @endif
+                                    title="Toggle test status">T</button>
                         @endcan
                         @can('delete', $number)
-                            <form action="{{ route('numbers.destroy', $number) }}" method="POST" style="display:inline" onsubmit="return confirm('Delete this number?')">
-                                @csrf @method('DELETE')
-                                <button class="zx-btn red">&times;</button>
-                            </form>
+                            <button type="submit" form="d-{{ $number->id }}" class="zx-btn red"
+                                    onclick="return confirm('Delete this number?')">&#128465;</button>
                         @endcan
                     </td>
                 </tr>
@@ -80,8 +130,53 @@
         </table>
     @endif
 </div>
+</form>
+
+@foreach ($numbers as $number)
+    @can('update', $number)
+        <form action="{{ route('numbers.toggleTest', $number) }}" method="POST" id="t-{{ $number->id }}">@csrf @method('PATCH')</form>
+    @endcan
+    @can('delete', $number)
+        <form action="{{ route('numbers.destroy', $number) }}" method="POST" id="d-{{ $number->id }}">@csrf @method('DELETE')</form>
+    @endcan
+@endforeach
 
 <div style="margin-top:8px">
     {{ $numbers->links() }}
 </div>
+
+<dialog id="agent-pick" class="zx-modal" style="width:420px">
+    <div class="m-head"><span>Allocate selected numbers</span>
+        <button type="button" onclick="this.closest('dialog').close()">&times;</button></div>
+    <div class="m-body" style="grid-template-columns:1fr">
+        <div>
+            <label class="f" style="display:block;font-weight:700;margin:10px 0 6px">Agent</label>
+            <select id="agent-pick-sel" style="width:100%;border:1px solid #c9d2da;border-radius:3px;padding:7px 10px">
+                @foreach ($agents as $agent)
+                    <option value="{{ $agent->id }}">{{ $agent->username }}</option>
+                @endforeach
+            </select>
+        </div>
+    </div>
+    <div class="m-foot">
+        <button type="button" class="zx-btn gray" onclick="this.closest('dialog').close()">Close</button>
+        <button type="button" class="zx-btn blue" onclick="zxBulkGo()">Allocate</button>
+    </div>
+</dialog>
+
+<script>
+    function zxChecked() { return document.querySelectorAll('.row-ck:checked').length; }
+    function zxBulk(action) {
+        if (!zxChecked()) { alert('Select at least one number first.'); return; }
+        if (action === 'allocate') { document.getElementById('agent-pick').showModal(); return; }
+        if (!confirm(action === 'delete' ? 'Delete the selected numbers?' : 'Release the selected numbers to the free pool?')) return;
+        document.getElementById('bulk-action').value = action;
+        document.getElementById('bulk-form').submit();
+    }
+    function zxBulkGo() {
+        document.getElementById('bulk-action').value = 'allocate';
+        document.getElementById('bulk-agent').value = document.getElementById('agent-pick-sel').value;
+        document.getElementById('bulk-form').submit();
+    }
+</script>
 @endsection

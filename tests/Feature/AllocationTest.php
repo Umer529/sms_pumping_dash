@@ -199,6 +199,73 @@ class AllocationTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_allocation_stamps_term_payout_and_serves_download(): void
+    {
+        $this->range->update(['rate_15_30' => '0.0130']);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post(route('allocate.store'), [
+                'range_id' => $this->range->id,
+                'agent_id' => $this->agent->id,
+                'mode' => 'count',
+                'count' => 5,
+                'payment_term' => '15/30',
+                'auto_days' => 7,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $number = Number::acrossAllAccounts()->where('assigned_agent_id', $this->agent->id)->firstOrFail();
+        $this->assertSame('15/30', $number->payment_term);
+        $this->assertEqualsWithDelta(0.013, (float) $number->agent_payout, 0.00001);
+        $this->assertNotNull($number->auto_unassign_at);
+
+        $allocation = NumberAllocation::firstOrFail();
+        $this->assertCount(5, $allocation->msisdns);
+        $this->assertSame('15/30', $allocation->payment_term);
+
+        $this->actingAs($admin)
+            ->get(route('allocate.download', $allocation))
+            ->assertSuccessful()
+            ->assertHeader('Content-Type', 'text/plain; charset=utf-8')
+            ->assertSee($allocation->msisdns[0]);
+    }
+
+    public function test_manual_paste_allocates_only_listed_free_numbers(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $pick = Number::acrossAllAccounts()->where('range_id', $this->range->id)
+            ->where('status', 'free')->limit(3)->pluck('msisdn');
+
+        $this->actingAs($admin)
+            ->post(route('allocate.store'), [
+                'range_id' => $this->range->id,
+                'agent_id' => $this->agent->id,
+                'mode' => 'manual',
+                'msisdns' => $pick->implode("\n") . "\n999999999999",
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertSame(3, Number::acrossAllAccounts()
+            ->where('assigned_agent_id', $this->agent->id)->count());
+    }
+
+    public function test_bulk_unassign_frees_numbers(): void
+    {
+        $admin = User::factory()->admin()->create();
+        (new AllocationService($this->range, $this->agent, 4))->allocate();
+        $ids = Number::acrossAllAccounts()->where('assigned_agent_id', $this->agent->id)->pluck('id');
+
+        $this->actingAs($admin)
+            ->post(route('numbers.bulk'), ['action' => 'unassign', 'ids' => $ids->all()])
+            ->assertRedirect();
+
+        $this->assertSame(0, Number::acrossAllAccounts()->whereIn('id', $ids)
+            ->where('status', 'assigned')->count());
+    }
+
     public function test_non_manager_cannot_allocate(): void
     {
         $agent = User::factory()->agent()->create();

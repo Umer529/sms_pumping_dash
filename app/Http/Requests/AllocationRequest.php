@@ -16,7 +16,12 @@ class AllocationRequest extends FormRequest
         return [
             'range_id' => ['required', 'exists:number_ranges,id'],
             'agent_id' => ['nullable', 'integer'],
-            'count' => ['required', 'integer', 'min:1', 'max:1000'],
+            'mode' => ['nullable', 'in:count,all,manual'],
+            'count' => ['required_if:mode,count', 'nullable', 'integer', 'min:1', 'max:100000'],
+            'msisdns' => ['required_if:mode,manual', 'nullable', 'string', 'max:200000'],
+            'payment_term' => ['nullable', 'in:' . implode(',', array_keys(\App\Models\NumberRange::TERMS))],
+            'agent_payout' => ['nullable', 'numeric', 'min:0', 'max:9999.9999'],
+            'auto_days' => ['nullable', 'integer', 'min:1', 'max:365'],
         ];
     }
 }

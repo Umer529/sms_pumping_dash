@@ -11,12 +11,25 @@ use Illuminate\View\View;
 
 class RangeController extends Controller
 {
-    public function index(): View
+    public function index(\Illuminate\Http\Request $request): View
     {
         $this->authorize('viewAny', NumberRange::class);
 
         return view('admin.ranges.index', [
-            'ranges' => NumberRange::with('numbers')->get(),
+            'ranges' => NumberRange::query()
+                ->withCount([
+                    'numbers',
+                    'numbers as used_count' => fn ($q) => $q->whereIn('status', ['assigned', 'in_use']),
+                ])
+                ->when($request->q, fn ($q, $term) => $q->where(fn ($w) => $w
+                    ->where('name', 'ilike', "%$term%")
+                    ->orWhere('prefix', 'ilike', "%$term%")))
+                ->when($request->country, fn ($q, $c) => $q->where(fn ($w) => $w
+                    ->where('country_name', 'ilike', "%$c%")
+                    ->orWhere('country_code', 'ilike', "%$c%")))
+                ->orderBy('name')
+                ->paginate((int) ($request->per_page ?: 25))
+                ->withQueryString(),
         ]);
     }
 
@@ -26,6 +39,7 @@ class RangeController extends Controller
 
         return view('admin.ranges.form', [
             'range' => null,
+            'connections' => \App\Models\Connection::orderBy('name')->get(['id', 'name', 'kind']),
         ]);
     }
 
@@ -34,7 +48,7 @@ class RangeController extends Controller
         $this->authorize('create', NumberRange::class);
 
         $range = NumberRange::create(
-            $request->safe()->except(['gen_count', 'gen_digits']) + ['created_by' => $request->user()->id]
+            $this->rangeData($request) + ['created_by' => $request->user()->id]
         );
 
         $status = 'Range created.';
@@ -57,6 +71,7 @@ class RangeController extends Controller
 
         return view('admin.ranges.form', [
             'range' => $range,
+            'connections' => \App\Models\Connection::orderBy('name')->get(['id', 'name', 'kind']),
         ]);
     }
 
@@ -64,7 +79,7 @@ class RangeController extends Controller
     {
         $this->authorize('update', $range);
 
-        $range->update($request->safe()->except(['gen_count', 'gen_digits']));
+        $range->update($this->rangeData($request));
 
         return back()->with('status', 'Range updated.');
     }
@@ -80,5 +95,20 @@ class RangeController extends Controller
         $range->delete();
 
         return redirect(route('admin.ranges.index'))->with('status', 'Range deleted.');
+    }
+
+    /** Range columns from the form; ticked terms become the stored disabled list. */
+    private function rangeData(RangeRequest $request): array
+    {
+        $data = $request->safe()->except(['gen_count', 'gen_digits', 'enabled_terms']);
+
+        if ($request->has('enabled_terms')) {
+            $data['disabled_terms'] = array_values(array_diff(
+                array_keys(NumberRange::TERMS),
+                $request->validated('enabled_terms') ?? []
+            ));
+        }
+
+        return $data;
     }
 }

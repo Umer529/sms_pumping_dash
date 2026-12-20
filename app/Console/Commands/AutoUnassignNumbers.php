@@ -12,12 +12,17 @@ class AutoUnassignNumbers extends Command
 
     public function handle(): int
     {
-        Number::where('auto_unassign_at', '<', now())
+        // Console has no bound account context, so escape the account scope.
+        Number::acrossAllAccounts()
+            ->where('auto_unassign_at', '<', now())
             ->where('status', 'assigned')
             ->update([
                 'status' => 'free',
                 'assigned_agent_id' => null,
                 'assigned_client_id' => null,
+                'payment_term' => null,
+                'allocated_at' => null,
+                'auto_unassign_at' => null,
             ]);
 
         $this->info('Auto-unassign complete.');

@@ -38,6 +38,9 @@ Route::middleware('auth')->group(function () {
         Route::post('unassign', [UnassignController::class, 'store'])->name('unassign.store');
     });
 
+    Route::get('allocate/{allocation}/download', [AllocationController::class, 'download'])->name('allocate.download');
+    Route::post('numbers/bulk', [App\Http\Controllers\NumberController::class, 'bulk'])->name('numbers.bulk');
+
     Route::get('profile', [App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
     Route::put('profile/password', [App\Http\Controllers\ProfileController::class, 'password'])->name('profile.password');

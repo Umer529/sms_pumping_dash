@@ -23,6 +23,7 @@ class NumberAllocation extends Model
         'agent_payout',
         'auto_unassign_days',
         'filename',
+        'msisdns',
         'allocated_by',
         'allocated_at',
         'released_at',
@@ -34,6 +35,7 @@ class NumberAllocation extends Model
             'allocated_at' => 'datetime',
             'released_at' => 'datetime',
             'agent_payout' => 'decimal:4',
+            'msisdns' => 'array',
         ];
     }
 

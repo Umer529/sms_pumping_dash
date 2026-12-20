@@ -15,8 +15,11 @@ class NumberFilterRequest extends FormRequest
     {
         return [
             'range_id' => ['nullable', 'exists:number_ranges,id'],
+            'agent_id' => ['nullable', 'integer'],
+            'client_id' => ['nullable', 'integer'],
             'status' => ['nullable', 'in:free,assigned,test,in_use'],
             'search' => ['nullable', 'string', 'max:100'],
+            'per_page' => ['nullable', 'integer', 'in:25,50,100,250'],
         ];
     }
 }

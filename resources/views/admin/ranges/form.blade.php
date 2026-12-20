@@ -35,12 +35,31 @@
 
             <div class="range-grid">
                 <div>
-                    <label class="f" style="margin-top:0">Range Name <span class="req">*</span></label>
+                    <label class="f" style="margin-top:0">Select Provider</label>
+                    <select name="connection_id">
+                        <option value="">Choose Provider</option>
+                        @foreach ($connections as $conn)
+                            <option value="{{ $conn->id }}" @selected(old('connection_id', $range?->connection_id) == $conn->id)>
+                                {{ $conn->name }} ({{ str_replace('_', ' ', $conn->kind) }})
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="hint3">The SMPP / HTTP link this range receives traffic on.</p>
+
+                    <label class="f">Range Name <span class="req">*</span></label>
                     <input type="text" name="name" value="{{ old('name', $range?->name) }}"
                            placeholder="e.g. Afghanistan AWCC ELEPHANT 9370130 14 Oct 25" required>
 
                     <label class="f">Range Prefix <span class="req">*</span></label>
                     <input type="text" name="prefix" value="{{ old('prefix', $range?->prefix) }}" placeholder="9370130" maxlength="8" required>
+
+                    <label class="f">Payment Term</label>
+                    <select name="default_term">
+                        @foreach (array_keys(App\Models\NumberRange::TERMS) as $term)
+                            <option value="{{ $term }}" @selected(old('default_term', $range?->default_term ?? '7/7') === $term)>{{ $term }}</option>
+                        @endforeach
+                    </select>
+                    <p class="hint3">Applied to every number in this range unless changed at allocation.</p>
 
                     <label class="f">Billing Cycle</label>
                     <select name="billing_cycle">
@@ -91,8 +110,25 @@
                     <input type="number" min="0" name="test_number_count" value="{{ old('test_number_count', $range?->test_number_count ?? 3) }}" required>
                     <p class="hint3">Picked automatically as SMS Test Panel numbers when numbers are added to the pool.</p>
 
+                    <div class="subhead">Agent Self-Allocation</div>
+
+                    <label class="f">Allow agents to take numbers themselves</label>
+                    <select name="allow_self_alloc">
+                        <option value="1" @selected(old('allow_self_alloc', $range?->allow_self_alloc ?? true))>Yes - show the Request form</option>
+                        <option value="0" @selected(!old('allow_self_alloc', $range?->allow_self_alloc ?? true))>No - agents must contact sales</option>
+                    </select>
+                    <p class="hint3">When off, agents still see the range but Request tells them to contact sales
+                        instead of allocating numbers.</p>
+
+                    <label class="f">Max numbers per agent</label>
+                    <input type="number" min="0" name="max_per_agent" value="{{ old('max_per_agent', $range?->max_per_agent ?? 0) }}">
+                    <p class="hint3">Ceiling for one agent in this range. 0 uses no per-range ceiling.</p>
+
                     <label class="f">Memo Text</label>
                     <textarea name="memo" rows="4" placeholder="No Payout for UK CLI">{{ old('memo', $range?->memo) }}</textarea>
+
+                    <label class="f">Test Number</label>
+                    <input type="text" name="test_number" value="{{ old('test_number', $range?->test_number) }}" placeholder="93701306190" maxlength="20">
 
                     @unless ($range)
                         <div class="subhead">Generate numbers now (optional)</div>
@@ -107,13 +143,29 @@
                 </div>
 
                 <div>
-                    <div class="subhead">Agent Payouts</div>
-                    <p class="hint3" style="margin-bottom:12px">Rate an <strong>agent</strong> earns per delivered SMS on each term.</p>
+                    <div class="subhead">Manager Payout</div>
+                    <p class="hint3" style="margin-bottom:12px">Rate a <strong>manager</strong> earns per delivered SMS on each term.</p>
+                    @foreach ($terms as $field => $label)
+                        <div class="rate-row">
+                            <span class="term">({{ $label }})</span>
+                            <input type="number" step="0.0001" min="0" name="mgr_{{ $field }}"
+                                   value="{{ old('mgr_' . $field, $range?->{'mgr_' . $field} ?? '0.0000') }}">
+                        </div>
+                    @endforeach
+
+                    <div class="subhead">Your Agent's Payouts</div>
+                    <p class="hint3" style="margin-bottom:12px">Rate an <strong>agent</strong> earns per delivered SMS on each
+                        term. Untick a term to stop offering it - the rate is kept.</p>
+                    @php($disabled = old('enabled_terms') !== null
+                        ? array_diff(array_values($terms), old('enabled_terms', []))
+                        : ($range?->disabled_terms ?? []))
                     @foreach ($terms as $field => $label)
                         <div class="rate-row">
                             <span class="term">({{ $label }})</span>
                             <input type="number" step="0.0001" min="0" name="{{ $field }}"
                                    value="{{ old($field, $range?->$field ?? '0.0000') }}" required>
+                            <input type="checkbox" name="enabled_terms[]" value="{{ $label }}"
+                                   @checked(!in_array($label, $disabled)) title="Offer this term">
                         </div>
                     @endforeach
                     <p class="hint3">A term reads <strong>CYCLE/DELAY</strong>: traffic is grouped into CYCLE-day

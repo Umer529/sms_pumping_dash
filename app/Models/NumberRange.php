@@ -36,13 +36,43 @@ class NumberRange extends Model
         'rate_30_30',
         'rate_30_45',
         'rate_30_60',
+        'mgr_rate_1_1',
+        'mgr_rate_7_1',
+        'mgr_rate_7_7',
+        'mgr_rate_15_15',
+        'mgr_rate_15_30',
+        'mgr_rate_30_15',
+        'mgr_rate_30_30',
+        'mgr_rate_30_45',
+        'mgr_rate_30_60',
         'daily_limit',
         'weekly_limit',
         'test_number_count',
+        'test_number',
+        'default_term',
+        'connection_id',
+        'allow_self_alloc',
+        'max_per_agent',
+        'disabled_terms',
         'memo',
         'active',
         'created_by',
     ];
+
+    /** Term label => agent rate column. */
+    public const TERMS = [
+        '1/1' => 'rate_1_1', '7/1' => 'rate_7_1', '7/7' => 'rate_7_7',
+        '15/15' => 'rate_15_15', '15/30' => 'rate_15_30', '30/15' => 'rate_30_15',
+        '30/30' => 'rate_30_30', '30/45' => 'rate_30_45', '30/60' => 'rate_30_60',
+    ];
+
+    /** Agent rate for a term like "7/7"; 0 for an unknown term. */
+    public function rateForTerm(string $term): string
+    {
+        $col = self::TERMS[$term] ?? null;
+
+        return $col ? (string) $this->$col : '0.0000';
+    }
 
     protected function casts(): array
     {
@@ -58,6 +88,8 @@ class NumberRange extends Model
             'rate_30_60' => 'decimal:4',
             'provider_rate' => 'decimal:4',
             'active' => 'boolean',
+            'allow_self_alloc' => 'boolean',
+            'disabled_terms' => 'array',
         ];
     }
 
