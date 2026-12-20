@@ -140,7 +140,11 @@ class SmsIngestService
             'msisdn' => $this->msisdn,
             'cli' => $operatorRef,
             'message' => mb_substr($this->message, 0, 160),
-            'source' => 'http',
+            'source' => match (Connection::whereKey($connectionId)->value('kind')) {
+                'smpp_receive', 'smpp_send' => 'smpp',
+                'cr_api' => 'cr_api',
+                default => 'http',
+            },
             'status' => 'delivered',
             'reject_reason' => $blocked ? 'cli_blocked' : null,
             'range_id' => $this->rangeId,

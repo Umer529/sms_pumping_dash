@@ -8,6 +8,9 @@ use App\Models\Connection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use App\Smpp\Engine;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Validation\Rule;
 
 class SmppController extends Controller
 {
@@ -62,6 +65,11 @@ class SmppController extends Controller
             unset($attributes['password']);
         }
 
+        // The send cursor belongs to the daemon; an edit must not rewind or skip it.
+        if (isset($connection->headers['cursor'])) {
+            $attributes['headers']['cursor'] = $connection->headers['cursor'];
+        }
+
         $connection->update($attributes);
         $connection->log('edit', "connection \"{$connection->name}\" updated from the panel");
 
@@ -76,7 +84,8 @@ class SmppController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'mode' => ['required', 'in:server,client'],
             'host' => ['nullable', 'string', 'max:190'],
-            'port' => ['required', 'integer', 'between:1,65535'],
+            // Server mode listens on a port the smpp container publishes (docker-compose: 2775-2799).
+            'port' => ['required', 'integer', $request->input('mode') === 'server' ? 'between:2775,2799' : 'between:1,65535'],
             'system_id' => ['required', 'string', 'max:64'],
             // On an edit a blank password keeps the stored one.
             'password' => [$connection ? 'nullable' : 'required', 'string', 'max:64'],
@@ -118,7 +127,6 @@ class SmppController extends Controller
             ],
             'owner_id' => $data['owner_id'] ?? null,
             'enabled' => $enabled,
-            'state' => $enabled && $data['mode'] === 'server' ? 'listening' : 'stopped',
         ];
     }
 
@@ -154,47 +162,43 @@ class SmppController extends Controller
     {
         $this->authorize('update', $connection);
 
-        $connection->update(['enabled' => true, 'state' => 'listening']);
+        // A new stamp changes the connection's settings fingerprint, so the
+        // daemon drops and rebuilds the link on its next pass (within 5s).
+        $connection->update([
+            'enabled' => true,
+            'headers' => array_merge($connection->headers ?? [], ['restart' => now()->toIso8601String()]),
+        ]);
 
-        $connection->log('start', "starting {$connection->directionLabel()} connection \"{$connection->name}\"");
+        $connection->log('start', "restart of \"{$connection->name}\" requested from the panel");
 
-        if ($connection->mode === 'server') {
-            $connection->log('listen', "listening on 0.0.0.0:{$connection->port} — waiting for provider bind");
-        } else {
-            $connection->log('bind', "dialling out to {$connection->host}:{$connection->port}");
-        }
-
-        return back()->with('status', 'Connection restarted.');
+        return back()->with('status', 'Restart requested; the gateway picks it up within a few seconds.');
     }
 
-    public function sendTest(Connection $connection): RedirectResponse
-    {
-        $this->authorize('update', $connection);
-
-        ActivityLog::record(auth()->id(), 'smpp:send-test', "Test SMS queued on {$connection->name}");
-
-        return back()->with('status', 'Test SMS queued.');
-    }
-
-    /** The send page's test form: the connection comes from a select. */
+    /** The send page's test form: queued for the daemon, which sends it on the next bound link. */
     public function sendTestForm(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'connection_id' => ['required', 'integer', 'exists:connections,id'],
-            'cli' => ['nullable', 'string', 'max:64'],
-            'destination' => ['required', 'string', 'max:20'],
+            'connection_id' => ['required', 'integer', Rule::exists('connections', 'id')->whereIn('kind', ['smpp_receive', 'smpp_send'])],
+            'cli' => ['nullable', 'string', 'max:20'],
+            'destination' => ['required', 'regex:/^\+?\d{5,20}$/'],
             'message' => ['required', 'string', 'max:160'],
         ]);
 
         $connection = Connection::findOrFail($data['connection_id']);
         $this->authorize('update', $connection);
 
-        ActivityLog::record(
-            auth()->id(),
-            'smpp:send-test',
-            "Test SMS to {$data['destination']} via {$connection->name}"
-        );
+        if (! $connection->enabled) {
+            return back()->withErrors(['connection_id' => "{$connection->name} is stopped; restart it first."])->withInput();
+        }
 
-        return back()->with('status', "Test SMS to {$data['destination']} queued on {$connection->name}.");
+        $key = Engine::TEST_KEY . $connection->id;
+        $queue = Cache::get($key, []);
+        $queue[] = ['cli' => $data['cli'] ?? '', 'destination' => ltrim($data['destination'], '+'), 'message' => $data['message']];
+        Cache::put($key, array_slice($queue, -20), now()->addMinutes(10));
+
+        ActivityLog::record(auth()->id(), 'smpp:send-test', "Test SMS to {$data['destination']} via {$connection->name}");
+
+        return back()->with('status', "Test SMS to {$data['destination']} queued on {$connection->name}. "
+            . ($connection->state === 'bound' ? 'It goes out within a second.' : 'It goes out once the link is bound.'));
     }
 }

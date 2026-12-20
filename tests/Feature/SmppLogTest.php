@@ -110,7 +110,7 @@ class SmppLogTest extends TestCase
         $this->actingAs($this->admin)->post(route('admin.smpp.restart', $connection))->assertRedirect();
 
         $events = $connection->logs()->orderBy('id')->pluck('event')->all();
-        $this->assertSame(['stop', 'start', 'listen'], $events);
+        $this->assertSame(['stop', 'start'], $events);
     }
 
     public function test_edit_updates_the_connection_and_keeps_the_password_when_blank(): void

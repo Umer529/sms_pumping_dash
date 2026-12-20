@@ -179,7 +179,6 @@ Route::middleware('auth')->group(function () {
         Route::put('smpp/{connection}', [SmppController::class, 'update'])->name('smpp.update');
         Route::post('smpp/{connection}/stop', [SmppController::class, 'stop'])->name('smpp.stop');
         Route::post('smpp/{connection}/restart', [SmppController::class, 'restart'])->name('smpp.restart');
-        Route::post('smpp/{connection}/test', [SmppController::class, 'sendTest'])->name('smpp.sendTest');
         Route::delete('smpp/{connection}', [SmppController::class, 'destroy'])->name('smpp.destroy');
 
         Route::get('http/send', [HttpSendController::class, 'index'])->name('http-send.index');

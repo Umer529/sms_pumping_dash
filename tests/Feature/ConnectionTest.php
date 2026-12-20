@@ -53,22 +53,33 @@ class ConnectionTest extends TestCase
 
         $conn->refresh();
         $this->assertTrue($conn->enabled);
-        $this->assertSame('listening', $conn->state);
+        // The daemon sets the real state; the panel leaves a stamp that forces a rebuild.
+        $this->assertArrayHasKey('restart', $conn->headers);
     }
 
-    public function test_send_test_logs_sms(): void
+    public function test_send_test_queues_for_the_daemon(): void
     {
         $conn = $this->makeConnection();
 
         $this->actingAs($this->admin)
-            ->post(route('admin.smpp.sendTest', $conn))
+            ->post(route('admin.smpp.test'), [
+                'connection_id' => $conn->id, 'cli' => 'TestSMS', 'destination' => '+447400000001', 'message' => 'hi',
+            ])
             ->assertRedirect()
             ->assertSessionHas('status');
 
-        $this->assertDatabaseHas('activity_log', [
-            'actor_id' => $this->admin->id,
-            'action' => 'smpp:send-test',
-        ]);
+        $this->assertSame([['cli' => 'TestSMS', 'destination' => '447400000001', 'message' => 'hi']],
+            \Illuminate\Support\Facades\Cache::get(\App\Smpp\Engine::TEST_KEY . $conn->id));
+        $this->assertDatabaseHas('activity_log', ['actor_id' => $this->admin->id, 'action' => 'smpp:send-test']);
+    }
+
+    public function test_send_test_refuses_a_stopped_connection(): void
+    {
+        $conn = $this->makeConnection(['enabled' => false, 'state' => 'stopped']);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.smpp.test'), ['connection_id' => $conn->id, 'destination' => '447400000001', 'message' => 'hi'])
+            ->assertSessionHasErrors('connection_id');
     }
 
     public function test_non_admin_cannot_manage_connections(): void

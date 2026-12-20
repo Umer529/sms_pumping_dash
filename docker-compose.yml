@@ -83,6 +83,36 @@ services:
       redis:
         condition: service_healthy
 
+  # The SMPP gateway. Server-mode connections listen inside this container;
+  # 2775-2799 is the port range the panel accepts for them.
+  smpp:
+    build: .
+    container_name: sms_smpp
+    user: www-data
+    working_dir: /app
+    command: php artisan smpp:daemon
+    restart: unless-stopped
+    stop_signal: SIGTERM
+    ports:
+      - "2775-2799:2775-2799"
+    volumes:
+      - ./:/app
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: zenix
+      DB_USERNAME: zenix
+      DB_PASSWORD: zenix
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    networks:
+      - sms_network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   # QUEUE_CONNECTION=redis means queued jobs need a worker to pick them up.
   queue:
     build: .
