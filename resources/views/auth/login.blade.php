@@ -1,7 +1,10 @@
-@php($s = \App\Models\Setting::all())
-@php($siteName = $s['site_name'] ?? config('app.name'))
+@php
+    $s = \App\Models\Setting::all();
+    $siteName = $s['site_name'] ?? config('app.name');
+    $short = $s['short_name'] ?? strtok($siteName, ' ');
+@endphp
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,88 +12,109 @@
     @if (!empty($s['favicon_url']))
         <link rel="icon" href="{{ $s['favicon_url'] }}">
     @endif
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; }
+        body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #1f2a44;
+            background:
+                radial-gradient(ellipse at 15% 0%, rgba(255,255,255,.10), transparent 55%),
+                linear-gradient(160deg, {{ $s['login_bg_from'] ?? '#3b1d5e' }}, {{ $s['login_bg_to'] ?? '#1d1a2b' }});
+            display: grid; place-items: center; padding: 24px; }
+        .card { width: 100%; max-width: 525px; min-height: 560px; border-radius: 8px; position: relative;
+            background: {{ $s['login_box_colour'] ?? '#ffffff' }}; color: {{ $s['login_box_text_colour'] ?? '#1f2a44' }};
+            box-shadow: 0 0 0 10px rgba(255,255,255,.06), 0 30px 60px rgba(0,0,0,.35);
+            padding: 64px 62px 44px; display: flex; flex-direction: column; align-items: center; }
+        .logo { height: 110px; display: grid; place-items: center; margin-bottom: 34px; }
+        .logo img { max-height: 110px; max-width: 260px; }
+        .mark { display: flex; align-items: center; gap: 12px; }
+        .mark b { width: 58px; height: 58px; border-radius: 15px; display: grid; place-items: center; color: #fff;
+            font-size: 30px; font-weight: 800; background: linear-gradient(135deg, #1554d1, #7c3aed); }
+        .mark span { font-size: 34px; font-weight: 800; letter-spacing: -.02em; color: #1f2a44; }
+        .mark span i { font-style: normal; color: #1554d1; margin-left: 6px; }
+        h1 { font-size: 29px; font-weight: 400; margin: 0 0 6px;
+            color: {{ $s['login_title_colour'] ?? '#0b1f4d' }}; }
+        .sub { margin: 0 0 30px; font-size: 13px; color: #8a94a6; }
+        form { width: 100%; }
+        .fld { position: relative; margin-bottom: 12px; }
+        .fld .ico { position: absolute; left: 44px; top: 50%; transform: translateY(-50%); color: #1f2a44;
+            display: flex; pointer-events: none; }
+        .fld input { width: 100%; height: 63px; border: 1px solid transparent; border-radius: 5px; background: #f2f5fd;
+            padding: 0 52px 0 85px; font-size: 18px; color: #1f2a44; font-family: inherit; }
+        .fld input::placeholder { color: #8a94a6; }
+        .fld input:focus { outline: none; border-color: #1554d1; background: #fff; box-shadow: 0 0 0 3px #eaf0fd; }
+        .eye { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); border: none; background: none;
+            color: #8a94a6; cursor: pointer; padding: 4px; display: flex; }
+        .eye:hover { color: #1f2a44; }
+        .captcha label { display: block; font-size: 14px; font-weight: 600; margin: 4px 0 8px; }
+        .captcha input { padding-left: 20px; }
+        .remember { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #5b6478; margin: 6px 0 0; }
+        button.go { width: 100%; height: 63px; margin-top: 22px; border: none; border-radius: 5px; background: #0566e8;
+            color: #fff; font-size: 18px; letter-spacing: .02em; cursor: pointer; font-family: inherit; }
+        button.go:hover { filter: brightness(1.07); }
+        .err { width: 100%; background: #fdecec; color: #b42318; border-radius: 5px; padding: 12px 14px;
+            font-size: 14px; margin-bottom: 14px; }
+        .foot { margin-top: auto; padding-top: 34px; font-size: 12px; color: #8a94a6; text-align: center; }
+    </style>
 </head>
-<body class="h-full"
-      style="background: linear-gradient({{ $s['login_bg_from'] ?? '#16486e' }}, {{ $s['login_bg_to'] ?? '#2a7cc3' }})">
-    <div class="flex min-h-full items-center justify-center px-4 py-12">
-        <div class="w-full max-w-sm">
-
-            <div class="mb-6 text-center">
-                @if (!empty($s['login_logo_url']))
-                    <img src="{{ $s['login_logo_url'] }}" alt="{{ $siteName }}" class="mx-auto h-16 w-auto">
-                @else
-                    <span class="text-3xl font-bold italic tracking-tight text-white">{{ $siteName }}</span>
-                @endif
-            </div>
-
-            <div class="rounded-lg p-6 shadow-lg"
-                 style="background: {{ $s['login_box_colour'] ?? '#ffffff' }}; color: {{ $s['login_box_text_colour'] ?? '#333333' }}">
-                <p class="mb-5 text-center text-sm font-semibold"
-                   style="color: {{ $s['login_title_colour'] ?? ($s['login_box_text_colour'] ?? '#333333') }}">
-                    Please sign in to continue.
-                </p>
-
-                @if ($errors->any())
-                    <div role="alert"
-                         class="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700 ring-1 ring-red-200">
-                        {{ $errors->first() }}
-                    </div>
-                @endif
-
-                <form method="POST" action="{{ route('login.store') }}" class="space-y-4">
-                    @csrf
-
-                    <div>
-                        <label for="username" class="block text-sm font-medium">Username</label>
-                        <input id="username" name="username" type="text" required autofocus
-                               autocomplete="username" maxlength="64"
-                               value="{{ old('username') }}"
-                               class="mt-1 block w-full rounded-md border-slate-300 text-slate-900 shadow-sm
-                                      focus:border-teal-500 focus:ring-teal-500 sm:text-sm">
-                    </div>
-
-                    <div>
-                        <label for="password" class="block text-sm font-medium">Password</label>
-                        <input id="password" name="password" type="password" required
-                               autocomplete="current-password"
-                               class="mt-1 block w-full rounded-md border-slate-300 text-slate-900 shadow-sm
-                                      focus:border-teal-500 focus:ring-teal-500 sm:text-sm">
-                    </div>
-
-                    {{-- Rendered only when login_captcha is on; the toggle
-                         removes the field entirely rather than hiding it. --}}
-                    @if ($captcha)
-                        <div>
-                            <label for="captcha" class="block text-sm font-medium">
-                                {{ $captcha['question'] }}
-                            </label>
-                            <input id="captcha" name="captcha" type="number" required
-                                   inputmode="numeric" autocomplete="off"
-                                   class="mt-1 block w-full rounded-md border-slate-300 text-slate-900 shadow-sm
-                                          focus:border-teal-500 focus:ring-teal-500 sm:text-sm">
-                        </div>
-                    @endif
-
-                    <div class="flex items-center">
-                        <input id="remember" name="remember" type="checkbox" value="1"
-                               class="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500">
-                        <label for="remember" class="ml-2 text-sm">Remember me</label>
-                    </div>
-
-                    <button type="submit"
-                            class="w-full rounded-md px-4 py-2 text-sm font-semibold text-white shadow-sm
-                                   hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2"
-                            style="background: {{ $s['login_bg_from'] ?? '#16486e' }}">
-                        Login
-                    </button>
-                </form>
-            </div>
-
-            <p class="mt-6 text-center text-xs text-white/70">
-                &copy; {{ date('Y') }} {{ $siteName }} &mdash; {{ $s['footer_text'] ?? 'IPRN Billing & SMS Platform' }}
-            </p>
+<body>
+    <main class="card">
+        <div class="logo">
+            @if (!empty($s['login_logo_url']))
+                <img src="{{ $s['login_logo_url'] }}" alt="{{ $siteName }}">
+            @else
+                <div class="mark"><b>{{ mb_strtoupper(mb_substr($short, 0, 1)) }}</b><span>{{ $short }}<i>SMS</i></span></div>
+            @endif
         </div>
-    </div>
+
+        <h1>Account Login</h1>
+        <p class="sub">Please sign in to continue.</p>
+
+        @if ($errors->any())
+            <div class="err" role="alert">{{ $errors->first() }}</div>
+        @endif
+
+        <form method="POST" action="{{ route('login.store') }}">
+            @csrf
+
+            <div class="fld">
+                <span class="ico"><x-icon name="mail" size="20" /></span>
+                <input id="username" name="username" type="text" required autofocus autocomplete="username"
+                       maxlength="64" value="{{ old('username') }}" placeholder="Username" aria-label="Username">
+            </div>
+
+            <div class="fld">
+                <span class="ico"><x-icon name="lock" size="20" /></span>
+                <input id="password" name="password" type="password" required autocomplete="current-password"
+                       placeholder="Password" aria-label="Password">
+                <button type="button" class="eye" aria-label="Show password" onclick="zxPw(this)">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 6a9.77 9.77 0 0 1 8.82 5.5A9.77 9.77 0 0 1 12 17a9.77 9.77 0 0 1-8.82-5.5A9.77 9.77 0 0 1 12 6m0-2C7 4 2.73 7.11 1 11.5 2.73 15.89 7 19 12 19s9.27-3.11 11-7.5C21.27 7.11 17 4 12 4zm0 5a2.5 2.5 0 0 1 0 5 2.5 2.5 0 0 1 0-5m0-2c-2.48 0-4.5 2.02-4.5 4.5S9.52 16 12 16s4.5-2.02 4.5-4.5S14.48 7 12 7z"/></svg>
+                </button>
+            </div>
+
+            {{-- Rendered only when login_captcha is on; the toggle
+                 removes the field entirely rather than hiding it. --}}
+            @if ($captcha)
+                <div class="fld captcha">
+                    <label for="captcha">{{ $captcha['question'] }}</label>
+                    <input id="captcha" name="captcha" type="number" required inputmode="numeric" autocomplete="off">
+                </div>
+            @endif
+
+            <label class="remember"><input name="remember" type="checkbox" value="1"> Remember me</label>
+
+            <button type="submit" class="go">LOGIN</button>
+        </form>
+
+        <div class="foot">&copy; {{ date('Y') }} {{ $siteName }} &mdash; {{ $s['footer_text'] ?? 'IPRN Billing & SMS Platform' }}</div>
+    </main>
+
+    <script>
+        function zxPw(btn) {
+            const input = document.getElementById('password');
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        }
+    </script>
 </body>
 </html>

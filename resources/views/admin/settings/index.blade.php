@@ -60,19 +60,19 @@ download their numbers or CDR.</p>
                 <div class="sec">Login page colours</div>
                 <div class="row2"><label>Background gradient</label>
                     <span style="display:flex;gap:8px;align-items:center">
-                        <input type="color" name="settings[login_bg_from]" value="{{ $settings['login_bg_from'] ?? '#16486e' }}">
-                        <input type="color" name="settings[login_bg_to]" value="{{ $settings['login_bg_to'] ?? '#2a7cc3' }}">
+                        <input type="color" name="settings[login_bg_from]" value="{{ $settings['login_bg_from'] ?? '#3b1d5e' }}">
+                        <input type="color" name="settings[login_bg_to]" value="{{ $settings['login_bg_to'] ?? '#1d1a2b' }}">
                         <small class="hint">The page behind the form fades from the first colour to the second.</small>
                     </span></div>
                 <div class="row2"><label>Login box</label>
                     <span style="display:flex;gap:8px;align-items:center">
                         <input type="color" name="settings[login_box_colour]" value="{{ $settings['login_box_colour'] ?? '#ffffff' }}">
-                        <input type="color" name="settings[login_box_text_colour]" value="{{ $settings['login_box_text_colour'] ?? '#333333' }}">
+                        <input type="color" name="settings[login_box_text_colour]" value="{{ $settings['login_box_text_colour'] ?? '#1f2a44' }}">
                         <small class="hint">Box colour and its text colour. <a href="{{ route('login') }}" target="_blank">Preview the login page</a> after saving.</small>
                     </span></div>
                 <div class="row2"><label>Title colour</label>
                     <span style="display:flex;gap:8px;align-items:center">
-                        <input type="color" name="settings[login_title_colour]" value="{{ $settings['login_title_colour'] ?? '#333333' }}">
+                        <input type="color" name="settings[login_title_colour]" value="{{ $settings['login_title_colour'] ?? '#0b1f4d' }}">
                         <small class="hint">Colour of the &quot;Please sign in to continue&quot; heading on the login page.</small>
                     </span></div>
 
