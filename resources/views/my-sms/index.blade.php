@@ -65,7 +65,7 @@
                         <td>{{ strtoupper($r->source) }}</td>
                         <td><span class="badge {{ $r->status }}">{{ strtoupper($r->status) }}</span></td>
                         @if ($payoutColumn)
-                            <td class="num">$ {{ number_format((float) $r->own_payout, 3) }}</td>
+                            <td class="num">$&nbsp;{{ number_format((float) $r->own_payout, 3) }}</td>
                         @endif
                     </tr>
                 @endforeach
@@ -73,7 +73,7 @@
                     <td>Total SMS<br>{{ number_format($totalSms) }}</td>
                     <td colspan="6"></td>
                     @if ($payoutColumn)
-                        <td class="num">Your Payout<br>$ {{ number_format($ownPayout, 2) }}</td>
+                        <td class="num">Your Payout<br>$&nbsp;{{ number_format($ownPayout, 2) }}</td>
                     @endif
                 </tr>
             </table>

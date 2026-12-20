@@ -62,10 +62,10 @@
                         <td class="num">{{ (int) ($s->failed ?? 0) }}</td>
                         <td class="num">{{ (int) ($s->numbers_used ?? 0) }}</td>
                         <td class="num">{{ (int) ($s->ranges ?? 0) }}</td>
-                        <td class="num">$ {{ number_format((float) ($s->provider_rate ?? 0), 2) }}</td>
-                        <td class="num">$ {{ number_format((float) ($s->manager_payout ?? 0), 2) }}</td>
-                        <td class="num">$ {{ number_format((float) ($s->agent_payout ?? 0), 2) }}</td>
-                        <td class="num">$ {{ number_format((float) ($s->admin_payout ?? 0), 2) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) ($s->provider_rate ?? 0), 2) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) ($s->manager_payout ?? 0), 2) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) ($s->agent_payout ?? 0), 2) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) ($s->admin_payout ?? 0), 2) }}</td>
                     </tr>
                 @endforeach
             </table>

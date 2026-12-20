@@ -8,7 +8,7 @@
         .news-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
         .news-head .zx-form { display: flex; gap: 8px; margin: 0; }
         .news-head input { width: 170px; }
-        .aud-chip { background: #8a9099; color: #fff; font-size: 11px; padding: 3px 10px; border-radius: 3px; }
+        .aud-chip { background: var(--brand-soft); color: var(--brand); font-weight: 600; font-size: 11px; padding: 3px 10px; border-radius: 3px; }
         .news-body { max-width: 520px; word-break: break-word; }
     </style>
 @endpush

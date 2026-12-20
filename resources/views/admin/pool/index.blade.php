@@ -66,7 +66,7 @@
                     @php $c = $counts[$range->id] ?? null; @endphp
                     <tr>
                         <td><a href="{{ route('numbers.index', ['range_id' => $range->id]) }}">{{ $range->name }}</a></td>
-                        <td>{{ $range->country_code }}-{{ $range->prefix }}</td>
+                        <td style="white-space:nowrap">{{ $range->country_code }}-{{ $range->prefix }}</td>
                         <td class="num">{{ number_format($c->total ?? 0) }}</td>
                         <td class="num" style="color:#3f9c35;font-weight:600">{{ number_format($c->free ?? 0) }}</td>
                         <td class="num">{{ number_format($c->assigned ?? 0) }}</td>

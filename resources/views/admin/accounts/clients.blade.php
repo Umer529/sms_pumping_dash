@@ -63,7 +63,7 @@
                         <td>{{ $c->email ?: '-' }}</td>
                         <td class="num">{{ $c->numbers_count }}</td>
                         <td class="num">{{ $c->sms_30d }}</td>
-                        <td class="num">$ {{ number_format($c->balance_cents / 100, 2) }}</td>
+                        <td class="num">$&nbsp;{{ number_format($c->balance_cents / 100, 2) }}</td>
                         <td>{{ $c->last_login_at?->format('Y-m-d H:i:s') ?? 'never' }}</td>
                         <td><span class="badge {{ $c->status === 'active' ? 'delivered' : 'disabled' }}">{{ ucfirst($c->status) }}</span></td>
                         <td style="white-space:nowrap">

@@ -1,6 +1,6 @@
 <style>
     .rep-filter { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .rep-filter input, .rep-filter select { width: auto; min-width: 170px; }
+    .zx-form.rep-filter input, .zx-form.rep-filter select { width: auto; min-width: 170px; }
     .show-records { display: flex; justify-content: flex-end; align-items: center; gap: 8px;
         padding: 12px 16px; border-bottom: 1px solid #e6ebf0; font-weight: 600; }
     .show-records select { width: auto; }
@@ -12,9 +12,9 @@
     .dt-btn { background: #f3f3f3; border: 1px solid #ccc; border-radius: 3px; padding: 5px 14px;
         font-size: 12px; color: #333; cursor: pointer; text-decoration: none; display: inline-block; }
     .dt-btn:hover { background: #e4e4e4; }
-    .pct { background: #3f9c35; color: #fff; font-weight: 700; padding: 3px 8px; border-radius: 3px; font-size: 12px; }
-    .msg-cell { max-width: 320px; font-size: 12px; word-break: break-word; }
-    .tot-row td { background: #f7f9fb; font-weight: 700; border-top: 2px solid #d8e0e8; }
+    .pct { background: #e7f6ec; color: #15803d; font-weight: 700; padding: 3px 8px; border-radius: 3px; font-size: 12px; }
+    .msg-cell { min-width: 220px; max-width: 320px; font-size: 12px; overflow-wrap: anywhere; }
+    .tot-row td { background: var(--surface-2); color: var(--ink); font-weight: 700; border-top: 2px solid var(--line); }
     .name-link { color: #2a7cc3; font-weight: 600; text-decoration: none; }
     @media print { .sidebar, .topbar, .dt-tools, .dt-btns, .panel .body form, .show-records { display: none !important; } }
 </style>

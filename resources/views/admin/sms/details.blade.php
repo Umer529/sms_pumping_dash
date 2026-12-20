@@ -90,32 +90,22 @@
                         <td>{{ $r->agent_name ?: '-' }}</td>
                         <td>{{ strtoupper($r->source) }}</td>
                         <td><span class="badge {{ $r->status }}">{{ strtoupper($r->status) }}</span></td>
-                        <td class="num">$ {{ number_format((float) $r->provider_rate, 3) }}</td>
-                        <td class="num">$ {{ number_format((float) $r->manager_payout, 3) }}</td>
-                        <td class="num">$ {{ number_format((float) $r->agent_payout, 3) }}</td>
-                        <td class="num">$ {{ number_format((float) $r->admin_payout, 3) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) $r->provider_rate, 3) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) $r->manager_payout, 3) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) $r->agent_payout, 3) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) $r->admin_payout, 3) }}</td>
                     </tr>
                 @endforeach
-                <tr class="tot-row">
-                    <td>Total SMS<br>{{ number_format($totalSms) }}</td>
-                    <td colspan="9"></td>
-                    <td colspan="4" style="padding:0">
-                        <table style="margin:0;width:100%">
-                            <tr><td>Currency</td><td class="num">Provider Rate</td><td class="num">Manager Payout</td>
-                                <td class="num">Agent Payout</td><td class="num">Admin</td></tr>
-                            @foreach (['USD' => '$', 'EUR' => '&euro;', 'GBP' => '&pound;'] as $cur => $sym)
-                                @php($t = $totals[$cur] ?? null)
-                                <tr>
-                                    <td>{{ $cur }}</td>
-                                    <td class="num">{!! $sym !!} {{ number_format((float) ($t->provider_rate ?? 0), 2) }}</td>
-                                    <td class="num">{!! $sym !!} {{ number_format((float) ($t->manager_payout ?? 0), 2) }}</td>
-                                    <td class="num">{!! $sym !!} {{ number_format((float) ($t->agent_payout ?? 0), 2) }}</td>
-                                    <td class="num">{!! $sym !!} {{ number_format((float) ($t->admin_payout ?? 0), 2) }}</td>
-                                </tr>
-                            @endforeach
-                        </table>
-                    </td>
-                </tr>
+                @foreach (['USD' => '$', 'EUR' => '&euro;', 'GBP' => '&pound;'] as $cur => $sym)
+                    @php($t = $totals[$cur] ?? null)
+                    <tr class="tot-row">
+                        <td colspan="10">@if ($loop->first)Total SMS: {{ number_format($totalSms) }} &nbsp;·&nbsp; @endif Total {{ $cur }}</td>
+                        <td class="num">{!! $sym !!}&nbsp;{{ number_format((float) ($t->provider_rate ?? 0), 2) }}</td>
+                        <td class="num">{!! $sym !!}&nbsp;{{ number_format((float) ($t->manager_payout ?? 0), 2) }}</td>
+                        <td class="num">{!! $sym !!}&nbsp;{{ number_format((float) ($t->agent_payout ?? 0), 2) }}</td>
+                        <td class="num">{!! $sym !!}&nbsp;{{ number_format((float) ($t->admin_payout ?? 0), 2) }}</td>
+                    </tr>
+                @endforeach
             </table>
         </div>
         <div class="zx-empty">Showing {{ $rows->firstItem() }} to {{ $rows->lastItem() }} of {{ $rows->total() }} entries</div>

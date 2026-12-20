@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    @php($zxSettings = \App\Models\Setting::all())
+    @php $zxSettings = \App\Models\Setting::all(); @endphp
     <title>{{ $zxSettings['short_name'] ?? $zxSettings['site_name'] ?? 'ZENIX' }} | @yield('title')</title>
     @if (!empty($zxSettings['favicon_url']))
         <link rel="icon" href="{{ $zxSettings['favicon_url'] }}">
@@ -104,18 +104,22 @@
             color: var(--ink-2); background: var(--surface-2); }
         .panel tbody tr:hover td, .panel tr:hover td { background: var(--surface-2); }
         .panel tr:last-child td { border-bottom: none; }
-        .panel td.num, .panel th.num { text-align: right; font-family: var(--mono); font-weight: 600; }
+        .panel td.num, .panel th.num { text-align: right; font-family: var(--mono); font-weight: 600; white-space: nowrap; }
         .zx-empty { padding: 20px; color: var(--ink-3); }
 
-        .badge { display: inline-block; padding: 4px 10px; border-radius: 999px;
-            font-size: 11px; font-weight: 700; letter-spacing: .03em; }
-        .badge.delivered, .badge.online, .badge.listening, .badge.bound, .badge.enabled {
-            background: #dcfce7; color: #15803d; }
-        .badge.rejected, .badge.error { background: #fee2e2; color: #b91c1c; }
-        .badge.failed, .badge.stopped, .badge.disabled { background: #e8edf3; color: #475569; }
-        .badge.mode { background: #e0e7ff; color: #3730a3; }
-
-        .zx-btn { display: inline-block; border: none; border-radius: 8px; color: #fff; cursor: pointer;
+        /* One soft tint per meaning, dark text on a light fill, for every state any page uses.
+           Pages must not restyle .badge: that is how green-on-green crept in. */
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px;
+            font-weight: 700; letter-spacing: .03em; white-space: nowrap; line-height: 1.2;
+            background: #eef2f7; color: #475569; }
+        .badge.delivered, .badge.online, .badge.listening, .badge.bound, .badge.enabled, .badge.active,
+        .badge.paid, .badge.complete, .badge.assigned { background: #dcfce7; color: #166534; }
+        .badge.rejected, .badge.error, .badge.failed-hard { background: #fee2e2; color: #991b1b; }
+        .badge.pending, .badge.requested, .badge.warn { background: #fef3c7; color: #92400e; }
+        .badge.approved, .badge.test, .badge.mode { background: #dbeafe; color: #1e40af; }
+        .badge.failed, .badge.stopped, .badge.disabled, .badge.term, .badge.free { background: #eef2f7; color: #475569; }
+        html[data-theme="dark"] .badge { filter: saturate(1.2) brightness(.92); }
+        .zx-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none; border: none; border-radius: 8px; color: #fff; cursor: pointer;
             padding: 8px 16px; font-size: 13px; font-weight: 600; transition: filter .15s ease; }
         a.zx-btn { color: #fff; }
         .zx-btn.blue { background: var(--brand); }
@@ -138,8 +142,9 @@
         .zx-form .row2 { display: grid; grid-template-columns: 180px 1fr; gap: 10px; align-items: center;
             margin-bottom: 14px; max-width: 760px; }
         .zx-form label { font-weight: 600; font-size: 13px; }
-        .zx-form input[type=text], .zx-form input[type=number], .zx-form input[type=password],
-        .zx-form input[type=email], .zx-form input[type=search], .zx-form select, .zx-form textarea {
+        /* :where() keeps this at class specificity so page rules can set widths */
+        .zx-form :where(input[type=text], input[type=number], input[type=password],
+            input[type=email], input[type=search], input[type=url], select, textarea) {
             border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-size: 13px; width: 100%;
             background: var(--surface); color: var(--ink); font-family: inherit; }
         .zx-form input:focus, .zx-form select:focus, .zx-form textarea:focus {
@@ -174,13 +179,21 @@
         body.zx-bare .main { margin-left: 0; }
         body.zx-bare .zx-content { padding: 10px; }
 
+        .zx-pager { display: inline-flex; gap: 4px; flex-wrap: wrap; padding: 12px 20px; }
+        .zx-pager a, .zx-pager span { min-width: 34px; padding: 7px 11px; border-radius: 8px; font-size: 13px;
+            text-align: center; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); }
+        .zx-pager a:hover { background: var(--surface-2); color: var(--brand); }
+        .zx-pager .on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+        .zx-pager .off { color: var(--ink-3); opacity: .6; }
+        .pn-foot .zx-pager, .cli-page .zx-pager { padding: 0; }
+
         .flash-err { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 10px;
             padding: 12px 16px; margin-bottom: 18px; font-weight: 500; }
     </style>
     @stack('styles')
 </head>
 <body class="@hasSection('bare') zx-bare @endif">
-@php($zxUser = auth()->user())
+@php $zxUser = auth()->user(); @endphp
 <div class="zx-frame">
     <aside class="sidebar">
         <a href="{{ route('dashboard') }}" class="brand">
@@ -191,102 +204,98 @@
                 <span class="word">{{ $zxSettings['short_name'] ?? 'ZENIX' }}<span>SMS</span></span>
             @endif
         </a>
+        @php
+            // The IMS menu. Each entry: label, icon, route, the route pattern(s)
+            // that mark it active, and the roles that see it (null = everyone).
+            // A group is shown when any child is visible, open when any is active.
+            $L = fn ($label, $route, $match, $roles = null, $icon = null) => compact('label', 'route', 'match', 'roles', 'icon');
+            $G = fn ($label, $icon, $items) => ['label' => $label, 'icon' => $icon, 'items' => $items];
+            $staff = ['agent', 'manager', 'admin'];
+            $earners = ['agent', 'manager'];
+
+            $zxMenu = [
+                'MAIN' => [
+                    $L('Dashboard', 'dashboard', 'dashboard', null, 'dashboard'),
+                    $L('CLI Search', 'cli-search.index', 'cli-search.*', $staff, 'search'),
+                    $L('Chat', 'chat.index', 'chat.*', null, 'chat'),
+                    $G('SMS Module', 'mail', [
+                        $L('Number Pool', 'admin.pool.index', 'admin.pool.*', ['admin']),
+                        $L('SMS Ranges', 'admin.ranges.index', 'admin.ranges.*', ['admin']),
+                        $L('SMS Ranges', 'request-numbers.index', 'request-numbers.*', ['agent']),
+                        $L('My Numbers', 'numbers.index', 'numbers.*'),
+                        $L('Allocate Numbers', 'allocate.index', 'allocate.*', ['manager', 'admin']),
+                        $L('Unassign Numbers', 'unassign.index', 'unassign.*', ['manager', 'admin']),
+                        $L('CLI Limits', 'admin.cli-lists.index', 'admin.cli-lists.*', ['admin']),
+                    ]),
+                    $L('SMS Test Panel', 'test-panel.index', 'test-panel.*', $staff, 'science'),
+                    $G('Users', 'people', [
+                        $L('Manage Manager', 'admin.managers.index', 'admin.managers.*', ['admin']),
+                        $L('Manage Agent', 'admin.agents.index', 'admin.agents.*', ['admin']),
+                        $L('Agent Performance', 'admin.performance.index', 'admin.performance.*', ['admin']),
+                        $L('Test Accounts', 'admin.test-accounts.index', 'admin.test-accounts.*', ['admin']),
+                        $L('Client Accounts', 'admin.clients.index', 'admin.clients.*', ['admin']),
+                        $L('My Clients', 'clients.index', 'clients.*', ['agent']),
+                        $L('My Agents', 'clients.index', 'clients.*', ['manager']),
+                        $L('Notifications', 'notifications.index', 'notifications.*', ['agent', 'manager', 'client', 'test']),
+                        $L('News & Updates', 'admin.news.index', 'admin.news.*', ['admin']),
+                        $L('WhatsApp Bot', 'admin.whatsapp.index', 'admin.whatsapp.index', ['admin']),
+                        $L('Bot Control', 'admin.whatsapp.control', 'admin.whatsapp.control', ['admin']),
+                    ]),
+                    $G('SMPP Module', 'antenna', [
+                        $L('SMPP Receive', 'admin.smpp.index', ['admin.smpp.index', 'admin.smpp.log'], ['admin']),
+                        $L('SMPP Send', 'admin.smpp.send', 'admin.smpp.send', ['admin']),
+                        $L('CR API Connection', 'admin.crapi.index', 'admin.crapi.*', ['admin']),
+                    ]),
+                    $G('HTTP Module', 'language', [
+                        $L('HTTP Receive', 'admin.http-receive.index', 'admin.http-receive.*', ['admin']),
+                        $L('HTTP Send', 'admin.http-send.index', 'admin.http-send.*', ['admin']),
+                    ]),
+                ],
+                'STATS & FINANCE' => [
+                    $G('CDR & Statistics', 'assessment', [
+                        $L('SMS Details Stats', 'admin.sms.details', 'admin.sms.details', ['admin']),
+                        $L('Summary SMS Reports', 'admin.sms.summary', 'admin.sms.summary', ['admin']),
+                        $L('Agent SMS Stats', 'admin.sms.agent-stats', 'admin.sms.agent-stats', ['admin']),
+                        $L('Range SMS Stats', 'admin.sms.range-stats', 'admin.sms.range-stats', ['admin']),
+                        $L('Failed SMS Stats', 'admin.sms.failed', 'admin.sms.failed', ['admin']),
+                    ]),
+                    $L('CDR & Statistics', 'my-sms.index', 'my-sms.*', ['agent', 'manager', 'client'], 'assessment'),
+                    $L('Credit Notes', 'admin.credit-notes.index', 'admin.credit-notes.*', ['admin'], 'receipt'),
+                    $L('Credit Notes', 'credits.index', 'credits.*', $earners, 'receipt'),
+                    $L('Payment Requests', 'admin.payment-requests.index', 'admin.payment-requests.*', ['admin'], 'payments'),
+                    $L('Payment Requests', 'payouts.index', 'payouts.*', $earners, 'payments'),
+                    $G('Account', 'settings', [
+                        $L('My Profile', 'profile.edit', 'profile.*'),
+                        $L('Audit Log', 'audit.index', 'audit.*'),
+                        $L('Settings', 'admin.settings.edit', 'admin.settings.*', ['admin']),
+                    ]),
+                ],
+            ];
+            $zxSees = fn ($item) => $item['roles'] === null || in_array($zxUser->role, $item['roles'], true);
+            $zxOn = fn ($item) => request()->routeIs(...(array) $item['match']);
+        @endphp
         <nav>
-            <div class="nav-label">MAIN</div>
-            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                <x-icon name="dashboard" class="icon" />Dashboard</a>
-            @if ($zxUser->hasRole('agent', 'manager', 'admin'))
-                <a href="{{ route('cli-search.index') }}" class="{{ request()->routeIs('cli-search.*') ? 'active' : '' }}">
-                    <x-icon name="search" class="icon" />CLI Search</a>
-            @endif
-            <a href="{{ route('chat.index') }}" class="{{ request()->routeIs('chat.*') ? 'active' : '' }}">
-                <x-icon name="chat" class="icon" />Chat</a>
-            @if ($zxUser->isAdmin())
-                <div class="grp {{ request()->routeIs('admin.sms.*') ? 'open' : '' }}">
-                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><x-icon name="assessment" class="icon" />SMS Module</a>
-                    <div class="grp-items">
-                        <a href="{{ route('admin.sms.details') }}" class="{{ request()->routeIs('admin.sms.details') ? 'active' : '' }}">SMS Details Stats</a>
-                        <a href="{{ route('admin.sms.summary') }}" class="{{ request()->routeIs('admin.sms.summary') ? 'active' : '' }}">Summary SMS Reports</a>
-                        <a href="{{ route('admin.sms.agent-stats') }}" class="{{ request()->routeIs('admin.sms.agent-stats') ? 'active' : '' }}">Agent SMS Stats</a>
-                        <a href="{{ route('admin.sms.range-stats') }}" class="{{ request()->routeIs('admin.sms.range-stats') ? 'active' : '' }}">Range SMS Stats</a>
-                        <a href="{{ route('admin.sms.failed') }}" class="{{ request()->routeIs('admin.sms.failed') ? 'active' : '' }}">Failed SMS Stats</a>
-                    </div>
-                </div>
-            @endif
-            <div class="grp {{ request()->routeIs('admin.pool.*', 'numbers.*', 'admin.ranges.*', 'allocate.*', 'unassign.*', 'admin.cli-lists.*', 'my-sms.*') ? 'open' : '' }}">
-                <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><x-icon name="mail" class="icon" />IPRN SMS Module</a>
-                <div class="grp-items">
-                    @if ($zxUser->isAdmin())
-                        <a href="{{ route('admin.pool.index') }}" class="{{ request()->routeIs('admin.pool.*') ? 'active' : '' }}">Number Pool</a>
+            @foreach ($zxMenu as $section => $entries)
+                <div class="nav-label">{{ $section }}</div>
+                @foreach ($entries as $entry)
+                    @if (isset($entry['items']))
+                        @php $zxKids = array_values(array_filter($entry['items'], $zxSees)); @endphp
+                        @continue($zxKids === [])
+                        @php $zxOpen = collect($zxKids)->contains($zxOn); @endphp
+                        <div class="grp {{ $zxOpen ? 'open' : '' }}">
+                            <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><x-icon :name="$entry['icon']" class="icon" />{{ $entry['label'] }}</a>
+                            <div class="grp-items">
+                                @foreach ($zxKids as $kid)
+                                    <a href="{{ route($kid['route']) }}" class="{{ $zxOn($kid) ? 'active' : '' }}">{{ $kid['label'] }}</a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @elseif ($zxSees($entry))
+                        <a href="{{ route($entry['route']) }}" class="{{ $zxOn($entry) ? 'active' : '' }}">
+                            <x-icon :name="$entry['icon']" class="icon" />{{ $entry['label'] }}</a>
                     @endif
-                    <a href="{{ route('numbers.index') }}" class="{{ request()->routeIs('numbers.*') ? 'active' : '' }}">My Numbers</a>
-                    @if ($zxUser->isAdmin())
-                        <a href="{{ route('admin.ranges.index') }}" class="{{ request()->routeIs('admin.ranges.*') ? 'active' : '' }}">Number Range</a>
-                    @endif
-                    @if ($zxUser->hasRole('manager', 'admin'))
-                        <a href="{{ route('allocate.index') }}" class="{{ request()->routeIs('allocate.*') ? 'active' : '' }}">Allocate Numbers</a>
-                        <a href="{{ route('unassign.index') }}" class="{{ request()->routeIs('unassign.*') ? 'active' : '' }}">Unassign Numbers</a>
-                    @endif
-                    @if ($zxUser->hasRole('agent'))
-                        <a href="{{ route('request-numbers.index') }}" class="{{ request()->routeIs('request-numbers.*') ? 'active' : '' }}">Request Numbers</a>
-                    @endif
-                    @if ($zxUser->hasRole('agent', 'manager', 'client'))
-                        <a href="{{ route('my-sms.index') }}" class="{{ request()->routeIs('my-sms.*') ? 'active' : '' }}">My SMS</a>
-                    @endif
-                    @if ($zxUser->isAdmin())
-                        <a href="{{ route('admin.cli-lists.index') }}" class="{{ request()->routeIs('admin.cli-lists.*') ? 'active' : '' }}">CLI Limits</a>
-                    @endif
-                </div>
-            </div>
-            @if ($zxUser->isAdmin())
-                <div class="grp {{ request()->routeIs('admin.managers.*', 'admin.agents.*', 'admin.performance.*', 'admin.test-accounts.*', 'admin.clients.*', 'admin.whatsapp.*') ? 'open' : '' }}">
-                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><x-icon name="people" class="icon" />Account Management</a>
-                    <div class="grp-items">
-                        <a href="{{ route('admin.managers.index') }}" class="{{ request()->routeIs('admin.managers.*') ? 'active' : '' }}">Manage Manager</a>
-                        <a href="{{ route('admin.agents.index') }}" class="{{ request()->routeIs('admin.agents.*') ? 'active' : '' }}">Manage Agent</a>
-                        <a href="{{ route('admin.performance.index') }}" class="{{ request()->routeIs('admin.performance.*') ? 'active' : '' }}">Agent Performance</a>
-                        <a href="{{ route('admin.test-accounts.index') }}" class="{{ request()->routeIs('admin.test-accounts.*') ? 'active' : '' }}">Test Account Management</a>
-                        <a href="{{ route('admin.clients.index') }}" class="{{ request()->routeIs('admin.clients.*') ? 'active' : '' }}">Client Accounts</a>
-                        <a href="{{ route('admin.whatsapp.index') }}" class="{{ request()->routeIs('admin.whatsapp.index') ? 'active' : '' }}">Manage WhatsApp Bot</a>
-                        <a href="{{ route('admin.whatsapp.control') }}" class="{{ request()->routeIs('admin.whatsapp.control') ? 'active' : '' }}">Bot Control</a>
-                    </div>
-                </div>
-                <div class="grp {{ request()->routeIs('admin.smpp.*', 'admin.crapi.*') ? 'open' : '' }}">
-                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><x-icon name="antenna" class="icon" />SMPP Module</a>
-                    <div class="grp-items">
-                        <a href="{{ route('admin.smpp.index') }}" class="{{ request()->routeIs('admin.smpp.index') ? 'active' : '' }}">SMPP Receive</a>
-                        <a href="{{ route('admin.smpp.send') }}" class="{{ request()->routeIs('admin.smpp.send') ? 'active' : '' }}">SMPP Send</a>
-                        <a href="{{ route('admin.crapi.index') }}" class="{{ request()->routeIs('admin.crapi.*') ? 'active' : '' }}">CR API Connection</a>
-                    </div>
-                </div>
-                <div class="grp {{ request()->routeIs('admin.http-receive.*', 'admin.http-send.*') ? 'open' : '' }}">
-                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><x-icon name="language" class="icon" />HTTP Module</a>
-                    <div class="grp-items">
-                        <a href="{{ route('admin.http-receive.index') }}" class="{{ request()->routeIs('admin.http-receive.*') ? 'active' : '' }}">HTTP Receive</a>
-                        <a href="{{ route('admin.http-send.index') }}" class="{{ request()->routeIs('admin.http-send.*') ? 'active' : '' }}">HTTP Send</a>
-                    </div>
-                </div>
-            @endif
-            <div class="nav-label">STATS &amp; FINANCE</div>
-            @if ($zxUser->isAdmin())
-                <div class="grp {{ request()->routeIs('admin.credit-notes.*', 'admin.payment-requests.*') ? 'open' : '' }}">
-                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><x-icon name="receipt" class="icon" />Billing</a>
-                    <div class="grp-items">
-                        <a href="{{ route('admin.credit-notes.index') }}" class="{{ request()->routeIs('admin.credit-notes.*') ? 'active' : '' }}">Credit Notes</a>
-                        <a href="{{ route('admin.payment-requests.index') }}" class="{{ request()->routeIs('admin.payment-requests.*') ? 'active' : '' }}">Payment Requests</a>
-                    </div>
-                </div>
-                <a href="{{ route('admin.news.index') }}" class="{{ request()->routeIs('admin.news.*') ? 'active' : '' }}">
-                    <x-icon name="article" class="icon" />News &amp; Updates</a>
-                <a href="{{ route('admin.settings.edit') }}" class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
-                    <x-icon name="settings" class="icon" />Settings</a>
-            @endif
-            @if ($zxUser->hasRole('agent', 'manager'))
-                <a href="{{ route('payouts.index') }}" class="{{ request()->routeIs('payouts.*') ? 'active' : '' }}">
-                    <x-icon name="payments" class="icon" />Request Payout</a>
-            @endif
-            <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') ? 'active' : '' }}">
-                <x-icon name="person" class="icon" />Profile</a>
+                @endforeach
+            @endforeach
         </nav>
     </aside>
 

@@ -6,11 +6,9 @@
     @include('admin.sms._tools_style')
     <style>
         .cn-for { font-weight: 600; }
-        .cn-sub { color: #8a9099; font-size: 11px; }
-        .role-chip { background: #999; color: #fff; font-size: 11px; padding: 2px 9px; border-radius: 3px; }
-        .badge.pending { background: #777; }
-        .badge.requested { background: #f0871f; }
-        .badge.paid { background: #3f9c35; }
+        .cn-sub { color: var(--ink-3); font-size: 11px; min-width: 240px; }
+        .role-chip { background: var(--brand-soft); color: var(--brand); font-size: 11px; font-weight: 600;
+            padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
     </style>
 @endpush
 
@@ -85,8 +83,8 @@ automatically credits the amount to the user's balance. When the payment is made
                         <td>{{ $note->payment_term }}</td>
                         <td>{{ $note->currency }}</td>
                         <td class="num">{{ number_format($note->sms_count) }}</td>
-                        <td class="num">$ {{ number_format((float) $note->amount, 2) }}</td>
-                        <td>{{ $note->due_date?->format('Y-m-d') }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) $note->amount, 2) }}</td>
+                        <td style="white-space:nowrap">{{ $note->due_date?->format('Y-m-d') }}</td>
                         <td><span class="badge {{ $note->status }}">{{ ucfirst($note->status) }}</span></td>
                         <td style="white-space:nowrap">
                             @if ($note->status !== 'paid')
@@ -115,7 +113,7 @@ automatically credits the amount to the user's balance. When the payment is made
                             @foreach (['USD' => '$', 'EUR' => '&euro;', 'GBP' => '&pound;'] as $cur => $sym)
                                 <tr>
                                     <td>{{ $cur }}</td>
-                                    <td class="num">{!! $sym !!} {{ number_format((float) ($totals[$cur]->amount ?? 0), 2) }}</td>
+                                    <td class="num">{!! $sym !!}&nbsp;{{ number_format((float) ($totals[$cur]->amount ?? 0), 2) }}</td>
                                 </tr>
                             @endforeach
                         </table>

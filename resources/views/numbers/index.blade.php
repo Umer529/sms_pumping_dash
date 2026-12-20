@@ -6,8 +6,6 @@
     <style>
         .filters-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
         .filters-bar select, .filters-bar input { min-width: 170px; }
-        .badge.test { background: #2a9fd6; }
-        .badge.term { background: #777; }
         .muted { color: #999; }
         .show-records { display: flex; justify-content: flex-end; align-items: center; gap: 8px;
             padding: 12px 16px; border-bottom: 1px solid #e6ebf0; font-weight: 600; }
@@ -109,7 +107,7 @@
                         @endif
                     </td>
                     <td><span class="badge term">{{ $number->payment_term ?? $number->range->default_term ?? '7/7' }}</span></td>
-                    <td>$ {{ rtrim(rtrim(number_format((float) $number->agent_payout, 4), '0'), '.') ?: '0' }}</td>
+                    <td>$&nbsp;{{ rtrim(rtrim(number_format((float) $number->agent_payout, 4), '0'), '.') ?: '0' }}</td>
                     <td>{{ ucfirst($number->range->billing_cycle) }}</td>
                     <td>SD : <strong>{{ $number->range->daily_limit }}</strong> | SW : <strong>{{ $number->range->weekly_limit }}</strong></td>
                     <td class="num">{{ number_format($number->sms_count ?? 0) }}</td>

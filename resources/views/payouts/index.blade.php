@@ -4,10 +4,6 @@
 
 @push('styles')
 <style>
-    .badge.pending { background: #777; }
-    .badge.approved { background: #2a7cc3; }
-    .badge.paid { background: #3f9c35; }
-    .badge.rejected { background: #d9534f; }
 </style>
 @endpush
 

@@ -3,58 +3,82 @@
 @section('title', 'HTTP Send')
 
 @section('content')
+@php
+    $zxIp = \App\Models\Setting::get('public_ip');
+@endphp
 <div class="panel">
     <div class="head">How Sending Works</div>
     <div class="body">
-        <p><strong>Giving HTTP to a customer.</strong> The mirror image of receiving.</p>
-        <ol style="color:#444">
+        <p style="margin-top:0"><strong>Giving HTTP to a customer.</strong> The mirror image of receiving.</p>
+        <ol style="color:var(--ink-2)">
             <li>They give you <strong>their URL</strong>. You add it below and pick whose traffic to push.</li>
             <li>You give them <strong>our IP</strong>
-                @php($zxIp = \App\Models\Setting::get('public_ip'))
                 @if ($zxIp)(<span class="code-chip">{{ $zxIp }}</span>)@endif
                 &mdash; they whitelist it.</li>
         </ol>
-        <p class="hint" style="color:#888; margin-bottom:0">Every SMS for the selected account is pushed to their URL as it arrives.</p>
+        <p class="hint" style="color:var(--ink-3); margin-bottom:0">Connections are stored here; the push worker that forwards SMS to their URL is not live yet.</p>
     </div>
 </div>
 
 <div class="panel">
     <div class="head">
         <span>Send Connections</span>
-        <button class="zx-btn blue" onclick="document.getElementById('add-conn').toggleAttribute('open'); return false;">&#10753; Add connection</button>
+        <button type="button" class="zx-btn blue" onclick="document.getElementById('addConn').showModal()">+ Add Connection</button>
     </div>
     <table>
-        <tr><th>Name</th><th>Their URL</th><th>OK</th><th>Failed</th><th>Last hit</th><th>Status</th><th>Action</th></tr>
+        <tr><th>Name</th><th>Their URL</th><th>Account</th><th class="num">OK</th><th class="num">Failed</th><th>Last hit</th><th>Status</th><th>Action</th></tr>
         @forelse ($connections as $c)
             <tr>
-                <td class="num">{{ $c->name }}</td>
-                <td>{{ $c->url }}</td>
-                <td>{{ number_format($c->out_count) }}</td>
-                <td>{{ number_format($c->fail_count) }}</td>
-                <td>{{ $c->last_hit_at?->format('Y-m-d H:i') ?? '-' }}</td>
-                <td><span class="badge {{ $c->enabled ? 'enabled' : 'disabled' }}">{{ $c->enabled ? 'enabled' : 'disabled' }}</span></td>
+                <td style="font-weight:600">{{ $c->name }}</td>
+                <td><span class="code-chip">{{ $c->url }}</span></td>
+                <td>{{ $c->owner?->username ?? 'All traffic' }}</td>
+                <td class="num">{{ number_format($c->out_count) }}</td>
+                <td class="num">{{ number_format($c->fail_count) }}</td>
+                <td style="white-space:nowrap">{{ $c->last_hit_at?->format('Y-m-d H:i') ?? '-' }}</td>
+                <td><span class="badge {{ $c->enabled ? 'enabled' : 'disabled' }}">{{ $c->enabled ? 'ENABLED' : 'DISABLED' }}</span></td>
                 <td>
                     <form action="{{ route('admin.http-send.destroy', $c) }}" method="POST" style="display:inline"
                           onsubmit="return confirm('Delete this connection?')">
-                        @csrf @method('DELETE') <button class="zx-btn red"><x-icon name="delete" size="16" style="vertical-align:-3px" /></button></form>
+                        @csrf @method('DELETE') <button class="zx-btn red" title="Delete"><x-icon name="delete" size="16" style="vertical-align:-3px" /></button></form>
                 </td>
             </tr>
         @empty
-            <tr><td colspan="7" class="zx-empty">No connections yet.</td></tr>
+            <tr><td colspan="8" class="zx-empty">No connections yet.</td></tr>
         @endforelse
     </table>
 </div>
 
-<details id="add-conn" class="panel" {{ $errors->any() ? 'open' : '' }}>
-    <summary class="head" style="cursor:pointer">Add Connection</summary>
-    <div class="body">
-        <form action="{{ route('admin.http-send.store') }}" method="POST" class="zx-form">
-            @csrf
-            <div class="row2"><label>Name</label><input type="text" name="name" value="{{ old('name') }}" required></div>
-            <div class="row2"><label>Their URL</label>
-                <input type="text" name="url" value="{{ old('url') }}" placeholder="https://customer-panel.com/api/receive" required></div>
+<dialog class="zx-modal" id="addConn" style="width:640px">
+    <form action="{{ route('admin.http-send.store') }}" method="POST">
+        @csrf
+        <div class="m-head">Add HTTP Send Connection <button type="button" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button></div>
+        <div class="m-body" style="grid-template-columns:1fr">
+            <div class="zx-form">
+                <label class="f" for="hs-name">Name <span class="req">*</span></label>
+                <input type="text" id="hs-name" name="name" value="{{ old('name') }}" placeholder="e.g. Customer panel" required>
+
+                <label class="f" for="hs-url">Their URL <span class="req">*</span></label>
+                <input type="url" id="hs-url" name="url" value="{{ old('url') }}" placeholder="https://customer-panel.com/api/receive" required>
+
+                <label class="f" for="hs-owner">Whose traffic</label>
+                <select id="hs-owner" name="owner_id">
+                    <option value="">All traffic</option>
+                    @foreach ($accounts as $a)
+                        <option value="{{ $a->id }}" @selected((int) old('owner_id') === $a->id)>{{ $a->role }} - {{ $a->username }}</option>
+                    @endforeach
+                </select>
+                <p class="hint2">Which account's SMS this connection is for. Leave as all traffic for everything.</p>
+            </div>
+        </div>
+        <div class="m-foot">
+            <button type="button" class="zx-btn gray" onclick="this.closest('dialog').close()">Cancel</button>
             <button class="zx-btn blue">Save Connection</button>
-        </form>
-    </div>
-</details>
+        </div>
+    </form>
+</dialog>
+
+@if ($errors->any())
+    {{-- A failed save comes back here; reopen the dialog with the user's input. --}}
+    <script>document.getElementById('addConn').showModal();</script>
+@endif
 @endsection

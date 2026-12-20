@@ -5,10 +5,6 @@
 @push('styles')
     @include('admin.sms._tools_style')
     <style>
-        .badge.pending { background: #777; }
-        .badge.approved { background: #2a7cc3; }
-        .badge.paid { background: #3f9c35; }
-        .badge.rejected { background: #d9534f; }
         .pay-form input { width: 110px; }
     </style>
 @endpush
@@ -65,11 +61,11 @@ settles the credit notes behind it and credits the agent's balance.</p>
                         <td style="white-space:nowrap">{{ $req->created_at?->format('Y-m-d H:i:s') }}</td>
                         <td>{{ $req->user?->username ?? '-' }}</td>
                         <td>{{ $req->currency }}</td>
-                        <td class="num">$ {{ number_format((float) $req->amount, 2) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) $req->amount, 2) }}</td>
                         <td><span class="badge {{ $req->status }}">{{ ucfirst($req->status) }}</span></td>
                         <td>{{ $req->mode }}</td>
                         <td>{{ $req->details ?: '-' }}</td>
-                        <td class="num">$ {{ number_format((float) $req->paid_amount, 2) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) $req->paid_amount, 2) }}</td>
                         <td>{{ $req->remarks ?: '-' }}</td>
                         <td style="white-space:nowrap">{{ $req->paid_at?->format('Y-m-d H:i') ?? $req->updated_at?->format('Y-m-d H:i') }}</td>
                         <td style="white-space:nowrap">

@@ -5,12 +5,12 @@
 @push('styles')
     <style>
         .perf-search { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-        .perf-search input, .perf-search select { width: auto; min-width: 180px; }
+        .zx-form.perf-search input, .zx-form.perf-search select { width: auto; min-width: 180px; }
         .show-records { display: flex; justify-content: flex-end; align-items: center; gap: 8px;
             padding: 12px 16px; border-bottom: 1px solid #e6ebf0; font-weight: 600; }
         .show-records select { width: auto; }
-        .pct { background: #3f9c35; color: #fff; font-weight: 700; padding: 3px 8px; border-radius: 3px; font-size: 12px; }
-        .pct.low { background: #d9534f; }
+        .pct { background: #e7f6ec; color: #15803d; font-weight: 700; padding: 3px 8px; border-radius: 3px; font-size: 12px; }
+        .pct.low { background: #fdecec; color: #b42318; }
     </style>
 @endpush
 
@@ -78,8 +78,8 @@ numbers in use and payout.</p>
                         </td>
                         <td class="num">{{ (int) ($s->active_numbers ?? 0) }}</td>
                         <td class="num">{{ (int) ($s->ranges ?? 0) }}</td>
-                        <td class="num">$ {{ number_format((float) ($s->agent_payout ?? 0), 2) }}</td>
-                        <td class="num">$ {{ number_format((float) ($s->admin_payout ?? 0), 2) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) ($s->agent_payout ?? 0), 2) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) ($s->admin_payout ?? 0), 2) }}</td>
                         <td>{{ $s?->last_sms ? \Illuminate\Support\Carbon::parse($s->last_sms)->format('Y-m-d H:i:s') : '-' }}</td>
                         <td><span class="badge {{ $a->status === 'active' ? 'delivered' : 'disabled' }}">{{ ucfirst($a->status) }}</span></td>
                     </tr>

@@ -162,7 +162,7 @@
             @if ($contacts->isNotEmpty())
                 <div class="c-sec">START A CONVERSATION</div>
                 @foreach ($contacts as $c)
-                    @php($label = $c->chat_name ?: $c->username)
+                    @php $label = $c->chat_name ?: $c->username; @endphp
                     <form method="POST" action="{{ route('chat.start', $c) }}" class="c-room" style="margin:0;cursor:pointer"
                           data-unread="0" data-search="{{ mb_strtolower($label) }}" onclick="this.submit()">
                         @csrf
@@ -230,10 +230,10 @@
             @else
                 <div class="c-body" id="chatBody" data-room="{{ $current->id }}" data-last="{{ $messages->last()?->id ?? 0 }}"
                      data-poll="{{ route('chat.poll', $current) }}">
-                    @php($day = null)
+                    @php $day = null; @endphp
                     @forelse ($messages as $m)
                         @if ($day !== $m->created_at->utc()->format('Y-m-d'))
-                            @php($day = $m->created_at->utc()->format('Y-m-d'))
+                            @php $day = $m->created_at->utc()->format('Y-m-d'); @endphp
                             <div class="c-day" data-day="{{ $day }}">{{ $m->created_at->isToday() ? 'Today' : $m->created_at->format('j M Y') }}</div>
                         @endif
                         <div class="c-msg {{ $m->is_system ? 'sys' : ($m->sender_id === $user->id ? 'mine' : '') }}">

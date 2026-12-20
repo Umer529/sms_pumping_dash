@@ -17,7 +17,7 @@
             background: #eef1f4; padding: 7px 12px; font-weight: 700; }
         .af .foot { background: #f7f9fa; border: 1px solid #e3e8ee; border-radius: 3px;
             margin-top: 18px; padding: 14px 16px; display: flex; gap: 8px; }
-        .agent-chip { background: #2a7cc3; color: #fff; border-radius: 3px; padding: 3px 10px;
+        .agent-chip { background: var(--brand-soft); color: var(--brand); border-radius: 3px; padding: 3px 10px;
             font-size: 12px; font-weight: 700; }
     </style>
 @endpush

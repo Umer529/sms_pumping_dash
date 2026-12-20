@@ -53,6 +53,15 @@ Route::middleware('auth')->group(function () {
         Route::post('rooms/{room}/unlock-for-good', 'unlockForGood')->middleware('throttle:10,1')->name('unlock-for-good');
     });
 
+    // The smaller IMS panel pages. Read-only, each scoped in the controller.
+    Route::controller(App\Http\Controllers\AgentPanelController::class)->group(function () {
+        Route::get('test-panel', 'testPanel')->middleware('role:agent,manager,admin')->name('test-panel.index');
+        Route::get('clients', 'clients')->middleware('role:agent,manager')->name('clients.index');
+        Route::get('notifications', 'notifications')->name('notifications.index');
+        Route::get('credits', 'credits')->middleware('role:agent,manager')->name('credits.index');
+        Route::get('audit', 'audit')->name('audit.index');
+    });
+
     // Own traffic. Admins have the full reports under the SMS Module instead.
     Route::middleware('role:agent,manager,client')->group(function () {
         Route::get('my-sms', [App\Http\Controllers\MySmsController::class, 'index'])->name('my-sms.index');

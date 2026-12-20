@@ -70,7 +70,7 @@
                         <td>{{ $range->test_number ?: '-' }}</td>
                         <td>{{ $range->currency }}</td>
                         @foreach (App\Models\NumberRange::TERMS as $col)
-                            <td class="num">$ {{ rtrim(rtrim(number_format((float) $range->$col, 4), '0'), '.') ?: '0' }}</td>
+                            <td class="num">$&nbsp;{{ rtrim(rtrim(number_format((float) $range->$col, 4), '0'), '.') ?: '0' }}</td>
                         @endforeach
                         <td>{{ ucfirst($range->billing_cycle) }}</td>
                         <td style="white-space:nowrap">SD <strong>{{ $range->daily_limit }}</strong> / SW <strong>{{ $range->weekly_limit }}</strong></td>

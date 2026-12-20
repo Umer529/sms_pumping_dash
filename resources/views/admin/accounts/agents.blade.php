@@ -66,7 +66,7 @@ its own numbers, clients and traffic.</p>
                         <td class="num"><a class="num-link" href="{{ route('numbers.index', ['agent_id' => $a->id]) }}">{{ number_format($a->numbers_count) }}</a></td>
                         <td class="num">{{ $a->clients_count }}</td>
                         <td class="num">{{ $a->sms_30d }}</td>
-                        <td class="num">$ {{ number_format($a->balance_cents / 100, 2) }}</td>
+                        <td class="num">$&nbsp;{{ number_format($a->balance_cents / 100, 2) }}</td>
                         <td>{{ $a->last_login_at?->format('Y-m-d H:i:s') ?? 'never' }}</td>
                         <td><span class="badge {{ $a->status === 'active' ? 'delivered' : 'disabled' }}">{{ ucfirst($a->status) }}</span></td>
                         <td style="white-space:nowrap">

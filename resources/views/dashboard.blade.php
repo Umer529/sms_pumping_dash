@@ -3,146 +3,241 @@
 @section('title', 'Dashboard')
 
 @push('styles')
-    <style>
-        .shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 16px; margin-bottom: 18px; }
-        .shortcuts a { background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-            text-align: center; padding: 22px 10px; font-weight: 600; color: var(--ink-2); box-shadow: var(--shadow); }
-        .shortcuts a:hover { box-shadow: 0 2px 6px rgba(0,0,0,.12); }
-        .shortcuts .ico { display: block; margin: 0 auto 10px; color: var(--brand); }
+<style>
+    .db-pill { position: absolute; right: 28px; top: 112px; background: var(--surface); border: 1px solid var(--line);
+        border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
+        color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+    .db-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brand);
+        box-shadow: 0 0 0 3px var(--brand-soft); }
+    .zx-content { position: relative; }
 
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px; margin-bottom: 18px; }
-        .stat { background: #f4f6f8; border: 1px solid #d8dee4; border-radius: 3px; padding: 14px 18px; }
-        .stat .label { color: #555; font-weight: 600; }
-        .stat .value { color: #1b5e9e; font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-bottom: 22px; }
+    .kpi { border-radius: 8px; color: #fff; padding: 22px 18px 18px; position: relative; min-height: 106px;
+        box-shadow: 0 6px 18px rgba(16,24,40,.08); }
+    .kpi .lbl { font-size: 13px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; opacity: .95; }
+    .kpi .val { font-size: 26px; font-weight: 700; margin-top: 12px; letter-spacing: -.01em; }
+    .kpi .sub { font-size: 12px; opacity: .9; margin-top: 2px; }
+    .kpi .trend { position: absolute; right: 16px; bottom: 16px; text-align: center; font-size: 11px; font-weight: 600; }
+    .kpi .trend .arr { width: 20px; height: 20px; border-radius: 50%; background: #fff; display: grid;
+        place-items: center; margin: 0 auto 4px; }
+    .kpi.blue { background: linear-gradient(90deg, #1059e0, #7aa8f0); }
+    .kpi.pink { background: linear-gradient(90deg, #f43f5e, #f87191); }
+    .kpi.green { background: linear-gradient(90deg, #0e9f6e, #43d39e); }
+    .kpi.orange { background: linear-gradient(90deg, #f26522, #eea660); }
+    .kpi.blue .arr { color: #1059e0; } .kpi.pink .arr { color: #f43f5e; }
+    .kpi.green .arr { color: #0e9f6e; } .kpi.orange .arr { color: #f26522; }
 
-        .zx-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
-        @media (max-width: 1000px) { .zx-row { grid-template-columns: 1fr; } }
-        .panel { background: #fff; border: 1px solid #d8dee4; border-radius: 3px; }
-        .panel .head { background: #f4f6f8; border-bottom: 1px solid #d8dee4; padding: 12px 16px;
-            font-weight: 700; text-transform: uppercase; font-size: 13px; }
-        .panel table { width: 100%; border-collapse: collapse; }
-        .panel th, .panel td { padding: 10px 16px; text-align: left; border-bottom: 1px solid #e6ebf0; }
-        .panel th { font-weight: 700; }
-        .panel tr:last-child td { border-bottom: none; }
-        .panel td.num { font-weight: 600; }
+    .db-row { display: grid; grid-template-columns: 1fr 400px; gap: 22px; margin-bottom: 22px; align-items: start; }
+    .db-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 22px; }
+    @media (max-width: 1200px) { .kpis { grid-template-columns: repeat(2, 1fr); } .db-row { grid-template-columns: 1fr; } }
+    @media (max-width: 820px) { .kpis, .db-row2 { grid-template-columns: 1fr; } .db-pill { position: static; margin-bottom: 16px; width: fit-content; } }
 
-        .badge { display: inline-block; padding: 3px 10px; border-radius: 3px; color: #fff;
-            font-size: 11px; font-weight: 700; }
-        .badge.delivered { background: #3f9c35; }
-        .badge.rejected { background: #d9534f; }
-        .badge.failed { background: #777; }
+    .chart .body { padding: 26px 30px; }
+    .chart h3 { margin: 0 0 18px; font-size: 16px; font-weight: 600; }
+    .chart .legend { display: flex; gap: 22px; align-items: baseline; margin-bottom: 8px; }
+    .chart .legend b { font-size: 19px; }
+    .chart .legend span { color: var(--ink-3); font-size: 13px; }
+    .chart .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 2px; }
+    .chart svg { width: 100%; height: auto; display: block; }
+    .chart svg text { font-size: 11px; fill: var(--ink-3); font-family: inherit; }
+    .chart svg .grid { stroke: var(--line); }
+    .chart svg rect:hover { opacity: .8; }
 
-        .zx-empty { padding: 16px; color: #888; }
-    </style>
+    .rail { display: flex; flex-direction: column; gap: 20px; padding: 6px 0; }
+    .rail .it { display: flex; align-items: center; gap: 16px; }
+    .rail .ic { width: 48px; height: 48px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow);
+        display: grid; place-items: center; flex: none; }
+    .rail .v { font-size: 17px; font-weight: 700; color: #16a34a; }
+    .rail .l { font-size: 11px; font-weight: 600; color: #e11d48; letter-spacing: .04em; text-transform: uppercase; margin-top: 2px; }
+
+    .top .head { gap: 10px; justify-content: flex-start; }
+    .top .cnt { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; font-size: 11px;
+        min-width: 20px; height: 20px; display: inline-grid; place-items: center; padding: 0 6px; }
+    .news td.when { width: 150px; white-space: nowrap; color: var(--ink-3); font-family: var(--mono); font-size: 12px; }
+</style>
 @endpush
 
+@php
+    $money = fn (float $v, int $dp = 2) => '$' . number_format($v, $dp);
+
+    // Chart geometry: two bars per day against two independent axes.
+    $W = 760; $H = 270; $padL = 52; $padR = 52; $padT = 12; $padB = 30;
+    $nice = function (float $v) {
+        if ($v <= 0) return 1;
+        $step = $v / 4;
+        $mag = 10 ** floor(log10($step));
+        foreach ([1, 2, 2.5, 5, 10] as $m) { if ($m * $mag >= $step) { return $m * $mag * 4; } }
+        return $v;
+    };
+    $maxSms = $nice((float) max(array_column($chart, 'sms')));
+    $maxEarn = $nice((float) max(array_column($chart, 'earn')));
+    $plotW = $W - $padL - $padR; $plotH = $H - $padT - $padB;
+    $slot = $plotW / count($chart);
+    $bw = min(14, $slot / 3);
+    $totalSms = array_sum(array_column($chart, 'sms'));
+    $totalEarn = array_sum(array_column($chart, 'earn'));
+    $pillNoun = ['My Clients' => 'CLIENTS', 'My Agents' => 'AGENTS'][$childLabel] ?? 'ACCOUNTS';
+@endphp
+
 @section('content')
-    <div class="shortcuts">
-        <a href="{{ route('numbers.index') }}"><x-icon name="phone" size="34" class="ico" />Numbers</a>
-        @if ($user->isAdmin())
-            <a href="{{ route('admin.ranges.index') }}"><x-icon name="assessment" size="34" class="ico" />Ranges</a>
-            <a href="{{ route('admin.agents.index') }}"><x-icon name="people" size="34" class="ico" />Agents</a>
-            <a href="{{ route('admin.sms.summary') }}"><x-icon name="inbox" size="34" class="ico" />SMS Stats</a>
-            <a href="{{ route('admin.smpp.index') }}"><x-icon name="antenna" size="34" class="ico" />SMPP</a>
-            <a href="{{ route('admin.settings.edit') }}"><x-icon name="settings" size="34" class="ico" />Settings</a>
-        @elseif ($user->hasRole('manager'))
-            <a href="{{ route('allocate.index') }}"><x-icon name="mail" size="34" class="ico" />Allocate</a>
-            <a href="{{ route('payouts.index') }}"><x-icon name="payments" size="34" class="ico" />Payout</a>
-        @elseif ($user->hasRole('agent'))
-            <a href="{{ route('request-numbers.index') }}"><x-icon name="phone" size="34" class="ico" />Request Numbers</a>
-            <a href="{{ route('payouts.index') }}"><x-icon name="payments" size="34" class="ico" />Payout</a>
-        @endif
-        @if ($user->hasRole('agent', 'manager', 'client'))
-            <a href="{{ route('my-sms.index') }}"><x-icon name="inbox" size="34" class="ico" />My SMS</a>
+<div class="db-pill">{{ number_format($childCount) }} {{ $pillNoun }} &middot; {{ number_format($numberCount) }} NUMBERS</div>
+
+<div class="kpis">
+    <div class="kpi blue">
+        <div class="lbl">SMS Today</div>
+        <div class="val">{{ number_format($smsToday) }}</div>
+    </div>
+    <div class="kpi pink">
+        <div class="lbl">SMS This Week</div>
+        <div class="val">{{ number_format($smsWeek) }}</div>
+        <div class="sub">Received since Monday</div>
+        @if ($smsTrend !== null)
+            <div class="trend" title="Daily average, last 7 days against last 30: {{ $smsTrend > 0 ? '+' : '' }}{{ $smsTrend }}%">
+                <span class="arr"><x-icon :name="$smsTrend >= 0 ? 'arrow_up' : 'arrow_down'" size="14" /></span>7d vs 30d
+            </div>
         @endif
     </div>
-
-    @if ($news->isNotEmpty())
-        <div class="panel" style="margin-bottom:18px">
-            <div class="head">News &amp; Updates</div>
-            <table>
-                @foreach ($news as $item)
-                    <tr>
-                        <td style="width:150px;white-space:nowrap;color:#8a9099">{{ $item->created_at?->format('Y-m-d H:i') }}</td>
-                        <td><strong>{{ $item->headline }}</strong><br>{{ $item->body }}</td>
-                    </tr>
-                @endforeach
-            </table>
+    @if ($hasEarnings)
+        <div class="kpi green">
+            <div class="lbl">Earnings Today</div>
+            <div class="val">{{ $money($earnToday) }}</div>
         </div>
-    @endif
-
-    <div class="stats">
-        <div class="stat"><div class="label">Today SMS</div><div class="value">{{ number_format($todaySms) }}</div></div>
-        <div class="stat"><div class="label">Last 7 Day SMS</div><div class="value">{{ number_format($weekSms) }}</div></div>
-        <div class="stat"><div class="label">Last 30 Day SMS</div><div class="value">{{ number_format($monthSms) }}</div></div>
-    </div>
-
-    @if ($user->isAdmin())
-        <div class="zx-row">
-            <div class="panel">
-                <div class="head">Accounts</div>
-                <table>
-                    <tr><td>Agent accounts</td><td class="num">{{ $agentAccounts }}</td></tr>
-                    <tr><td>Client accounts</td><td class="num">{{ $clientAccounts }}</td></tr>
-                    <tr><td>Test accounts</td><td class="num">{{ $testAccounts }}</td></tr>
-                </table>
-            </div>
-            <div class="panel">
-                <div class="head">Connectivity</div>
-                <table>
-                    <tr><td>SMPP up</td><td class="num">{{ $smppUp }}</td></tr>
-                    <tr><td>HTTP enabled</td><td class="num">{{ $httpEnabled }}</td></tr>
-                    <tr><td>Total SMS</td><td class="num">{{ number_format($totalSms) }}</td></tr>
-                </table>
-            </div>
-        </div>
-    @endif
-
-    <div class="zx-row">
-        @if ($user->isAdmin())
-            <div class="panel">
-                <div class="head">Top Agents (30 days)</div>
-                @if ($topAgents->isEmpty())
-                    <div class="zx-empty">No SMS recorded in the last 30 days.</div>
-                @else
-                    <table>
-                        <tr><th>Agent</th><th>SMS</th><th>Payout</th></tr>
-                        @foreach ($topAgents as $row)
-                            <tr>
-                                <td>{{ $row->username }}</td>
-                                <td>{{ number_format($row->sms) }}</td>
-                                <td>$ {{ number_format($row->payout, 2) }}</td>
-                            </tr>
-                        @endforeach
-                    </table>
-                @endif
-            </div>
-        @endif
-        <div class="panel">
-            <div class="head">
-                <span>Latest SMS</span>
-                @if ($user->isAdmin())
-                    <a class="zx-btn gray" href="{{ route('admin.sms.details') }}">View all</a>
-                @endif
-            </div>
-            @if ($latestSms->isEmpty())
-                <div class="zx-empty">No messages yet.</div>
-            @else
-                <table>
-                    <tr><th>Date</th><th>Number</th><th>CLI</th><th>Agent</th><th>Status</th></tr>
-                    @foreach ($latestSms as $msg)
-                        <tr>
-                            <td>{{ $msg->received_at->format('Y-m-d H:i:s') }}</td>
-                            <td>{{ $msg->msisdn }}</td>
-                            <td>{{ $msg->cli ?? '-' }}</td>
-                            <td>{{ $agentNames[$msg->agent_id] ?? '-' }}</td>
-                            <td><span class="badge {{ $msg->status }}">{{ strtoupper($msg->status) }}</span></td>
-                        </tr>
-                    @endforeach
-                </table>
+        <div class="kpi orange">
+            <div class="lbl">Earnings This Month</div>
+            <div class="val">{{ $money($earnMonth) }}</div>
+            @if ($earnTrend !== null)
+                <div class="trend" title="Daily average, last 7 days against last 30: {{ $earnTrend > 0 ? '+' : '' }}{{ $earnTrend }}%">
+                    <span class="arr"><x-icon :name="$earnTrend >= 0 ? 'arrow_up' : 'arrow_down'" size="14" /></span>7d vs 30d
+                </div>
             @endif
         </div>
+    @else
+        <div class="kpi green">
+            <div class="lbl">SMS Yesterday</div>
+            <div class="val">{{ number_format($smsYesterday) }}</div>
+        </div>
+        <div class="kpi orange">
+            <div class="lbl">My Numbers</div>
+            <div class="val">{{ number_format($numberCount) }}</div>
+        </div>
+    @endif
+</div>
+
+<div class="db-row">
+    <div class="panel chart">
+        <div class="body">
+            <h3>Volume &middot; last {{ count($chart) }} days</h3>
+            <div class="legend">
+                <div><span class="dot" style="background:#1059e0"></span><b>{{ number_format($totalSms) }}</b> <span>SMS received</span></div>
+                @if ($hasEarnings)
+                    <div><span class="dot" style="background:#f43f5e"></span><b>{{ $money($totalEarn, 3) }}</b> <span>Earnings</span></div>
+                @endif
+            </div>
+            <svg viewBox="0 0 {{ $W }} {{ $H }}" role="img" aria-label="SMS received and earnings per day over the last {{ count($chart) }} days">
+                @for ($i = 0; $i <= 4; $i++)
+                    @php $gy = $padT + $plotH - $plotH * $i / 4; @endphp
+                    <line class="grid" x1="{{ $padL }}" x2="{{ $W - $padR }}" y1="{{ $gy }}" y2="{{ $gy }}" />
+                    <text x="{{ $padL - 8 }}" y="{{ $gy + 4 }}" text-anchor="end">{{ number_format($maxSms * $i / 4) }}</text>
+                    @if ($hasEarnings)
+                        <text x="{{ $W - $padR + 8 }}" y="{{ $gy + 4 }}">${{ rtrim(rtrim(number_format($maxEarn * $i / 4, 2), '0'), '.') }}</text>
+                    @endif
+                @endfor
+                @foreach ($chart as $i => $d)
+                    @php
+                        $cx = $padL + $slot * $i + $slot / 2;
+                        $hs = $plotH * $d['sms'] / $maxSms;
+                        $he = $plotH * $d['earn'] / $maxEarn;
+                    @endphp
+                    <rect x="{{ $hasEarnings ? $cx - $bw - 1 : $cx - $bw / 2 }}" y="{{ $padT + $plotH - $hs }}" width="{{ $bw }}" height="{{ $hs }}" rx="2" fill="#1059e0">
+                        <title>{{ $d['day'] }}: {{ number_format($d['sms']) }} SMS</title>
+                    </rect>
+                    @if ($hasEarnings)
+                        <rect x="{{ $cx + 1 }}" y="{{ $padT + $plotH - $he }}" width="{{ $bw }}" height="{{ $he }}" rx="2" fill="#f43f5e">
+                            <title>{{ $d['day'] }}: {{ $money($d['earn'], 3) }}</title>
+                        </rect>
+                    @endif
+                    @if ($i % 2 === 0)
+                        <text x="{{ $cx }}" y="{{ $H - 8 }}" text-anchor="middle">{{ $d['label'] }}</text>
+                    @endif
+                @endforeach
+            </svg>
+        </div>
     </div>
+
+    <div class="rail">
+        <div class="it">
+            <span class="ic" style="color:#1059e0"><x-icon name="assessment" size="22" /></span>
+            <div><div class="v">{{ number_format($smsYesterday) }}</div><div class="l">SMS Yesterday</div></div>
+        </div>
+        @if ($hasEarnings)
+            <div class="it">
+                <span class="ic" style="color:#d4a017"><x-icon name="payments" size="22" /></span>
+                <div><div class="v">{{ $money($earnWeek) }}</div><div class="l">Earnings This Week</div></div>
+            </div>
+            <div class="it">
+                <span class="ic" style="color:#16a34a"><x-icon name="check_circle" size="22" /></span>
+                <div><div class="v">{{ $money($balance) }}</div><div class="l">Available Balance</div></div>
+            </div>
+            <div class="it">
+                <span class="ic" style="color:#d97706"><x-icon name="schedule" size="22" /></span>
+                <div><div class="v">{{ $money($maturing) }}</div><div class="l">Maturing</div></div>
+            </div>
+        @endif
+        @unless ($user->hasRole('client', 'test'))
+            <div class="it">
+                <span class="ic" style="color:#0e9f6e"><x-icon name="people" size="22" /></span>
+                <div><div class="v">{{ number_format($childCount) }}</div><div class="l">{{ $childLabel }}</div></div>
+            </div>
+        @endunless
+    </div>
+</div>
+
+<div class="db-row2">
+    @unless ($user->hasRole('client', 'test'))
+        <div class="panel top">
+            <div class="head"><x-icon name="assessment" size="16" /> {{ $topPeopleLabel }} &middot; 30D <span class="cnt">{{ $topPeople->count() }}</span></div>
+            <table>
+                <tr><th>{{ $topPeopleLabel === 'Top Clients' ? 'Client' : 'Agent' }}</th><th class="num">SMS</th>@if ($hasEarnings)<th class="num">Earnings</th>@endif</tr>
+                @forelse ($topPeople as $row)
+                    <tr>
+                        <td style="font-weight:600">{{ $row->name }}</td>
+                        <td class="num">{{ number_format($row->sms) }}</td>
+                        @if ($hasEarnings)<td class="num">{{ $money((float) $row->earn) }}</td>@endif
+                    </tr>
+                @empty
+                    <tr><td colspan="3" class="zx-empty">No SMS in the last 30 days.</td></tr>
+                @endforelse
+            </table>
+        </div>
+    @endunless
+    <div class="panel top">
+        <div class="head"><x-icon name="assessment" size="16" /> Top Ranges &middot; 30D <span class="cnt">{{ $topRanges->count() }}</span></div>
+        <table>
+            <tr><th>Range</th><th class="num">SMS</th>@if ($hasEarnings)<th class="num">Earnings</th>@endif</tr>
+            @forelse ($topRanges as $row)
+                <tr>
+                    <td style="font-weight:600">{{ $row->name }}</td>
+                    <td class="num">{{ number_format($row->sms) }}</td>
+                    @if ($hasEarnings)<td class="num">{{ $money((float) $row->earn) }}</td>@endif
+                </tr>
+            @empty
+                <tr><td colspan="3" class="zx-empty">No SMS in the last 30 days.</td></tr>
+            @endforelse
+        </table>
+    </div>
+</div>
+
+@if ($news->isNotEmpty())
+    <div class="panel news">
+        <div class="head">News &amp; Updates</div>
+        <table>
+            @foreach ($news as $item)
+                <tr>
+                    <td class="when">{{ $item->created_at?->format('Y-m-d H:i') }}</td>
+                    <td><strong>{{ $item->headline }}</strong><br>{{ $item->body }}</td>
+                </tr>
+            @endforeach
+        </table>
+    </div>
+@endif
 @endsection

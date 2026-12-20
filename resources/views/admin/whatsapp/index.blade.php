@@ -8,9 +8,9 @@
         .wa-tabs a { padding: 6px 14px; border-radius: 3px 3px 0 0; text-decoration: none;
             background: #eee; color: #333; font-weight: 600; font-size: 12px; }
         .wa-tabs a.on { background: #2a7cc3; color: #fff; }
-        .wa-state { background: #d9534f; color: #fff; padding: 4px 12px; border-radius: 3px;
+        .wa-state { background: #fdecec; color: #b42318; font-weight: 600; padding: 4px 12px; border-radius: 3px;
             font-weight: 700; font-size: 11px; }
-        .wa-state.on { background: #3f9c35; }
+        .wa-state.on { background: #e7f6ec; color: #15803d; }
         .wa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
         @media (max-width: 1100px) { .wa-grid { grid-template-columns: 1fr; } }
         .kv td:first-child { font-weight: 600; width: 35%; }
@@ -21,7 +21,7 @@
         .wa-hint { color: #888; font-size: 12px; margin-top: 8px; }
         .wa-chip { background: #f6e8e8; color: #c0392b; font-family: Consolas, monospace;
             font-size: 11px; padding: 2px 8px; border-radius: 3px; }
-        .role-chip { background: #999; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 3px; }
+        .role-chip { background: var(--brand-soft); color: var(--brand); font-weight: 600; font-size: 11px; padding: 2px 8px; border-radius: 3px; }
     </style>
 @endpush
 

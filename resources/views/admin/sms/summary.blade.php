@@ -87,10 +87,10 @@ agent-side figure and are not reported here.</p>
                         <td class="num" style="font-weight:700">{{ number_format($row->sms) }}</td>
                         <td class="num">{{ number_format($row->delivered) }}</td>
                         <td class="num">{{ number_format($row->failed) }}</td>
-                        <td class="num">$ {{ number_format((float) $row->provider_rate, 2) }}</td>
-                        <td class="num">$ {{ number_format((float) $row->manager_payout, 2) }}</td>
-                        <td class="num">$ {{ number_format((float) $row->agent_payout, 2) }}</td>
-                        <td class="num">$ {{ number_format((float) $row->admin_payout, 2) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) $row->provider_rate, 2) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) $row->manager_payout, 2) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) $row->agent_payout, 2) }}</td>
+                        <td class="num">$&nbsp;{{ number_format((float) $row->admin_payout, 2) }}</td>
                     </tr>
                 @endforeach
                 <tr class="tot-row">
@@ -98,10 +98,10 @@ agent-side figure and are not reported here.</p>
                     <td class="num">{{ number_format($rows->sum('sms')) }}</td>
                     <td class="num">{{ number_format($rows->sum('delivered')) }}</td>
                     <td class="num">{{ number_format($rows->sum('failed')) }}</td>
-                    <td class="num">$ {{ number_format((float) $rows->sum('provider_rate'), 2) }}</td>
-                    <td class="num">$ {{ number_format((float) $rows->sum('manager_payout'), 2) }}</td>
-                    <td class="num">$ {{ number_format((float) $rows->sum('agent_payout'), 2) }}</td>
-                    <td class="num">$ {{ number_format((float) $rows->sum('admin_payout'), 2) }}</td>
+                    <td class="num">$&nbsp;{{ number_format((float) $rows->sum('provider_rate'), 2) }}</td>
+                    <td class="num">$&nbsp;{{ number_format((float) $rows->sum('manager_payout'), 2) }}</td>
+                    <td class="num">$&nbsp;{{ number_format((float) $rows->sum('agent_payout'), 2) }}</td>
+                    <td class="num">$&nbsp;{{ number_format((float) $rows->sum('admin_payout'), 2) }}</td>
                 </tr>
             </table>
         </div>

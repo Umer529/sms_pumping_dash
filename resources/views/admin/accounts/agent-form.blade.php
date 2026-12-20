@@ -73,7 +73,7 @@
             <div class="head">Account Info</div>
             <table class="info-table">
                 <tr><td>API Token</td><td style="word-break:break-all">{{ $agent->api_token ?: '-' }}</td></tr>
-                <tr><td>Balance</td><td>$ {{ number_format($agent->balance_cents / 100, 2) }}</td></tr>
+                <tr><td>Balance</td><td>$&nbsp;{{ number_format($agent->balance_cents / 100, 2) }}</td></tr>
                 <tr><td>Created</td><td>{{ $agent->created_at?->format('Y-m-d H:i:s') }}</td></tr>
                 <tr><td>Last login</td><td>{{ $agent->last_login_at?->format('Y-m-d H:i:s') ?? 'never' }}</td></tr>
                 <tr><td>Last IP</td><td>{{ $agent->last_ip ?: '-' }}</td></tr>
