@@ -129,6 +129,23 @@ services:
       app:
         condition: service_started
 
+  # WhatsApp bot (Baileys linked device). Gets only its own secret, not the
+  # app's .env; reaches the app through nginx on the internal network.
+  wa:
+    build:
+      context: ./wa-bot
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      LARAVEL_URL: http://nginx
+      WA_BOT_SECRET: ${WA_BOT_SECRET:?set WA_BOT_SECRET in .env}
+    volumes:
+      - wa_auth:/data
+    networks:
+      - internal
+    depends_on:
+      - nginx
+
   daemon:
     build:
       context: ./daemon
@@ -155,6 +172,7 @@ volumes:
   storage:
   caddy_data:
   caddy_config:
+  wa_auth:
 
 networks:
   internal:
