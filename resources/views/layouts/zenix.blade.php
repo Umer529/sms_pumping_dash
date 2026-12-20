@@ -36,13 +36,14 @@
         /* Fixed sidebar: stays put while the content scrolls */
         .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; overflow-y: auto;
             background: var(--surface); border-right: 1px solid var(--line); z-index: 10; }
-        .sidebar .welcome { padding: 18px 20px 12px; }
-        .sidebar .welcome .who { font-weight: 700; font-size: 15px; color: var(--ink); }
-        .sidebar .welcome .panel-name { font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
-            color: var(--ink-3); font-weight: 600; margin-top: 2px; }
-        .sidebar .welcome .clock { font-size: 12px; color: var(--ink-3); font-family: var(--mono); margin-top: 6px; }
-        .sidebar .welcome .token { font-size: 10px; color: var(--ink-3); font-family: var(--mono);
-            margin-top: 6px; word-break: break-all; }
+        /* Brand header: same height as the topbar so the two rules line up. */
+        .sidebar .brand { height: 79px; display: flex; align-items: center; justify-content: center; gap: 10px;
+            border-bottom: 1px solid var(--line); text-decoration: none; }
+        .sidebar .brand img { max-height: 42px; max-width: 170px; }
+        .sidebar .brand .mark { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
+            background: linear-gradient(135deg, var(--brand), #7c3aed); color: #fff; font-weight: 800; font-size: 18px; }
+        .sidebar .brand .word { font-size: 19px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+        .sidebar .brand .word span { color: var(--brand); margin-left: 4px; }
         .sidebar .nav-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--ink-3);
             padding: 16px 20px 6px; }
         .sidebar nav a { display: flex; align-items: center; gap: 12px; padding: 10px 20px;
@@ -66,9 +67,9 @@
         .main { margin-left: 240px; min-width: 0; }
         .topbar { background: var(--surface); border-bottom: 1px solid var(--line); display: flex;
             justify-content: space-between; align-items: center; padding: 14px 28px; }
-        .topbar .logo { font-size: 20px; font-weight: 800; letter-spacing: -.01em; color: var(--ink);
+        .topbar .logo { font-size: 18px; font-weight: 600; letter-spacing: -.01em; color: var(--ink);
             display: flex; align-items: center; gap: 16px; }
-        .topbar .logo span { color: var(--brand); }
+        .topbar .logo span { color: inherit; }
         .topbar .logo .utc { font-size: 13px; font-weight: 500; color: var(--ink-3); font-family: var(--mono); }
         .topbar .user { display: flex; align-items: center; gap: 10px; }
         .topbar .icon-btn { width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line);
@@ -182,14 +183,14 @@
 @php($zxUser = auth()->user())
 <div class="zx-frame">
     <aside class="sidebar">
-        <div class="welcome">
-            <div class="who">Welcome {{ $zxUser->username }}</div>
-            <div class="panel-name">{{ $zxUser->role === 'admin' ? 'Administrator' : ucfirst($zxUser->role) }} Panel</div>
-            <div class="clock">{{ now()->format('Y-m-d H:i:s') }}</div>
-            @if ($zxUser->api_token)
-                <div class="token">API Token : {{ $zxUser->api_token }}</div>
+        <a href="{{ route('dashboard') }}" class="brand">
+            @if (!empty($zxSettings['panel_logo_url']))
+                <img src="{{ $zxSettings['panel_logo_url'] }}" alt="{{ $zxSettings['site_name'] ?? 'ZENIX SMS' }}">
+            @else
+                <span class="mark">{{ mb_substr($zxSettings['short_name'] ?? 'ZENIX', 0, 1) }}</span>
+                <span class="word">{{ $zxSettings['short_name'] ?? 'ZENIX' }}<span>SMS</span></span>
             @endif
-        </div>
+        </a>
         <nav>
             <div class="nav-label">MAIN</div>
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
@@ -295,7 +296,7 @@
                 @if (!empty($zxSettings['panel_logo_url']))
                     <img src="{{ $zxSettings['panel_logo_url'] }}" alt="{{ $zxSettings['site_name'] ?? 'ZENIX SMS' }}" style="max-height:34px;vertical-align:middle">
                 @else
-                    ZENIX<span>SMS</span>
+                    {{ $zxSettings['site_name'] ?? 'ZENIX SMS' }}
                 @endif
                 <span class="utc" id="zxUtc">{{ now()->utc()->format('Y-m-d H:i:s') }} UTC</span>
             </div>
