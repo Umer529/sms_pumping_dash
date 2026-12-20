@@ -23,7 +23,10 @@ class WhitelistProviderIp
             ->first(fn (Connection $c) => in_array($ip, $c->getIps(), true));
 
         if (!$connection) {
-            return response('Forbidden.', 403);
+            return response()->json([
+                'status' => 'error',
+                'error' => "ip {$ip} is not whitelisted on any enabled receive connection",
+            ], 403);
         }
 
         $request->attributes->set('connection', $connection);

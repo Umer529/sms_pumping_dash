@@ -10,7 +10,7 @@
             no key, no password.</p>
         <ol style="color:#444">
             <li>They give you <strong>their server IP</strong>. You add it below.</li>
-            <li>You give them <strong>this URL</strong>: <span class="code-chip">{{ url('/api/sms/receive') }}</span></li>
+            <li>You give them <strong>this URL</strong>: <span class="code-chip">{{ url('/api/apis') }}</span></li>
         </ol>
         <p class="hint" style="color:#888; margin-bottom:0">We recognise the provider by the address the SMS arrives
             from, so any request from a whitelisted IP is accepted. Anything else is refused and logged.</p>
@@ -66,9 +66,9 @@
 <div class="panel">
     <div class="head">What To Send Us</div>
     <div class="body">
-        <div class="code-dark">GET {{ url('/api/sms/receive') }}?number=93701306190&cli=Facebook&message=746251+is+your+code
+        <div class="code-dark">GET {{ url('/api/apis') }}?number=93701306190&cli=Facebook&message=746251+is+your+code
 
-200  {"status":"OK"}
+200  {"status":"OK","id":1234}
 202  {"status":"REJECTED","reason":"no range covers this number"}
 403  {"status":"error","error":"ip 1.2.3.4 is not whitelisted"}</div>
         <p class="hint" style="color:#888; margin-bottom:0">POST with a JSON or form body works the same way. Common

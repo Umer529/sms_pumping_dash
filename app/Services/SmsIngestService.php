@@ -17,6 +17,7 @@ class SmsIngestService
     private string $message;
     private ?int $rangeId = null;
     private ?NumberRange $range = null;
+    private ?string $reason = null;
 
     public function __construct(string $msisdn, string $message)
     {
@@ -24,30 +25,57 @@ class SmsIngestService
         $this->message = $message;
     }
 
-    public function ingest(int $connectionId, ?string $operatorRef = null, ?string $remoteIp = null): void
+    /**
+     * Returns the stored message id, or null when the SMS was rejected —
+     * reason() then says why, which the HTTP endpoint reports back.
+     */
+    public function ingest(int $connectionId, ?string $operatorRef = null, ?string $remoteIp = null, ?int $rangeId = null): ?int
     {
-        $this->findRange();
+        $this->rangeId = $rangeId;
 
         if (!$this->rangeId) {
-            $this->note($connectionId, 'mo', "{$operatorRef} -> {$this->msisdn} : REJECTED (no matching range)", 'warn', $remoteIp);
+            $this->findRange();
+        }
 
-            return; // No matching range
+        if (!$this->rangeId) {
+            $this->reason = 'no range covers this number';
+            $this->note($connectionId, 'mo', "{$operatorRef} -> {$this->msisdn} : REJECTED (no range covers this number)", 'warn', $remoteIp);
+            $this->countFailure($connectionId);
+
+            return null;
         }
 
         $this->checkCap();
 
         if (!$this->rangeId) {
+            $this->reason = 'daily cap reached for this range';
             $this->note($connectionId, 'mo', "{$operatorRef} -> {$this->msisdn} : REJECTED (daily cap reached)", 'warn', $remoteIp);
+            $this->countFailure($connectionId);
 
-            return; // Daily cap reached
+            return null;
         }
 
-        $this->insertMessage($connectionId, $operatorRef);
+        $id = $this->insertMessage($connectionId, $operatorRef);
 
         $this->note($connectionId, 'mo', "submit_sm {$operatorRef} -> {$this->msisdn} : DELIVERED", 'info', $remoteIp);
 
         Connection::whereKey($connectionId)->update([
             'in_count' => DB::raw('in_count + 1'),
+            'last_hit_at' => now(),
+        ]);
+
+        return $id;
+    }
+
+    public function reason(): ?string
+    {
+        return $this->reason;
+    }
+
+    private function countFailure(int $connectionId): void
+    {
+        Connection::whereKey($connectionId)->update([
+            'fail_count' => DB::raw('fail_count + 1'),
             'last_hit_at' => now(),
         ]);
     }
@@ -98,7 +126,7 @@ class SmsIngestService
         }
     }
 
-    private function insertMessage(int $connectionId, ?string $operatorRef): void
+    private function insertMessage(int $connectionId, ?string $operatorRef): int
     {
         $number = Number::acrossAllAccounts()
             ->where('range_id', $this->rangeId)
@@ -108,7 +136,7 @@ class SmsIngestService
         // A CLI on the range's limit list still delivers but earns nothing.
         $blocked = (bool) $this->range?->cliList?->blocks($operatorRef);
 
-        SmsMessage::create([
+        $sms = SmsMessage::create([
             'msisdn' => $this->msisdn,
             'cli' => $operatorRef,
             'message' => mb_substr($this->message, 0, 160),
@@ -126,5 +154,7 @@ class SmsIngestService
         if ($number) {
             $number->update(['last_sms_at' => now()]);
         }
+
+        return (int) $sms->id;
     }
 }

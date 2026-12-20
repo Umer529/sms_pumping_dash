@@ -166,9 +166,12 @@
                     @if ($zxUser->isAdmin())
                         <a href="{{ route('admin.ranges.index') }}" class="{{ request()->routeIs('admin.ranges.*') ? 'active' : '' }}">Number Range</a>
                     @endif
-                    <a href="{{ route('allocate.index') }}" class="{{ request()->routeIs('allocate.*') ? 'active' : '' }}">Allocate Numbers</a>
                     @if ($zxUser->hasRole('manager', 'admin'))
+                        <a href="{{ route('allocate.index') }}" class="{{ request()->routeIs('allocate.*') ? 'active' : '' }}">Allocate Numbers</a>
                         <a href="{{ route('unassign.index') }}" class="{{ request()->routeIs('unassign.*') ? 'active' : '' }}">Unassign Numbers</a>
+                    @endif
+                    @if ($zxUser->hasRole('agent'))
+                        <a href="{{ route('request-numbers.index') }}" class="{{ request()->routeIs('request-numbers.*') ? 'active' : '' }}">Request Numbers</a>
                     @endif
                     @if ($zxUser->isAdmin())
                         <a href="{{ route('admin.cli-lists.index') }}" class="{{ request()->routeIs('admin.cli-lists.*') ? 'active' : '' }}">CLI Limits</a>
@@ -214,6 +217,10 @@
                     <span class="icon">&#128240;</span>News &amp; Updates</a>
                 <a href="{{ route('admin.settings.edit') }}" class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
                     <span class="icon">&#9881;</span>Settings</a>
+            @endif
+            @if ($zxUser->hasRole('agent', 'manager'))
+                <a href="{{ route('payouts.index') }}" class="{{ request()->routeIs('payouts.*') ? 'active' : '' }}">
+                    <span class="icon">&#128176;</span>Request Payout</a>
             @endif
             <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') ? 'active' : '' }}">
                 <span class="icon">&#128100;</span>Profile</a>

@@ -34,6 +34,18 @@ Route::middleware('auth')->group(function () {
     Route::get('allocate', [AllocationController::class, 'index'])->name('allocate.index');
     Route::post('allocate', [AllocationController::class, 'store'])->name('allocate.store');
 
+    // Agent self-service: ask for numbers, ask to be paid.
+    Route::middleware('role:agent')->group(function () {
+        Route::get('request-numbers', [App\Http\Controllers\RequestNumbersController::class, 'index'])->name('request-numbers.index');
+        Route::post('request-numbers', [App\Http\Controllers\RequestNumbersController::class, 'store'])->name('request-numbers.store');
+    });
+
+    Route::middleware('role:agent,manager')->group(function () {
+        Route::get('payouts', [App\Http\Controllers\PayoutController::class, 'index'])->name('payouts.index');
+        Route::post('payouts', [App\Http\Controllers\PayoutController::class, 'store'])->name('payouts.store');
+        Route::delete('payouts/{paymentRequest}', [App\Http\Controllers\PayoutController::class, 'destroy'])->name('payouts.destroy');
+    });
+
     Route::middleware('role:manager,admin')->group(function () {
         Route::get('unassign', [UnassignController::class, 'index'])->name('unassign.index');
         Route::post('unassign', [UnassignController::class, 'store'])->name('unassign.store');
