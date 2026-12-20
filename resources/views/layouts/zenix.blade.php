@@ -200,6 +200,13 @@
                         <a href="{{ route('admin.http-send.index') }}" class="{{ request()->routeIs('admin.http-send.*') ? 'active' : '' }}">HTTP Send</a>
                     </div>
                 </div>
+                <div class="grp {{ request()->routeIs('admin.credit-notes.*', 'admin.payment-requests.*') ? 'open' : '' }}">
+                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128176;</span>Billing</a>
+                    <div class="grp-items">
+                        <a href="{{ route('admin.credit-notes.index') }}" class="{{ request()->routeIs('admin.credit-notes.*') ? 'active' : '' }}">Credit Notes</a>
+                        <a href="{{ route('admin.payment-requests.index') }}" class="{{ request()->routeIs('admin.payment-requests.*') ? 'active' : '' }}">Payment Requests</a>
+                    </div>
+                </div>
                 <a href="{{ route('admin.settings.edit') }}" class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
                     <span class="icon">&#9881;</span>Settings</a>
             @endif

@@ -47,6 +47,16 @@ Route::middleware('auth')->group(function () {
     Route::post('profile/token', [App\Http\Controllers\ProfileController::class, 'regenerateToken'])->name('profile.token');
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('billing/credit-notes', [App\Http\Controllers\Admin\CreditNoteController::class, 'index'])->name('credit-notes.index');
+        Route::post('billing/credit-notes/generate', [App\Http\Controllers\Admin\CreditNoteController::class, 'generate'])->name('credit-notes.generate');
+        Route::post('billing/credit-notes/{creditNote}/complete', [App\Http\Controllers\Admin\CreditNoteController::class, 'complete'])->name('credit-notes.complete');
+        Route::delete('billing/credit-notes/{creditNote}', [App\Http\Controllers\Admin\CreditNoteController::class, 'destroy'])->name('credit-notes.destroy');
+
+        Route::get('billing/payment-requests', [App\Http\Controllers\Admin\PaymentRequestController::class, 'index'])->name('payment-requests.index');
+        Route::post('billing/payment-requests/{paymentRequest}/approve', [App\Http\Controllers\Admin\PaymentRequestController::class, 'approve'])->name('payment-requests.approve');
+        Route::post('billing/payment-requests/{paymentRequest}/reject', [App\Http\Controllers\Admin\PaymentRequestController::class, 'reject'])->name('payment-requests.reject');
+        Route::post('billing/payment-requests/{paymentRequest}/pay', [App\Http\Controllers\Admin\PaymentRequestController::class, 'pay'])->name('payment-requests.pay');
+
         Route::get('sms/details', [App\Http\Controllers\Admin\SmsReportController::class, 'details'])->name('sms.details');
         Route::get('sms/summary', [App\Http\Controllers\Admin\SmsReportController::class, 'summary'])->name('sms.summary');
         Route::get('sms/agent-stats', [App\Http\Controllers\Admin\SmsReportController::class, 'agentStats'])->name('sms.agent-stats');
