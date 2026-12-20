@@ -19,6 +19,7 @@ class IngestSms implements ShouldQueue
         private string $msisdn,
         private string $message,
         private ?string $operatorRef = null,
+        private ?string $remoteIp = null,
     ) {
     }
 
@@ -28,6 +29,6 @@ class IngestSms implements ShouldQueue
         (new SmsPartitionManager())->ensure(now());
 
         $service = new SmsIngestService($this->msisdn, $this->message);
-        $service->ingest($this->connectionId, $this->operatorRef);
+        $service->ingest($this->connectionId, $this->operatorRef, $this->remoteIp);
     }
 }

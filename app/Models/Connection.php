@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A provider link: SMPP (server/client), HTTP receive/send, or CR API.
@@ -28,6 +30,7 @@ class Connection extends Model
         'owner_id',
         'state',
         'enabled',
+        'last_error',
     ];
 
     protected $hidden = ['password'];
@@ -41,6 +44,42 @@ class Connection extends Model
             'enabled' => 'boolean',
             'last_hit_at' => 'datetime',
         ];
+    }
+
+    /** "receive/server", "send/client" — as the log lines and summary strip read. */
+    public function directionLabel(): string
+    {
+        $direction = str_contains((string) $this->kind, 'send') ? 'send' : 'receive';
+
+        return $direction . '/' . ($this->mode ?? 'server');
+    }
+
+    public function logs(): HasMany
+    {
+        return $this->hasMany(ConnectionLog::class);
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    /**
+     * Append one line to this connection's event log. An error level also
+     * becomes the row's last_error, which the list page reveals.
+     */
+    public function log(string $event, string $message, string $level = 'info', ?string $remoteIp = null): ConnectionLog
+    {
+        if ($level === 'error') {
+            $this->forceFill(['last_error' => $message])->save();
+        }
+
+        return $this->logs()->create([
+            'level' => $level,
+            'event' => $event,
+            'message' => $message,
+            'remote_ip' => $remoteIp,
+        ]);
     }
 
     /** Whitelisted provider IPs. */

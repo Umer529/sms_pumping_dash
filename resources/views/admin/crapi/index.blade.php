@@ -4,7 +4,7 @@
 
 @section('content')
 <p class="info-lead"><strong>CR API Connection</strong> &mdash; connect your other panels (IMS, Lamix, etc.). Paste
-that panel's API <strong>URL</strong> and <strong>token</strong>, and this panel polls it and pulls every new SMS
+that panel's API <strong>URL</strong> and <strong>token</strong>, and this panel polls it every second and pulls every new SMS
 straight into your SMS logs &mdash; exactly like SMPP and HTTP traffic, priced and billed the same way.</p>
 
 <div class="panel">
@@ -42,14 +42,15 @@ straight into your SMS logs &mdash; exactly like SMPP and HTTP traffic, priced a
                 <input type="text" name="url" value="{{ old('url') }}" placeholder="https://upstream-panel.com/api/get-sms" required></div>
             <div class="row2"><label>Auth Type</label>
                 <select name="auth_type">
-                    <option value="bearer">Bearer Token</option>
-                    <option value="api_key">API Key header / param</option>
-                    <option value="none">None</option>
+                    @foreach (['bearer' => 'Bearer Token', 'api_key' => 'API Key Header', 'basic' => 'Basic Auth', 'url_token' => 'Token in URL (?token=)', 'none' => 'No Auth'] as $v => $label)
+                        <option value="{{ $v }}" @selected(old('auth_type') === $v)>{{ $label }}</option>
+                    @endforeach
                 </select></div>
             <div class="row2"><label>API Token</label>
                 <input type="text" name="token" value="{{ old('token') }}" placeholder="paste the token from that panel"></div>
             <div class="row2"><label>Header / Param Name</label>
-                <input type="text" name="header_name" value="{{ old('header_name') }}" placeholder="X-API-Key (optional)"></div>
+                <span><input type="text" name="header_name" value="{{ old('header_name') }}" placeholder="X-API-Key">
+                <small class="hint">Optional. Header name (API Key) or query param (Token in URL).</small></span></div>
             <div class="row2"><label>Method / Poll</label>
                 <span style="display:flex; gap:8px; align-items:center">
                     <select name="method" style="width:110px"><option>GET</option><option>POST</option></select>
@@ -57,7 +58,15 @@ straight into your SMS logs &mdash; exactly like SMPP and HTTP traffic, priced a
                 </span></div>
             <div class="row2"><label>Enabled</label>
                 <span><input type="checkbox" name="enabled" value="1" checked> Start polling immediately after saving.</span></div>
+            <div class="row2"><label>Extra Headers</label>
+                <span><textarea name="extra_headers" rows="2" placeholder='{"X-Account": "zenix"}'>{{ old('extra_headers') }}</textarea>
+                <small class="hint">Optional JSON object.</small></span></div>
+            <div class="row2"><label>Field Map (advanced)</label>
+                <span><textarea name="field_map" rows="2" placeholder='{"msisdn": "to", "message": "text"}'>{{ old('field_map') }}</textarea>
+                <small class="hint">Only needed if auto-detection guesses wrong. Leave blank and use Test first &mdash;
+                    most APIs are detected automatically.</small></span></div>
             <button class="zx-btn blue">Save Connection</button>
+            <button type="reset" class="zx-btn gray">Clear</button>
         </form>
     </div>
 </div>

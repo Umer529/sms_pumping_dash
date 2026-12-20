@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Connection;
 use App\Models\Number;
 use App\Models\NumberRange;
 use App\Models\SmsMessage;
@@ -23,21 +24,38 @@ class SmsIngestService
         $this->message = $message;
     }
 
-    public function ingest(int $connectionId, ?string $operatorRef = null): void
+    public function ingest(int $connectionId, ?string $operatorRef = null, ?string $remoteIp = null): void
     {
         $this->findRange();
 
         if (!$this->rangeId) {
+            $this->note($connectionId, 'mo', "{$operatorRef} -> {$this->msisdn} : REJECTED (no matching range)", 'warn', $remoteIp);
+
             return; // No matching range
         }
 
         $this->checkCap();
 
         if (!$this->rangeId) {
+            $this->note($connectionId, 'mo', "{$operatorRef} -> {$this->msisdn} : REJECTED (daily cap reached)", 'warn', $remoteIp);
+
             return; // Daily cap reached
         }
 
         $this->insertMessage($connectionId, $operatorRef);
+
+        $this->note($connectionId, 'mo', "submit_sm {$operatorRef} -> {$this->msisdn} : DELIVERED", 'info', $remoteIp);
+
+        Connection::whereKey($connectionId)->update([
+            'in_count' => DB::raw('in_count + 1'),
+            'last_hit_at' => now(),
+        ]);
+    }
+
+    /** Log the MO against its connection; a missing connection must not break ingest. */
+    private function note(int $connectionId, string $event, string $message, string $level, ?string $remoteIp): void
+    {
+        Connection::find($connectionId)?->log($event, $message, $level, $remoteIp);
     }
 
     private function normalise(string $msisdn): string

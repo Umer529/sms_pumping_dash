@@ -10,35 +10,14 @@
 <div class="panel">
     <div class="head">
         <span>Send Connections</span>
-        <button class="zx-btn blue" onclick="document.getElementById('add-conn').showModal()">&#10753; Add Connection</button>
+        <button class="zx-btn blue" onclick="zxConnAdd()">&#10753; Add Connection</button>
     </div>
     <table>
-        <tr><th>Name</th><th>Mode</th><th>Host:Port</th><th>System ID</th><th>State</th><th>MO</th><th>MT</th><th>Action</th></tr>
+        <tr><th>Name</th><th>Mode</th><th>Host:Port</th><th>System ID</th><th>Owner</th><th>State</th><th>MO</th><th>MT</th><th>Action</th></tr>
         @forelse ($connections as $c)
-            <tr>
-                <td class="num">{{ $c->name }}</td>
-                <td><span class="badge mode">{{ $c->mode }}</span></td>
-                <td>{{ $c->host ?: '0.0.0.0' }}:{{ $c->port }}</td>
-                <td>{{ $c->system_id }}</td>
-                <td><span class="badge {{ $c->enabled ? ($c->state === 'bound' ? 'online' : $c->state) : 'stopped' }}">
-                    {{ $c->enabled ? ($c->state === 'bound' ? 'online' : $c->state) : 'stopped' }}</span></td>
-                <td>{{ number_format($c->in_count) }}</td>
-                <td>{{ number_format($c->out_count) }}</td>
-                <td>
-                    @if ($c->enabled)
-                        <form action="{{ route('admin.smpp.stop', $c) }}" method="POST" style="display:inline">
-                            @csrf <button class="zx-btn gray">Stop</button></form>
-                    @else
-                        <form action="{{ route('admin.smpp.restart', $c) }}" method="POST" style="display:inline">
-                            @csrf <button class="zx-btn green">Restart</button></form>
-                    @endif
-                    <form action="{{ route('admin.smpp.destroy', $c) }}" method="POST" style="display:inline"
-                          onsubmit="return confirm('Delete this connection?')">
-                        @csrf @method('DELETE') <button class="zx-btn red">&#128465;</button></form>
-                </td>
-            </tr>
+            @include('admin.smpp._row', ['c' => $c])
         @empty
-            <tr><td colspan="8" class="zx-empty">No connections yet.</td></tr>
+            <tr><td colspan="9" class="zx-empty">No connections yet.</td></tr>
         @endforelse
     </table>
 </div>

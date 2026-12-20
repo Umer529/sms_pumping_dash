@@ -4,6 +4,7 @@ use App\Http\Controllers\AllocationController;
 use App\Http\Controllers\UnassignController;
 use App\Http\Controllers\Admin\HttpReceiveController as AdminHttpReceiveController;
 use App\Http\Controllers\Admin\SmppController;
+use App\Http\Controllers\Admin\SmppLogController;
 use App\Http\Controllers\Admin\HttpSendController;
 use App\Http\Controllers\Admin\CrApiController;
 use App\Http\Controllers\Admin\PoolController;
@@ -120,6 +121,9 @@ Route::middleware('auth')->group(function () {
         Route::get('smpp/send', [SmppController::class, 'sendIndex'])->name('smpp.send');
         Route::post('smpp', [SmppController::class, 'store'])->name('smpp.store');
         Route::post('smpp/test', [SmppController::class, 'sendTestForm'])->name('smpp.test');
+        Route::get('smpp/logs/{connection}', [SmppLogController::class, 'show'])->name('smpp.log');
+        Route::delete('smpp/logs/{connection}', [SmppLogController::class, 'clear'])->name('smpp.log.clear');
+        Route::put('smpp/{connection}', [SmppController::class, 'update'])->name('smpp.update');
         Route::post('smpp/{connection}/stop', [SmppController::class, 'stop'])->name('smpp.stop');
         Route::post('smpp/{connection}/restart', [SmppController::class, 'restart'])->name('smpp.restart');
         Route::post('smpp/{connection}/test', [SmppController::class, 'sendTest'])->name('smpp.sendTest');

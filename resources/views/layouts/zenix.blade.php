@@ -89,6 +89,9 @@
         .code-chip { background: #f6e8e8; color: #c0392b; font-family: Consolas, monospace;
             font-size: 12px; padding: 2px 8px; border-radius: 3px; }
         .info-lead { margin: 0 0 18px; color: #444; }
+        .err-toggle { display: block; font-size: 11px; color: #d9534f; margin-top: 3px; }
+        .err-detail { margin-top: 4px; padding: 6px 8px; background: #fae7e7; border-radius: 3px;
+            font-family: Consolas, monospace; font-size: 11px; color: #a33; white-space: pre-wrap; }
 
         /* Simple stacked forms used by the add-connection panels */
         .zx-form .row2 { display: grid; grid-template-columns: 180px 1fr; gap: 10px; align-items: center;
