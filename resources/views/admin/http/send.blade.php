@@ -16,7 +16,7 @@
                 @if ($zxIp)(<span class="code-chip">{{ $zxIp }}</span>)@endif
                 &mdash; they whitelist it.</li>
         </ol>
-        <p class="hint" style="color:var(--ink-3); margin-bottom:0">Connections are stored here; the push worker that forwards SMS to their URL is not live yet.</p>
+        <p class="hint" style="color:var(--ink-3); margin-bottom:0">Every delivered SMS for the selected account is POSTed to their URL as JSON (number, cli, message, received_at), retried up to 3 times.</p>
     </div>
 </div>
 
@@ -67,7 +67,7 @@
                         <option value="{{ $a->id }}" @selected((int) old('owner_id') === $a->id)>{{ $a->role }} - {{ $a->username }}</option>
                     @endforeach
                 </select>
-                <p class="hint2">Which account's SMS this connection is for. Leave as all traffic for everything.</p>
+                <p class="hint2">Delivered SMS of this account (and everyone under it) are pushed to their URL. Leave as all traffic to push everything.</p>
             </div>
         </div>
         <div class="m-foot">

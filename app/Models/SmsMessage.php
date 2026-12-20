@@ -36,6 +36,12 @@ class SmsMessage extends Model
         'received_at',
     ];
 
+    protected static function booted(): void
+    {
+        // Every ingest path creates through the model, so this one hook covers them all.
+        static::created(fn (self $sms) => \App\Jobs\PushHttpSend::fanOut($sms));
+    }
+
     protected function casts(): array
     {
         return [
