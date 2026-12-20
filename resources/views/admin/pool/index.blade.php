@@ -39,7 +39,9 @@
     </div>
 
     <div class="panel">
-        <div class="head">Pool Per Range</div>
+        <div class="head">Pool Per Range
+            <span class="actions"><a href="{{ route('admin.ranges.create') }}" class="zx-btn green">Add Range</a></span>
+        </div>
         @if ($ranges->isEmpty())
             <div class="zx-empty">No ranges defined yet.</div>
         @else

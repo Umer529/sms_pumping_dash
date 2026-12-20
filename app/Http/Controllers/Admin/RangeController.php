@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RangeRequest;
 use App\Models\NumberRange;
+use App\Services\PoolImporter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -32,11 +33,22 @@ class RangeController extends Controller
     {
         $this->authorize('create', NumberRange::class);
 
-        NumberRange::create(
-            $request->validated() + ['created_by' => $request->user()->id]
+        $range = NumberRange::create(
+            $request->safe()->except(['gen_count', 'gen_digits']) + ['created_by' => $request->user()->id]
         );
 
-        return redirect(route('admin.ranges.index'))->with('status', 'Range created.');
+        $status = 'Range created.';
+        if ($count = $request->validated('gen_count')) {
+            $digits = (int) ($request->validated('gen_digits') ?: 4);
+            $result = (new PoolImporter($range))
+                ->import($range->prefix . str_repeat('0', $digits) . ':' . $count);
+            $status = sprintf(
+                'Range created. Generated %d numbers (%d test, %d duplicates skipped).',
+                $result['imported'], $result['test_numbers_created'], $result['duplicates']
+            );
+        }
+
+        return redirect(route('admin.ranges.index'))->with('status', $status);
     }
 
     public function edit(NumberRange $range): View
@@ -52,7 +64,7 @@ class RangeController extends Controller
     {
         $this->authorize('update', $range);
 
-        $range->update($request->validated());
+        $range->update($request->safe()->except(['gen_count', 'gen_digits']));
 
         return back()->with('status', 'Range updated.');
     }

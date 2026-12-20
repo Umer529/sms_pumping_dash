@@ -76,6 +76,29 @@ class RangeTest extends TestCase
         $this->assertSame('0.1900', $range->rate_30_60);
     }
 
+    public function test_store_can_generate_numbers(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post(route('admin.ranges.store'), [
+                'name' => 'Gen Range', 'country_code' => 'AF', 'country_name' => 'Afghanistan',
+                'operator' => 'AWCC', 'prefix' => '9370130', 'currency' => 'USD',
+                'billing_cycle' => 'weekly', 'provider_rate' => '0.05',
+                'rate_1_1' => '0.1', 'rate_7_1' => '0.1', 'rate_7_7' => '0.1',
+                'rate_15_15' => '0.1', 'rate_15_30' => '0.1', 'rate_30_15' => '0.1',
+                'rate_30_30' => '0.1', 'rate_30_45' => '0.1', 'rate_30_60' => '0.1',
+                'daily_limit' => '0', 'weekly_limit' => '0', 'test_number_count' => '2',
+                'memo' => '', 'active' => '1',
+                'gen_count' => '20', 'gen_digits' => '4',
+            ])
+            ->assertRedirect(route('admin.ranges.index'));
+
+        $range = NumberRange::where('prefix', '9370130')->firstOrFail();
+        $this->assertSame(20, Number::acrossAllAccounts()->where('range_id', $range->id)->count());
+        $this->assertTrue(Number::acrossAllAccounts()->where('msisdn', '93701300000')->exists());
+    }
+
     public function test_delete_is_blocked_when_numbers_exist(): void
     {
         $admin = User::factory()->admin()->create();

@@ -36,6 +36,9 @@ class RangeRequest extends FormRequest
             'test_number_count' => ['required', 'integer', 'min:0'],
             'memo' => ['nullable', 'string', 'max:255'],
             'active' => ['required', 'boolean'],
+            // Optional one-shot pool generation on create; not range columns.
+            'gen_count' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'gen_digits' => ['nullable', 'integer', 'min:1', 'max:8'],
         ];
     }
 }
