@@ -56,6 +56,59 @@ services:
       redis:
         condition: service_healthy
 
+  # Without this nothing runs the recurring work: CR API polling, auto-unassign,
+  # credit notes, partition creation and housekeeping all sit idle.
+  scheduler:
+    build: .
+    container_name: sms_scheduler
+    user: www-data
+    working_dir: /app
+    command: php artisan schedule:work
+    restart: unless-stopped
+    volumes:
+      - ./:/app
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: zenix
+      DB_USERNAME: zenix
+      DB_PASSWORD: zenix
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    networks:
+      - sms_network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # QUEUE_CONNECTION=redis means queued jobs need a worker to pick them up.
+  queue:
+    build: .
+    container_name: sms_queue
+    user: www-data
+    working_dir: /app
+    command: php artisan queue:work --tries=3 --max-time=3600
+    restart: unless-stopped
+    volumes:
+      - ./:/app
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: zenix
+      DB_USERNAME: zenix
+      DB_PASSWORD: zenix
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    networks:
+      - sms_network
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   nginx:
     image: nginx:alpine
     container_name: sms_nginx

@@ -17,9 +17,19 @@ straight into your SMS logs &mdash; exactly like SMPP and HTTP traffic, priced a
                 <td>{{ $c->url }}</td>
                 <td>{{ $c->headers['auth_type'] ?? '-' }}</td>
                 <td>{{ $c->poll_seconds }}s</td>
-                <td><span class="badge {{ $c->enabled ? 'enabled' : 'stopped' }}">{{ $c->enabled ? 'polling' : 'stopped' }}</span></td>
+                <td>
+                    <span class="badge {{ $c->enabled ? 'enabled' : 'stopped' }}">{{ $c->enabled ? 'polling' : 'stopped' }}</span>
+                    @if ($c->last_hit_at)
+                        <small style="display:block;color:#8a9099">last {{ $c->last_hit_at->diffForHumans() }}</small>
+                    @endif
+                    @if ($c->last_error)
+                        <a href="#" class="err-toggle" onclick="this.nextElementSibling.toggleAttribute('hidden'); return false;">Show error details</a>
+                        <div class="err-detail" hidden>{{ $c->last_error }}</div>
+                    @endif
+                </td>
                 <td>{{ number_format($c->in_count) }}</td>
                 <td>
+                    <a class="zx-btn gray" href="{{ route('admin.smpp.log', $c) }}">View log</a>
                     <form action="{{ route('admin.crapi.destroy', $c) }}" method="POST" style="display:inline"
                           onsubmit="return confirm('Delete this connection?')">
                         @csrf @method('DELETE') <button class="zx-btn red">&#128465;</button></form>
