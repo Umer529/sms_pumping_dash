@@ -315,6 +315,7 @@ class ChatController extends Controller
             'body' => $m->body,
             'at' => $m->created_at->utc()->format('H:i'),
             'day' => $m->created_at->utc()->format('Y-m-d'),
+            'ts' => $m->created_at->toIso8601String(),
         ];
     }
 

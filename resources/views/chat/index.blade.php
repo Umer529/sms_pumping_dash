@@ -57,7 +57,8 @@
     .c-day { align-self: center; background: var(--surface); color: var(--ink-3); font-size: 12px;
         border-radius: 999px; padding: 4px 12px; margin: 8px 0; box-shadow: var(--shadow); }
     .c-msg { max-width: 64%; padding: 8px 12px 6px; border-radius: 12px; box-shadow: var(--shadow);
-        background: var(--surface); align-self: flex-start; white-space: pre-wrap; word-break: break-word; }
+        background: var(--surface); align-self: flex-start; overflow-wrap: anywhere; }
+    .c-msg .tx { white-space: pre-wrap; }
     .c-msg.mine { align-self: flex-end; background: var(--brand); color: #fff; }
     .c-msg.sys { align-self: center; background: #fff7d6; color: #6b5400; font-size: 13px; }
     .c-msg .au { font-size: 12px; font-weight: 700; color: var(--brand); margin-bottom: 2px; }
@@ -134,7 +135,7 @@
                                 @if ($r->kind === \App\Models\ChatRoom::BROADCAST)<span class="c-tag">announcements only</span>@endif
                             </span>
                             @if ($r->last)
-                                <span class="tm">{{ $r->last->created_at->isToday() ? $r->last->created_at->format('H:i') : ($r->last->created_at->isYesterday() ? 'Yesterday' : $r->last->created_at->format('l')) }}</span>
+                                <span class="tm" data-ts="{{ $r->last->created_at->toIso8601String() }}">{{ $r->last->created_at->isToday() ? $r->last->created_at->format('H:i') : ($r->last->created_at->isYesterday() ? 'Yesterday' : $r->last->created_at->format('l')) }}</span>
                             @endif
                         </span>
                         <span class="r2">
@@ -236,11 +237,11 @@
                             @php $day = $m->created_at->utc()->format('Y-m-d'); @endphp
                             <div class="c-day" data-day="{{ $day }}">{{ $m->created_at->isToday() ? 'Today' : $m->created_at->format('j M Y') }}</div>
                         @endif
-                        <div class="c-msg {{ $m->is_system ? 'sys' : ($m->sender_id === $user->id ? 'mine' : '') }}">
+                        <div class="c-msg {{ $m->is_system ? 'sys' : ($m->sender_id === $user->id ? 'mine' : '') }}" data-mid="{{ $m->id }}" data-ts="{{ $m->created_at->toIso8601String() }}">
                             @if (! $m->is_system && $m->sender_id !== $user->id && $current->kind === \App\Models\ChatRoom::BROADCAST)
                                 <div class="au">{{ $m->sender?->chat_name ?: $m->sender?->username }}</div>
                             @endif
-                            {{ $m->body }}
+                            <span class="tx">{{ $m->body }}</span>
                             <div class="at">{{ $m->created_at->utc()->format('H:i') }}</div>
                         </div>
                     @empty
@@ -319,23 +320,62 @@
 
     if (body) body.scrollTop = body.scrollHeight;
 
+    // Times arrive as ISO stamps and are shown in the viewer's own timezone.
+    const hm = d => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+    const dayKey = d => d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return dayKey(d); };
+    const dayLabel = d => dayKey(d) === ago(0) ? 'Today' : dayKey(d) === ago(1) ? 'Yesterday'
+        : d.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+    const listLabel = d => dayKey(d) === ago(0) ? hm(d) : dayKey(d) === ago(1) ? 'Yesterday'
+        : (Date.now() - d < 6 * 864e5 ? d.toLocaleDateString([], { weekday: 'long' }) : d.toLocaleDateString());
+
+    function localTimes() {
+        document.querySelectorAll('.c-room .tm[data-ts]').forEach(t => t.textContent = listLabel(new Date(t.dataset.ts)));
+        if (!body) return;
+        body.querySelectorAll('.c-day').forEach(d => d.remove());
+        let prev = null;
+        body.querySelectorAll('.c-msg[data-ts]').forEach(el => {
+            const d = new Date(el.dataset.ts);
+            el.querySelector('.at').textContent = hm(d);
+            if (dayKey(d) !== prev) {
+                const sep = document.createElement('div');
+                sep.className = 'c-day'; sep.textContent = dayLabel(d);
+                el.before(sep);
+                prev = dayKey(d);
+            }
+        });
+    }
+
+    function roomTime(ts) {
+        const r1 = document.querySelector('.c-room[data-room="' + body.dataset.room + '"] .r1');
+        if (!r1) return;
+        let tm = r1.querySelector('.tm');
+        if (!tm) { tm = document.createElement('span'); tm.className = 'tm'; r1.appendChild(tm); }
+        tm.dataset.ts = ts;
+        tm.textContent = listLabel(new Date(ts));
+    }
+
     function bubble(m) {
         document.getElementById('emptyNote')?.remove();
-        const lastDay = [...body.querySelectorAll('.c-day')].pop()?.dataset.day;
-        if (lastDay !== m.day) {
-            const d = document.createElement('div');
-            d.className = 'c-day'; d.dataset.day = m.day; d.textContent = 'Today';
-            body.appendChild(d);
-        }
         const el = document.createElement('div');
         el.className = 'c-msg' + (m.system ? ' sys' : (m.mine ? ' mine' : ''));
-        el.textContent = m.body;   // textContent, never innerHTML: bodies are user input
+        el.dataset.mid = m.id;
+        el.dataset.ts = m.ts;
+        const tx = document.createElement('span');
+        tx.className = 'tx';
+        tx.textContent = m.body;   // textContent, never innerHTML: bodies are user input
         const at = document.createElement('div');
-        at.className = 'at'; at.textContent = m.at;
-        el.appendChild(at);
+        at.className = 'at';
+        el.append(tx, at);
         body.appendChild(el);
         body.dataset.last = m.id;
+        roomTime(m.ts);
+        const pv = document.querySelector('.c-room[data-room="' + body.dataset.room + '"] .pv');
+        if (pv && !m.system) pv.textContent = m.body;
+        localTimes();
     }
+
+    localTimes();
 
     async function poll() {
         if (!body || document.hidden) return;
@@ -383,9 +423,6 @@
             if (r.ok) {
                 const m = await r.json();
                 bubble(m);
-                const pv = document.querySelector('.c-room[data-room="' + body.dataset.room + '"] .pv');
-                if (pv) pv.textContent = m.body;
-                body.querySelector('.c-msg:last-of-type')?.setAttribute('data-mid', m.id);
                 ta.value = '';
                 body.scrollTop = body.scrollHeight;
             } else {
