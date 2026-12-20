@@ -9,22 +9,30 @@
         body { font-family: "Segoe UI", Arial, sans-serif; background: #e8edf2; font-size: 14px; color: #333; }
         a { text-decoration: none; color: inherit; }
 
-        .layout { display: flex; min-height: 100vh; }
+        .layout { min-height: 100vh; }
 
-        /* Sidebar */
-        .sidebar { width: 250px; background: #16486e; color: #cfe2f1; flex-shrink: 0; }
+        /* Fixed sidebar: stays put while the content scrolls */
+        .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 250px; overflow-y: auto;
+            background: #16486e; color: #cfe2f1; }
         .sidebar .welcome { background: #f4f6f8; color: #333; text-align: center; padding: 16px 10px; }
         .sidebar .welcome .who { font-weight: 600; }
         .sidebar .welcome .panel-name { font-weight: 700; margin: 2px 0; }
         .sidebar .welcome .clock { font-size: 12px; color: #666; }
-        .sidebar nav a { display: block; padding: 13px 18px; font-weight: 600; font-size: 13px;
-            text-transform: uppercase; color: #e8f1f8; border-bottom: 1px solid #113a5a; }
+        .sidebar nav a, .sidebar nav summary { display: block; padding: 13px 18px; font-weight: 600;
+            font-size: 13px; text-transform: uppercase; color: #e8f1f8; border-bottom: 1px solid #113a5a;
+            cursor: pointer; list-style: none; position: relative; }
+        .sidebar nav summary::-webkit-details-marker { display: none; }
+        .sidebar nav summary::after { content: "\2935"; position: absolute; right: 16px; }
+        .sidebar nav details[open] > summary::after { content: "\2934"; }
         .sidebar nav a.active { background: #ffffff; color: #16486e; }
-        .sidebar nav a:hover:not(.active) { background: #1d5a85; }
+        .sidebar nav a:hover:not(.active), .sidebar nav summary:hover { background: #1d5a85; }
+        .sidebar nav details a { background: #0f3553; padding-left: 36px; text-transform: none;
+            font-weight: 500; }
+        .sidebar nav details a:hover { background: #1d5a85; }
         .sidebar nav .icon { display: inline-block; width: 22px; }
 
         /* Topbar */
-        .main { flex: 1; min-width: 0; }
+        .main { margin-left: 250px; min-width: 0; }
         .topbar { background: linear-gradient(#2a7cc3, #1b5e9e); color: #fff; display: flex;
             justify-content: space-between; align-items: center; padding: 10px 20px; }
         .topbar .logo { font-size: 26px; font-weight: 800; font-style: italic; letter-spacing: 1px; }
@@ -89,18 +97,30 @@
         </div>
         <nav>
             <a href="{{ route('dashboard') }}" class="active"><span class="icon">&#128200;</span>Dashboard</a>
-            <a href="{{ route('numbers.index') }}"><span class="icon">&#128241;</span>Numbers</a>
-            <a href="{{ route('allocate.index') }}"><span class="icon">&#128230;</span>Allocate</a>
-            @if ($user->hasRole('manager', 'admin'))
-                <a href="{{ route('unassign.index') }}"><span class="icon">&#8634;</span>Unassign</a>
-            @endif
+            <details open>
+                <summary><span class="icon">&#128241;</span>SMS Module</summary>
+                <a href="{{ route('numbers.index') }}">Numbers</a>
+                <a href="{{ route('allocate.index') }}">Allocate</a>
+                @if ($user->hasRole('manager', 'admin'))
+                    <a href="{{ route('unassign.index') }}">Unassign</a>
+                @endif
+            </details>
             @if ($user->isAdmin())
-                <a href="{{ route('admin.ranges.index') }}"><span class="icon">&#128202;</span>Number Ranges</a>
-                <a href="{{ route('admin.pool.index') }}"><span class="icon">&#128229;</span>Pool Import</a>
-                <a href="{{ route('admin.smpp.index') }}"><span class="icon">&#128225;</span>SMPP Module</a>
-                <a href="{{ route('admin.http-receive.index') }}"><span class="icon">&#127760;</span>HTTP Receive</a>
-                <a href="{{ route('admin.http-send.index') }}"><span class="icon">&#128228;</span>HTTP Send</a>
-                <a href="{{ route('admin.crapi.index') }}"><span class="icon">&#128257;</span>CR API</a>
+                <details>
+                    <summary><span class="icon">&#128202;</span>Number Pool</summary>
+                    <a href="{{ route('admin.ranges.index') }}">Number Ranges</a>
+                    <a href="{{ route('admin.pool.index') }}">Pool Import</a>
+                </details>
+                <details>
+                    <summary><span class="icon">&#128225;</span>SMPP Module</summary>
+                    <a href="{{ route('admin.smpp.index') }}">Connections</a>
+                </details>
+                <details>
+                    <summary><span class="icon">&#127760;</span>HTTP Module</summary>
+                    <a href="{{ route('admin.http-receive.index') }}">HTTP Receive</a>
+                    <a href="{{ route('admin.http-send.index') }}">HTTP Send</a>
+                    <a href="{{ route('admin.crapi.index') }}">CR API</a>
+                </details>
                 <a href="{{ route('admin.settings.edit') }}"><span class="icon">&#9881;</span>Settings</a>
             @endif
         </nav>
