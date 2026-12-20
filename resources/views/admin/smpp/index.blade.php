@@ -1,8 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8"><title>SMPP</title>@vite(['resources/css/app.css'])</head>
-<body class="bg-slate-100">
-<div class="mx-auto max-w-4xl p-6">
+@extends('layouts.zenix')
+
+@section('title', 'SMPP Connections')
+
+@section('content')
+<div class="mx-auto max-w-4xl">
 <h1 class="mb-6 text-3xl font-bold">SMPP Connections</h1>
 @if (session('status'))
     <div class="mb-4 rounded bg-green-50 p-3 text-sm text-green-700 ring-1 ring-green-200">{{ session('status') }}</div>
@@ -23,5 +24,4 @@
 <p class="text-sm text-slate-500">No SMPP connections configured.</p>
 @endforelse
 </div>
-</body>
-</html>
+@endsection

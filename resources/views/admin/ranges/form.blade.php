@@ -1,13 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('app.name') }} | {{ $range ? 'Edit Range' : 'Create Range' }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-slate-100">
-<div class="mx-auto max-w-4xl p-6">
+@extends('layouts.zenix')
+
+@section('title', $range ? 'Edit Range' : 'Create Range')
+
+@section('content')
+<div class="mx-auto max-w-4xl">
     <h1 class="text-3xl font-bold mb-6">
         {{ $range ? 'Edit Range' : 'Create Range' }}
     </h1>
@@ -127,5 +123,4 @@
         </div>
     </form>
 </div>
-</body>
-</html>
+@endsection

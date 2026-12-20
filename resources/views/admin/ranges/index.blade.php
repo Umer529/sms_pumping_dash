@@ -1,13 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('app.name') }} | Ranges</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-slate-100">
-<div class="mx-auto max-w-7xl p-6">
+@extends('layouts.zenix')
+
+@section('title', 'Number Ranges')
+
+@section('content')
+<div class="mx-auto max-w-7xl">
     <div class="flex justify-between items-center mb-6">
         <h1 class="text-3xl font-bold">Number Ranges</h1>
         @can('create', App\Models\NumberRange::class)
@@ -97,5 +93,4 @@
         </table>
     </div>
 </div>
-</body>
-</html>
+@endsection

@@ -1,13 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('app.name') }} | Pool Import</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-slate-100">
-<div class="mx-auto max-w-4xl p-6">
+@extends('layouts.zenix')
+
+@section('title', 'Pool Import')
+
+@section('content')
+<div class="mx-auto max-w-4xl">
     <h1 class="mb-6 text-3xl font-bold text-slate-800">Import Number Pool</h1>
 
     @if (session('status'))
@@ -60,5 +56,4 @@
         </button>
     </form>
 </div>
-</body>
-</html>
+@endsection

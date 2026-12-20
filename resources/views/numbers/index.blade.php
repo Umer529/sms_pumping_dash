@@ -1,13 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('app.name') }} | Numbers</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-slate-100">
-<div class="mx-auto max-w-7xl p-6">
+@extends('layouts.zenix')
+
+@section('title', 'Numbers')
+
+@section('content')
+<div class="mx-auto max-w-7xl">
     <div class="mb-6 flex justify-between items-center">
         <h1 class="text-3xl font-bold text-slate-800">Numbers</h1>
         <form action="{{ route('numbers.export') }}" method="POST" class="inline">
@@ -140,5 +136,4 @@
         {{ $numbers->links() }}
     </div>
 </div>
-</body>
-</html>
+@endsection

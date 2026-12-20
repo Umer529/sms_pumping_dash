@@ -1,13 +1,9 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('app.name') }} | Settings</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-slate-100">
-<div class="mx-auto max-w-3xl p-6">
+@extends('layouts.zenix')
+
+@section('title', 'Settings')
+
+@section('content')
+<div class="mx-auto max-w-3xl">
     <h1 class="mb-4 text-xl font-semibold text-slate-800">Settings</h1>
 
     @if (session('status'))
@@ -87,5 +83,4 @@
         </button>
     </form>
 </div>
-</body>
-</html>
+@endsection
