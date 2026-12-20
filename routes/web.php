@@ -71,6 +71,10 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:agent')->group(function () {
         Route::get('request-numbers', [App\Http\Controllers\RequestNumbersController::class, 'index'])->name('request-numbers.index');
         Route::post('request-numbers', [App\Http\Controllers\RequestNumbersController::class, 'store'])->name('request-numbers.store');
+
+        Route::get('bulk-add', [App\Http\Controllers\BulkAddController::class, 'index'])->name('bulk-add.index');
+        Route::post('bulk-add', [App\Http\Controllers\BulkAddController::class, 'store'])->middleware('throttle:30,1')->name('bulk-add.store');
+        Route::get('bulk-add/{bulkAdd}/download', [App\Http\Controllers\BulkAddController::class, 'download'])->name('bulk-add.download');
     });
 
     Route::middleware('role:agent,manager')->group(function () {

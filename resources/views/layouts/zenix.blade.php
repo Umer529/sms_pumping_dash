@@ -223,6 +223,7 @@
                         $L('SMS Ranges', 'admin.ranges.index', 'admin.ranges.*', ['admin']),
                         $L('SMS Ranges', 'request-numbers.index', 'request-numbers.*', ['agent']),
                         $L('My Numbers', 'numbers.index', 'numbers.*'),
+                        $L('Bulk Add', 'bulk-add.index', 'bulk-add.*', ['agent']),
                         $L('Allocate Numbers', 'allocate.index', 'allocate.*', ['manager', 'admin']),
                         $L('Unassign Numbers', 'unassign.index', 'unassign.*', ['manager', 'admin']),
                         $L('CLI Limits', 'admin.cli-lists.index', 'admin.cli-lists.*', ['admin']),
