@@ -54,6 +54,9 @@
             <a href="{{ route('request-numbers.index') }}"><span class="ico">&#128230;</span>Request Numbers</a>
             <a href="{{ route('payouts.index') }}"><span class="ico">&#128176;</span>Payout</a>
         @endif
+        @if ($user->hasRole('agent', 'manager', 'client'))
+            <a href="{{ route('my-sms.index') }}"><span class="ico">&#128229;</span>My SMS</a>
+        @endif
     </div>
 
     @if ($news->isNotEmpty())

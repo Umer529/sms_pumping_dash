@@ -34,6 +34,17 @@ Route::middleware('auth')->group(function () {
     Route::get('allocate', [AllocationController::class, 'index'])->name('allocate.index');
     Route::post('allocate', [AllocationController::class, 'store'])->name('allocate.store');
 
+    // Platform-wide, on purpose: it answers "is this sender live anywhere",
+    // which is useless if narrowed to the ranges the viewer already holds.
+    Route::middleware('role:agent,manager,admin')->group(function () {
+        Route::get('cli-search', [App\Http\Controllers\CliSearchController::class, 'index'])->name('cli-search.index');
+    });
+
+    // Own traffic. Admins have the full reports under the SMS Module instead.
+    Route::middleware('role:agent,manager,client')->group(function () {
+        Route::get('my-sms', [App\Http\Controllers\MySmsController::class, 'index'])->name('my-sms.index');
+    });
+
     // Agent self-service: ask for numbers, ask to be paid.
     Route::middleware('role:agent')->group(function () {
         Route::get('request-numbers', [App\Http\Controllers\RequestNumbersController::class, 'index'])->name('request-numbers.index');

@@ -8,124 +8,165 @@
     @if (!empty($zxSettings['favicon_url']))
         <link rel="icon" href="{{ $zxSettings['favicon_url'] }}">
     @endif
+    {{-- Set before paint, otherwise a dark-mode user gets a white flash on every page. --}}
+    <script>document.documentElement.dataset.theme = localStorage.getItem('zx-theme') || 'light';</script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
-        body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #e8edf2; font-size: 14px; color: #333; }
+        /* The whole palette lives here so the dark toggle is one attribute flip
+           and every page built on this layout follows without its own styles. */
+        :root {
+            --bg: #eef1f8; --surface: #fff; --surface-2: #f8fafc; --line: #e8ecf3;
+            --ink: #1a202c; --ink-2: #4a5568; --ink-3: #94a3b8;
+            --brand: #1554d1; --brand-soft: #eaf0fd;
+            --green: #16a34a; --red: #e3342f; --orange: #f97316; --gray: #64748b;
+            --shadow: 0 1px 3px rgba(16,24,40,.06), 0 1px 2px rgba(16,24,40,.04);
+            --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        }
+        html[data-theme="dark"] {
+            --bg: #0f172a; --surface: #1e293b; --surface-2: #172034;
+            --line: #2b3850; --ink: #e8edf7; --ink-2: #b4c0d4; --ink-3: #7b8aa3;
+            --brand: #4b86f5; --brand-soft: #1d2f55;
+            --shadow: 0 1px 3px rgba(0,0,0,.4);
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif;
+            background: var(--bg); font-size: 14px; color: var(--ink); }
         .zx-frame a { text-decoration: none; color: inherit; }
 
         /* Fixed sidebar: stays put while the content scrolls */
-        .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 250px; overflow-y: auto;
-            background: #16486e; color: #cfe2f1; z-index: 10; }
-        .sidebar .welcome { background: #f4f6f8; color: #333; text-align: center; padding: 16px 10px; }
-        .sidebar .welcome .who { font-weight: 600; }
-        .sidebar .welcome .panel-name { font-weight: 700; margin: 2px 0; }
-        .sidebar .welcome .clock { font-size: 12px; color: #666; }
-        .sidebar .welcome .token { font-size: 11px; color: #777; font-family: Consolas, monospace;
+        .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; overflow-y: auto;
+            background: var(--surface); border-right: 1px solid var(--line); z-index: 10; }
+        .sidebar .welcome { padding: 18px 20px 12px; }
+        .sidebar .welcome .who { font-weight: 700; font-size: 15px; color: var(--ink); }
+        .sidebar .welcome .panel-name { font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+            color: var(--ink-3); font-weight: 600; margin-top: 2px; }
+        .sidebar .welcome .clock { font-size: 12px; color: var(--ink-3); font-family: var(--mono); margin-top: 6px; }
+        .sidebar .welcome .token { font-size: 10px; color: var(--ink-3); font-family: var(--mono);
             margin-top: 6px; word-break: break-all; }
-        .sidebar nav a { display: block; padding: 13px 18px; font-weight: 600;
-            font-size: 13px; text-transform: uppercase; color: #e8f1f8; border-bottom: 1px solid #113a5a;
-            cursor: pointer; position: relative; }
-        .sidebar nav .grp-head::after { content: "\2935"; position: absolute; right: 16px; }
-        .sidebar nav .grp.open > .grp-head::after { content: "\2934"; }
-        .sidebar nav a.active { background: #ffffff; color: #16486e; }
-        .sidebar nav a:hover:not(.active) { background: #1d5a85; }
+        .sidebar .nav-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--ink-3);
+            padding: 16px 20px 6px; }
+        .sidebar nav a { display: flex; align-items: center; gap: 12px; padding: 10px 20px;
+            font-weight: 500; font-size: 14px; color: var(--ink-2); cursor: pointer; position: relative; }
+        .sidebar nav .grp-head::after { content: "\203A"; position: absolute; right: 20px;
+            font-size: 18px; line-height: 1; transition: transform .2s ease; }
+        .sidebar nav .grp.open > .grp-head::after { transform: rotate(90deg); }
+        .sidebar nav a.active { color: var(--brand); font-weight: 600; background: var(--brand-soft); }
+        .sidebar nav a.active::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 3px; background: var(--brand); }
+        .sidebar nav a:hover:not(.active) { background: var(--surface-2); color: var(--ink); }
         /* Accordion: one group open at a time, sliding open and shut */
         .sidebar nav .grp-items { max-height: 0; overflow: hidden; transition: max-height .3s ease; }
-        .sidebar nav .grp.open > .grp-items { max-height: 400px; }
-        .sidebar nav .grp-items a { background: #0f3553; padding-left: 36px; text-transform: none;
-            font-weight: 500; }
-        .sidebar nav .grp-items a.active { background: #ffffff; color: #16486e; }
-        .sidebar nav .grp-items a:hover:not(.active) { background: #1d5a85; }
-        .sidebar nav .icon { display: inline-block; width: 22px; }
+        .sidebar nav .grp.open > .grp-items { max-height: 460px; }
+        .sidebar nav .grp-items a { padding-left: 52px; font-size: 13px; }
+        .sidebar nav .grp-items a::before { content: "\203A"; position: absolute; left: 32px; color: var(--ink-3); }
+        .sidebar nav .icon { display: inline-block; width: 20px; text-align: center; font-size: 15px; }
 
-        .main { margin-left: 250px; min-width: 0; }
-        .topbar { background: linear-gradient(#2a7cc3, #1b5e9e); color: #fff; display: flex;
-            justify-content: space-between; align-items: center; padding: 10px 20px; }
-        .topbar .logo { font-size: 26px; font-weight: 800; font-style: italic; letter-spacing: 1px; }
-        .topbar .logo span { color: #ffd700; }
-        .topbar .user { display: flex; align-items: center; gap: 14px; }
-        .topbar .user form button { background: none; border: 1px solid rgba(255,255,255,.6); color: #fff;
-            padding: 4px 12px; border-radius: 3px; cursor: pointer; }
-        .topbar .user form button:hover { background: rgba(255,255,255,.15); }
+        .main { margin-left: 240px; min-width: 0; }
+        .topbar { background: var(--surface); border-bottom: 1px solid var(--line); display: flex;
+            justify-content: space-between; align-items: center; padding: 14px 28px; }
+        .topbar .logo { font-size: 20px; font-weight: 800; letter-spacing: -.01em; color: var(--ink);
+            display: flex; align-items: center; gap: 16px; }
+        .topbar .logo span { color: var(--brand); }
+        .topbar .logo .utc { font-size: 13px; font-weight: 500; color: var(--ink-3); font-family: var(--mono); }
+        .topbar .user { display: flex; align-items: center; gap: 10px; }
+        .topbar .icon-btn { width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line);
+            background: var(--surface); color: var(--ink-2); cursor: pointer; font-size: 15px; }
+        .topbar .icon-btn:hover { background: var(--surface-2); }
+        .topbar .chip { display: flex; align-items: center; gap: 10px; padding: 4px 10px 4px 4px;
+            border: 1px solid var(--line); border-radius: 10px; }
+        .topbar .chip .av { width: 30px; height: 30px; border-radius: 7px; background: var(--brand);
+            color: #fff; display: grid; place-items: center; font-weight: 700; }
+        .topbar .chip .nm { font-weight: 700; font-size: 13px; line-height: 1.1; }
+        .topbar .chip .rl { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+        .topbar .user form button { background: none; border: 1px solid var(--line); color: var(--ink-2);
+            padding: 7px 14px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 13px; }
+        .topbar .user form button:hover { background: var(--surface-2); color: var(--red); }
 
-        .zx-content { padding: 18px; }
-        .breadcrumb { background: #fff; border: 1px solid #d8dee4; border-radius: 3px;
-            padding: 10px 16px; margin-bottom: 18px; color: #777; }
-        .breadcrumb a { color: #2a7cc3; }
+        .zx-content { padding: 28px; }
+        .page-title { font-size: 28px; font-weight: 700; margin: 0 0 4px; letter-spacing: -.02em; }
+        .breadcrumb { background: none; padding: 0; margin-bottom: 26px; color: var(--ink-3); font-size: 13px; }
+        .breadcrumb a { color: var(--brand); font-weight: 500; }
 
         /* Panels and tables, shared by the module pages */
-        .panel { background: #fff; border: 1px solid #d8dee4; border-radius: 3px; margin-bottom: 18px; }
-        .panel .head { background: #f4f6f8; border-bottom: 1px solid #d8dee4; padding: 12px 16px;
-            font-weight: 700; text-transform: uppercase; font-size: 13px; display: flex;
-            justify-content: space-between; align-items: center; }
-        .panel .body { padding: 16px; }
+        .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+            margin-bottom: 22px; box-shadow: var(--shadow); overflow: hidden; }
+        .panel .head { border-bottom: 1px solid var(--line); padding: 16px 20px;
+            font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: .06em;
+            display: flex; justify-content: space-between; align-items: center; }
+        .panel .body { padding: 20px; }
         .panel table { width: 100%; border-collapse: collapse; }
-        .panel th, .panel td { padding: 10px 16px; text-align: left; border-bottom: 1px solid #e6ebf0;
+        .panel th, .panel td { padding: 13px 20px; text-align: left; border-bottom: 1px solid var(--line);
             font-size: 13px; }
-        .panel th { font-weight: 700; }
+        .panel th { font-weight: 700; font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
+            color: var(--ink-2); background: var(--surface-2); }
+        .panel tbody tr:hover td, .panel tr:hover td { background: var(--surface-2); }
         .panel tr:last-child td { border-bottom: none; }
-        .panel td.num { font-weight: 600; }
-        .zx-empty { padding: 16px; color: #888; }
+        .panel td.num, .panel th.num { text-align: right; font-family: var(--mono); font-weight: 600; }
+        .zx-empty { padding: 20px; color: var(--ink-3); }
 
-        .badge { display: inline-block; padding: 3px 10px; border-radius: 3px; color: #fff;
-            font-size: 11px; font-weight: 700; }
-        .badge.delivered, .badge.online, .badge.listening, .badge.bound, .badge.enabled { background: #3f9c35; }
-        .badge.rejected, .badge.error { background: #d9534f; }
-        .badge.failed, .badge.stopped, .badge.disabled { background: #777; }
-        .badge.mode { background: #333; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 999px;
+            font-size: 11px; font-weight: 700; letter-spacing: .03em; }
+        .badge.delivered, .badge.online, .badge.listening, .badge.bound, .badge.enabled {
+            background: #dcfce7; color: #15803d; }
+        .badge.rejected, .badge.error { background: #fee2e2; color: #b91c1c; }
+        .badge.failed, .badge.stopped, .badge.disabled { background: #e8edf3; color: #475569; }
+        .badge.mode { background: #e0e7ff; color: #3730a3; }
 
-        .zx-btn { display: inline-block; border: none; border-radius: 3px; color: #fff; cursor: pointer;
-            padding: 6px 12px; font-size: 12px; font-weight: 600; }
+        .zx-btn { display: inline-block; border: none; border-radius: 8px; color: #fff; cursor: pointer;
+            padding: 8px 16px; font-size: 13px; font-weight: 600; transition: filter .15s ease; }
         a.zx-btn { color: #fff; }
-        .zx-btn.blue { background: #2a7cc3; }
-        .zx-btn.green { background: #3f9c35; }
-        .zx-btn.red { background: #d9534f; }
-        .zx-btn.orange { background: #f0871f; }
-        .zx-btn.gray { background: #777; }
-        .zx-btn:hover { filter: brightness(1.1); }
+        .zx-btn.blue { background: var(--brand); }
+        .zx-btn.green { background: var(--green); }
+        .zx-btn.red { background: var(--red); }
+        .zx-btn.orange { background: var(--orange); }
+        .zx-btn.gray { background: var(--gray); }
+        .zx-btn:hover { filter: brightness(1.08); }
 
-        .code-dark { background: #22272e; color: #d8dee9; border-radius: 4px; padding: 14px 18px;
-            font-family: Consolas, monospace; font-size: 13px; overflow-x: auto; white-space: pre; }
-        .code-chip { background: #f6e8e8; color: #c0392b; font-family: Consolas, monospace;
-            font-size: 12px; padding: 2px 8px; border-radius: 3px; }
-        .info-lead { margin: 0 0 18px; color: #444; }
-        .err-toggle { display: block; font-size: 11px; color: #d9534f; margin-top: 3px; }
-        .err-detail { margin-top: 4px; padding: 6px 8px; background: #fae7e7; border-radius: 3px;
-            font-family: Consolas, monospace; font-size: 11px; color: #a33; white-space: pre-wrap; }
+        .code-dark { background: #0f1729; color: #d8dee9; border-radius: 10px; padding: 16px 20px;
+            font-family: var(--mono); font-size: 13px; overflow-x: auto; white-space: pre; }
+        .code-chip { background: var(--brand-soft); color: var(--brand); font-family: var(--mono);
+            font-size: 12px; padding: 3px 8px; border-radius: 6px; }
+        .info-lead { margin: 0 0 20px; color: var(--ink-2); line-height: 1.6; }
+        .err-toggle { display: block; font-size: 11px; color: var(--red); margin-top: 3px; }
+        .err-detail { margin-top: 4px; padding: 8px 10px; background: #fee2e2; border-radius: 6px;
+            font-family: var(--mono); font-size: 11px; color: #991b1b; white-space: pre-wrap; }
 
         /* Simple stacked forms used by the add-connection panels */
         .zx-form .row2 { display: grid; grid-template-columns: 180px 1fr; gap: 10px; align-items: center;
-            margin-bottom: 12px; max-width: 760px; }
-        .zx-form label { font-weight: 600; }
+            margin-bottom: 14px; max-width: 760px; }
+        .zx-form label { font-weight: 600; font-size: 13px; }
         .zx-form input[type=text], .zx-form input[type=number], .zx-form input[type=password],
-        .zx-form input[type=email], .zx-form select, .zx-form textarea {
-            border: 1px solid #c9d2da; border-radius: 3px; padding: 7px 10px; font-size: 13px; width: 100%;
-            box-sizing: border-box; background: #fff; }
-        .zx-form .hint { color: #888; font-size: 12px; }
+        .zx-form input[type=email], .zx-form input[type=search], .zx-form select, .zx-form textarea {
+            border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-size: 13px; width: 100%;
+            background: var(--surface); color: var(--ink); font-family: inherit; }
+        .zx-form input:focus, .zx-form select:focus, .zx-form textarea:focus {
+            outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+        .zx-form .hint { color: var(--ink-3); font-size: 12px; }
 
         /* Modal dialogs (add-connection forms) */
-        dialog.zx-modal { border: none; border-radius: 4px; padding: 0; width: 960px; max-width: 95vw;
-            box-shadow: 0 10px 40px rgba(0,0,0,.35); }
-        dialog.zx-modal::backdrop { background: rgba(0,0,0,.45); }
-        .zx-modal .m-head { padding: 14px 18px; border-bottom: 1px solid #e3e8ee; font-weight: 700;
-            font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
-        .zx-modal .m-head button { background: none; border: none; font-size: 18px; color: #aaa; cursor: pointer; }
-        .zx-modal .m-body { padding: 8px 18px 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+        dialog.zx-modal { border: none; border-radius: 14px; padding: 0; width: 960px; max-width: 95vw;
+            box-shadow: 0 20px 60px rgba(16,24,40,.25); background: var(--surface); color: var(--ink); }
+        dialog.zx-modal::backdrop { background: rgba(15,23,42,.5); }
+        .zx-modal .m-head { padding: 18px 22px; border-bottom: 1px solid var(--line); font-weight: 700;
+            font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
+        .zx-modal .m-head button { background: none; border: none; font-size: 20px; color: var(--ink-3); cursor: pointer; }
+        .zx-modal .m-body { padding: 10px 22px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
         @media (max-width: 900px) { .zx-modal .m-body { grid-template-columns: 1fr; } }
-        .zx-modal .m-foot { padding: 12px 18px; border-top: 1px solid #e3e8ee; background: #f7f9fa;
+        .zx-modal .m-foot { padding: 14px 22px; border-top: 1px solid var(--line); background: var(--surface-2);
             display: flex; justify-content: flex-end; gap: 8px; }
-        .zx-modal label.f { display: block; font-weight: 700; margin: 12px 0 6px; }
-        .zx-modal .req { color: #d9534f; }
-        .zx-modal .hint2 { color: #888; font-size: 12px; margin: 5px 0 0; }
+        .zx-modal label.f { display: block; font-weight: 700; margin: 14px 0 6px; font-size: 13px; }
+        .zx-modal .req { color: var(--red); }
+        .zx-modal .hint2 { color: var(--ink-3); font-size: 12px; margin: 5px 0 0; }
         .zx-modal .pair { display: flex; gap: 10px; }
         .zx-modal .pair > * { flex: 1; }
 
-        .zx-footer { display: flex; justify-content: space-between; color: #555; padding: 24px 2px 10px; }
+        .zx-footer { display: flex; justify-content: space-between; color: var(--ink-3);
+            padding: 28px 2px 12px; font-size: 13px; }
 
-        .flash-ok { background: #e6f4e6; color: #2d7a2d; border: 1px solid #bfe3bf; border-radius: 3px;
-            padding: 10px 14px; margin-bottom: 16px; }
-        .flash-err { background: #fdecea; color: #b03a2e; border: 1px solid #f5c6cb; border-radius: 3px;
-            padding: 10px 14px; margin-bottom: 16px; }
+        .flash-ok { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; border-radius: 10px;
+            padding: 12px 16px; margin-bottom: 18px; font-weight: 500; }
+        .flash-err { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 10px;
+            padding: 12px 16px; margin-bottom: 18px; font-weight: 500; }
     </style>
     @stack('styles')
 </head>
@@ -142,8 +183,13 @@
             @endif
         </div>
         <nav>
+            <div class="nav-label">MAIN</div>
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 <span class="icon">&#128200;</span>Dashboard</a>
+            @if ($zxUser->hasRole('agent', 'manager', 'admin'))
+                <a href="{{ route('cli-search.index') }}" class="{{ request()->routeIs('cli-search.*') ? 'active' : '' }}">
+                    <span class="icon">&#128269;</span>CLI Search</a>
+            @endif
             @if ($zxUser->isAdmin())
                 <div class="grp {{ request()->routeIs('admin.sms.*') ? 'open' : '' }}">
                     <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128202;</span>SMS Module</a>
@@ -156,7 +202,7 @@
                     </div>
                 </div>
             @endif
-            <div class="grp {{ request()->routeIs('admin.pool.*', 'numbers.*', 'admin.ranges.*', 'allocate.*', 'unassign.*', 'admin.cli-lists.*') ? 'open' : '' }}">
+            <div class="grp {{ request()->routeIs('admin.pool.*', 'numbers.*', 'admin.ranges.*', 'allocate.*', 'unassign.*', 'admin.cli-lists.*', 'my-sms.*') ? 'open' : '' }}">
                 <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128241;</span>IPRN SMS Module</a>
                 <div class="grp-items">
                     @if ($zxUser->isAdmin())
@@ -172,6 +218,9 @@
                     @endif
                     @if ($zxUser->hasRole('agent'))
                         <a href="{{ route('request-numbers.index') }}" class="{{ request()->routeIs('request-numbers.*') ? 'active' : '' }}">Request Numbers</a>
+                    @endif
+                    @if ($zxUser->hasRole('agent', 'manager', 'client'))
+                        <a href="{{ route('my-sms.index') }}" class="{{ request()->routeIs('my-sms.*') ? 'active' : '' }}">My SMS</a>
                     @endif
                     @if ($zxUser->isAdmin())
                         <a href="{{ route('admin.cli-lists.index') }}" class="{{ request()->routeIs('admin.cli-lists.*') ? 'active' : '' }}">CLI Limits</a>
@@ -206,6 +255,9 @@
                         <a href="{{ route('admin.http-send.index') }}" class="{{ request()->routeIs('admin.http-send.*') ? 'active' : '' }}">HTTP Send</a>
                     </div>
                 </div>
+            @endif
+            <div class="nav-label">STATS &amp; FINANCE</div>
+            @if ($zxUser->isAdmin())
                 <div class="grp {{ request()->routeIs('admin.credit-notes.*', 'admin.payment-requests.*') ? 'open' : '' }}">
                     <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128176;</span>Billing</a>
                     <div class="grp-items">
@@ -231,13 +283,21 @@
         <header class="topbar">
             <div class="logo">
                 @if (!empty($zxSettings['panel_logo_url']))
-                    <img src="{{ $zxSettings['panel_logo_url'] }}" alt="{{ $zxSettings['site_name'] ?? 'ZENIX SMS' }}" style="max-height:38px;vertical-align:middle">
+                    <img src="{{ $zxSettings['panel_logo_url'] }}" alt="{{ $zxSettings['site_name'] ?? 'ZENIX SMS' }}" style="max-height:34px;vertical-align:middle">
                 @else
                     ZENIX<span>SMS</span>
                 @endif
+                <span class="utc" id="zxUtc">{{ now()->utc()->format('Y-m-d H:i:s') }} UTC</span>
             </div>
             <div class="user">
-                <span>{{ $zxUser->username }}</span>
+                <button type="button" class="icon-btn" onclick="zxTheme()" title="Light / dark">&#9728;</button>
+                <div class="chip">
+                    <span class="av">{{ strtoupper(substr($zxUser->username, 0, 1)) }}</span>
+                    <span>
+                        <span class="nm">{{ $zxUser->username }}</span><br>
+                        <span class="rl">{{ $zxUser->role }}</span>
+                    </span>
+                </div>
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button type="submit">Log out</button>
@@ -246,6 +306,7 @@
         </header>
 
         <div class="zx-content">
+            <h1 class="page-title">@yield('title')</h1>
             <div class="breadcrumb"><a href="{{ route('dashboard') }}">Home</a> &raquo; @yield('title')</div>
 
             @if (session('status'))
@@ -273,6 +334,18 @@
         });
         grp.classList.toggle('open');
     }
+
+    // Theme choice is per browser, not per account, so it lives in localStorage.
+    function zxTheme() {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('zx-theme', next);
+    }
+
+    setInterval(() => {
+        const el = document.getElementById('zxUtc');
+        if (el) el.textContent = new Date().toISOString().slice(0, 19).replace('T', ' ') + ' UTC';
+    }, 1000);
 </script>
 </body>
 </html>
