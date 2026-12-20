@@ -146,25 +146,6 @@ services:
     depends_on:
       - nginx
 
-  daemon:
-    build:
-      context: ./daemon
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    env_file: .env
-    environment:
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
-      SMPP_PORTS: ${SMPP_PORTS:-2775,2776,2777}
-    ports:
-      - "2775:2775"
-      - "2776:2776"
-      - "2777:2777"
-    networks:
-      - internal
-    depends_on:
-      redis:
-        condition: service_healthy
-
 volumes:
   pgdata:
   pgwal:
