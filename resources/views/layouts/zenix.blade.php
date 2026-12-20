@@ -207,6 +207,8 @@
                         <a href="{{ route('admin.payment-requests.index') }}" class="{{ request()->routeIs('admin.payment-requests.*') ? 'active' : '' }}">Payment Requests</a>
                     </div>
                 </div>
+                <a href="{{ route('admin.news.index') }}" class="{{ request()->routeIs('admin.news.*') ? 'active' : '' }}">
+                    <span class="icon">&#128240;</span>News &amp; Updates</a>
                 <a href="{{ route('admin.settings.edit') }}" class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
                     <span class="icon">&#9881;</span>Settings</a>
             @endif

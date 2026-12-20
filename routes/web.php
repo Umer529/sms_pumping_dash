@@ -47,6 +47,11 @@ Route::middleware('auth')->group(function () {
     Route::post('profile/token', [App\Http\Controllers\ProfileController::class, 'regenerateToken'])->name('profile.token');
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('news', [App\Http\Controllers\Admin\NewsController::class, 'index'])->name('news.index');
+        Route::post('news', [App\Http\Controllers\Admin\NewsController::class, 'store'])->name('news.store');
+        Route::put('news/{news}', [App\Http\Controllers\Admin\NewsController::class, 'update'])->name('news.update');
+        Route::delete('news/{news}', [App\Http\Controllers\Admin\NewsController::class, 'destroy'])->name('news.destroy');
+
         Route::get('billing/credit-notes', [App\Http\Controllers\Admin\CreditNoteController::class, 'index'])->name('credit-notes.index');
         Route::post('billing/credit-notes/generate', [App\Http\Controllers\Admin\CreditNoteController::class, 'generate'])->name('credit-notes.generate');
         Route::post('billing/credit-notes/{creditNote}/complete', [App\Http\Controllers\Admin\CreditNoteController::class, 'complete'])->name('credit-notes.complete');

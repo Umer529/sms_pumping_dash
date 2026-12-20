@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Connection;
+use App\Models\News;
 use App\Models\SmsMessage;
 use App\Models\User;
 use App\Support\AccountContext;
@@ -31,6 +32,7 @@ class DashboardController extends Controller
             'monthSms' => $sms()->where('received_at', '>=', now()->subDays(30))->count(),
             'latestSms' => $sms()->orderByDesc('received_at')->limit(10)->get(),
             'agentNames' => [],
+            'news' => News::visibleTo($user)->orderByDesc('created_at')->limit(5)->get(),
         ];
 
         if ($user->isAdmin()) {

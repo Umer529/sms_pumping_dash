@@ -51,6 +51,20 @@
         @endif
     </div>
 
+    @if ($news->isNotEmpty())
+        <div class="panel" style="margin-bottom:18px">
+            <div class="head">News &amp; Updates</div>
+            <table>
+                @foreach ($news as $item)
+                    <tr>
+                        <td style="width:150px;white-space:nowrap;color:#8a9099">{{ $item->created_at?->format('Y-m-d H:i') }}</td>
+                        <td><strong>{{ $item->headline }}</strong><br>{{ $item->body }}</td>
+                    </tr>
+                @endforeach
+            </table>
+        </div>
+    @endif
+
     <div class="stats">
         <div class="stat"><div class="label">Today SMS</div><div class="value">{{ number_format($todaySms) }}</div></div>
         <div class="stat"><div class="label">Last 7 Day SMS</div><div class="value">{{ number_format($weekSms) }}</div></div>
