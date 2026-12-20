@@ -17,7 +17,7 @@ were rejected.</p>
             <input type="text" name="to" value="{{ $to }}" placeholder="To">
             <input type="text" name="number" value="{{ request('number') }}" placeholder="Search Number">
             <input type="text" name="cli" value="{{ request('cli') }}" placeholder="Search CLI">
-            <button class="zx-btn blue">&#128269; Show Report</button>
+            <button class="zx-btn blue"><x-icon name="search" size="16" style="vertical-align:-3px" /> Show Report</button>
             <button class="zx-btn orange" name="export" value="csv">Export CSV</button>
         </form>
     </div>

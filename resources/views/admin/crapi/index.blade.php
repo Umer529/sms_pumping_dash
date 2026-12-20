@@ -32,7 +32,7 @@ straight into your SMS logs &mdash; exactly like SMPP and HTTP traffic, priced a
                     <a class="zx-btn gray" href="{{ route('admin.smpp.log', $c) }}">View log</a>
                     <form action="{{ route('admin.crapi.destroy', $c) }}" method="POST" style="display:inline"
                           onsubmit="return confirm('Delete this connection?')">
-                        @csrf @method('DELETE') <button class="zx-btn red">&#128465;</button></form>
+                        @csrf @method('DELETE') <button class="zx-btn red"><x-icon name="delete" size="16" style="vertical-align:-3px" /></button></form>
                 </td>
             </tr>
         @empty

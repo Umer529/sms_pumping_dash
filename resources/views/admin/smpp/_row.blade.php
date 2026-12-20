@@ -47,6 +47,6 @@
         @endif
         <form action="{{ route('admin.smpp.destroy', $c) }}" method="POST" style="display:inline"
               onsubmit="return confirm('Delete this connection?')">
-            @csrf @method('DELETE') <button class="zx-btn red">&#128465;</button></form>
+            @csrf @method('DELETE') <button class="zx-btn red"><x-icon name="delete" size="16" style="vertical-align:-3px" /></button></form>
     </td>
 </tr>

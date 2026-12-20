@@ -6,10 +6,10 @@
     <style>
         .shortcuts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
             gap: 16px; margin-bottom: 18px; }
-        .shortcuts a { background: #fff; border: 1px solid #d8dee4; border-radius: 3px;
-            text-align: center; padding: 22px 10px; font-weight: 600; color: #444; }
+        .shortcuts a { background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+            text-align: center; padding: 22px 10px; font-weight: 600; color: var(--ink-2); box-shadow: var(--shadow); }
         .shortcuts a:hover { box-shadow: 0 2px 6px rgba(0,0,0,.12); }
-        .shortcuts .ico { font-size: 34px; display: block; margin-bottom: 10px; }
+        .shortcuts .ico { display: block; margin: 0 auto 10px; color: var(--brand); }
 
         .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 16px; margin-bottom: 18px; }
@@ -40,22 +40,22 @@
 
 @section('content')
     <div class="shortcuts">
-        <a href="{{ route('numbers.index') }}"><span class="ico">&#128241;</span>Numbers</a>
+        <a href="{{ route('numbers.index') }}"><x-icon name="phone" size="34" class="ico" />Numbers</a>
         @if ($user->isAdmin())
-            <a href="{{ route('admin.ranges.index') }}"><span class="ico">&#128202;</span>Ranges</a>
-            <a href="{{ route('admin.agents.index') }}"><span class="ico">&#128101;</span>Agents</a>
-            <a href="{{ route('admin.sms.summary') }}"><span class="ico">&#128229;</span>SMS Stats</a>
-            <a href="{{ route('admin.smpp.index') }}"><span class="ico">&#128225;</span>SMPP</a>
-            <a href="{{ route('admin.settings.edit') }}"><span class="ico">&#9881;</span>Settings</a>
+            <a href="{{ route('admin.ranges.index') }}"><x-icon name="assessment" size="34" class="ico" />Ranges</a>
+            <a href="{{ route('admin.agents.index') }}"><x-icon name="people" size="34" class="ico" />Agents</a>
+            <a href="{{ route('admin.sms.summary') }}"><x-icon name="inbox" size="34" class="ico" />SMS Stats</a>
+            <a href="{{ route('admin.smpp.index') }}"><x-icon name="antenna" size="34" class="ico" />SMPP</a>
+            <a href="{{ route('admin.settings.edit') }}"><x-icon name="settings" size="34" class="ico" />Settings</a>
         @elseif ($user->hasRole('manager'))
-            <a href="{{ route('allocate.index') }}"><span class="ico">&#128230;</span>Allocate</a>
-            <a href="{{ route('payouts.index') }}"><span class="ico">&#128176;</span>Payout</a>
+            <a href="{{ route('allocate.index') }}"><x-icon name="mail" size="34" class="ico" />Allocate</a>
+            <a href="{{ route('payouts.index') }}"><x-icon name="payments" size="34" class="ico" />Payout</a>
         @elseif ($user->hasRole('agent'))
-            <a href="{{ route('request-numbers.index') }}"><span class="ico">&#128230;</span>Request Numbers</a>
-            <a href="{{ route('payouts.index') }}"><span class="ico">&#128176;</span>Payout</a>
+            <a href="{{ route('request-numbers.index') }}"><x-icon name="phone" size="34" class="ico" />Request Numbers</a>
+            <a href="{{ route('payouts.index') }}"><x-icon name="payments" size="34" class="ico" />Payout</a>
         @endif
         @if ($user->hasRole('agent', 'manager', 'client'))
-            <a href="{{ route('my-sms.index') }}"><span class="ico">&#128229;</span>My SMS</a>
+            <a href="{{ route('my-sms.index') }}"><x-icon name="inbox" size="34" class="ico" />My SMS</a>
         @endif
     </div>
 

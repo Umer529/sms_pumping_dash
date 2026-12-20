@@ -59,7 +59,9 @@
         .sidebar nav .grp.open > .grp-items { max-height: 460px; }
         .sidebar nav .grp-items a { padding-left: 52px; font-size: 13px; }
         .sidebar nav .grp-items a::before { content: "\203A"; position: absolute; left: 32px; color: var(--ink-3); }
-        .sidebar nav .icon { display: inline-block; width: 20px; text-align: center; font-size: 15px; }
+        .sidebar nav .icon { flex: none; color: var(--ink-2); opacity: .85; }
+        .sidebar nav a.active .icon, .sidebar nav .grp.open > .grp-head .icon { color: var(--brand); }
+        .sidebar nav .grp.open > .grp-head { color: var(--brand); }
 
         .main { margin-left: 240px; min-width: 0; }
         .topbar { background: var(--surface); border-bottom: 1px solid var(--line); display: flex;
@@ -70,7 +72,7 @@
         .topbar .logo .utc { font-size: 13px; font-weight: 500; color: var(--ink-3); font-family: var(--mono); }
         .topbar .user { display: flex; align-items: center; gap: 10px; }
         .topbar .icon-btn { width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line);
-            background: var(--surface); color: var(--ink-2); cursor: pointer; font-size: 15px; }
+            background: var(--surface); color: var(--ink-2); cursor: pointer; display: grid; place-items: center; }
         .topbar .icon-btn:hover { background: var(--surface-2); }
         .topbar .chip { display: flex; align-items: center; gap: 10px; padding: 4px 10px 4px 4px;
             border: 1px solid var(--line); border-radius: 10px; }
@@ -165,12 +167,18 @@
 
         .flash-ok { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; border-radius: 10px;
             padding: 12px 16px; margin-bottom: 18px; font-weight: 500; }
+        /* Full-screen pages (chat): no sidebar, no page chrome. */
+        body.zx-bare .sidebar, body.zx-bare .page-title, body.zx-bare .breadcrumb,
+        body.zx-bare .zx-footer { display: none; }
+        body.zx-bare .main { margin-left: 0; }
+        body.zx-bare .zx-content { padding: 10px; }
+
         .flash-err { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 10px;
             padding: 12px 16px; margin-bottom: 18px; font-weight: 500; }
     </style>
     @stack('styles')
 </head>
-<body>
+<body class="@hasSection('bare') zx-bare @endif">
 @php($zxUser = auth()->user())
 <div class="zx-frame">
     <aside class="sidebar">
@@ -185,14 +193,16 @@
         <nav>
             <div class="nav-label">MAIN</div>
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                <span class="icon">&#128200;</span>Dashboard</a>
+                <x-icon name="dashboard" class="icon" />Dashboard</a>
             @if ($zxUser->hasRole('agent', 'manager', 'admin'))
                 <a href="{{ route('cli-search.index') }}" class="{{ request()->routeIs('cli-search.*') ? 'active' : '' }}">
-                    <span class="icon">&#128269;</span>CLI Search</a>
+                    <x-icon name="search" class="icon" />CLI Search</a>
             @endif
+            <a href="{{ route('chat.index') }}" class="{{ request()->routeIs('chat.*') ? 'active' : '' }}">
+                <x-icon name="chat" class="icon" />Chat</a>
             @if ($zxUser->isAdmin())
                 <div class="grp {{ request()->routeIs('admin.sms.*') ? 'open' : '' }}">
-                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128202;</span>SMS Module</a>
+                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><x-icon name="assessment" class="icon" />SMS Module</a>
                     <div class="grp-items">
                         <a href="{{ route('admin.sms.details') }}" class="{{ request()->routeIs('admin.sms.details') ? 'active' : '' }}">SMS Details Stats</a>
                         <a href="{{ route('admin.sms.summary') }}" class="{{ request()->routeIs('admin.sms.summary') ? 'active' : '' }}">Summary SMS Reports</a>
@@ -203,7 +213,7 @@
                 </div>
             @endif
             <div class="grp {{ request()->routeIs('admin.pool.*', 'numbers.*', 'admin.ranges.*', 'allocate.*', 'unassign.*', 'admin.cli-lists.*', 'my-sms.*') ? 'open' : '' }}">
-                <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128241;</span>IPRN SMS Module</a>
+                <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><x-icon name="mail" class="icon" />IPRN SMS Module</a>
                 <div class="grp-items">
                     @if ($zxUser->isAdmin())
                         <a href="{{ route('admin.pool.index') }}" class="{{ request()->routeIs('admin.pool.*') ? 'active' : '' }}">Number Pool</a>
@@ -229,7 +239,7 @@
             </div>
             @if ($zxUser->isAdmin())
                 <div class="grp {{ request()->routeIs('admin.managers.*', 'admin.agents.*', 'admin.performance.*', 'admin.test-accounts.*', 'admin.clients.*', 'admin.whatsapp.*') ? 'open' : '' }}">
-                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128101;</span>Account Management</a>
+                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><x-icon name="people" class="icon" />Account Management</a>
                     <div class="grp-items">
                         <a href="{{ route('admin.managers.index') }}" class="{{ request()->routeIs('admin.managers.*') ? 'active' : '' }}">Manage Manager</a>
                         <a href="{{ route('admin.agents.index') }}" class="{{ request()->routeIs('admin.agents.*') ? 'active' : '' }}">Manage Agent</a>
@@ -241,7 +251,7 @@
                     </div>
                 </div>
                 <div class="grp {{ request()->routeIs('admin.smpp.*', 'admin.crapi.*') ? 'open' : '' }}">
-                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128225;</span>SMPP Module</a>
+                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><x-icon name="antenna" class="icon" />SMPP Module</a>
                     <div class="grp-items">
                         <a href="{{ route('admin.smpp.index') }}" class="{{ request()->routeIs('admin.smpp.index') ? 'active' : '' }}">SMPP Receive</a>
                         <a href="{{ route('admin.smpp.send') }}" class="{{ request()->routeIs('admin.smpp.send') ? 'active' : '' }}">SMPP Send</a>
@@ -249,7 +259,7 @@
                     </div>
                 </div>
                 <div class="grp {{ request()->routeIs('admin.http-receive.*', 'admin.http-send.*') ? 'open' : '' }}">
-                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#127760;</span>HTTP Module</a>
+                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><x-icon name="language" class="icon" />HTTP Module</a>
                     <div class="grp-items">
                         <a href="{{ route('admin.http-receive.index') }}" class="{{ request()->routeIs('admin.http-receive.*') ? 'active' : '' }}">HTTP Receive</a>
                         <a href="{{ route('admin.http-send.index') }}" class="{{ request()->routeIs('admin.http-send.*') ? 'active' : '' }}">HTTP Send</a>
@@ -259,23 +269,23 @@
             <div class="nav-label">STATS &amp; FINANCE</div>
             @if ($zxUser->isAdmin())
                 <div class="grp {{ request()->routeIs('admin.credit-notes.*', 'admin.payment-requests.*') ? 'open' : '' }}">
-                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128176;</span>Billing</a>
+                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><x-icon name="receipt" class="icon" />Billing</a>
                     <div class="grp-items">
                         <a href="{{ route('admin.credit-notes.index') }}" class="{{ request()->routeIs('admin.credit-notes.*') ? 'active' : '' }}">Credit Notes</a>
                         <a href="{{ route('admin.payment-requests.index') }}" class="{{ request()->routeIs('admin.payment-requests.*') ? 'active' : '' }}">Payment Requests</a>
                     </div>
                 </div>
                 <a href="{{ route('admin.news.index') }}" class="{{ request()->routeIs('admin.news.*') ? 'active' : '' }}">
-                    <span class="icon">&#128240;</span>News &amp; Updates</a>
+                    <x-icon name="article" class="icon" />News &amp; Updates</a>
                 <a href="{{ route('admin.settings.edit') }}" class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
-                    <span class="icon">&#9881;</span>Settings</a>
+                    <x-icon name="settings" class="icon" />Settings</a>
             @endif
             @if ($zxUser->hasRole('agent', 'manager'))
                 <a href="{{ route('payouts.index') }}" class="{{ request()->routeIs('payouts.*') ? 'active' : '' }}">
-                    <span class="icon">&#128176;</span>Request Payout</a>
+                    <x-icon name="payments" class="icon" />Request Payout</a>
             @endif
             <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') ? 'active' : '' }}">
-                <span class="icon">&#128100;</span>Profile</a>
+                <x-icon name="person" class="icon" />Profile</a>
         </nav>
     </aside>
 
@@ -290,7 +300,7 @@
                 <span class="utc" id="zxUtc">{{ now()->utc()->format('Y-m-d H:i:s') }} UTC</span>
             </div>
             <div class="user">
-                <button type="button" class="icon-btn" onclick="zxTheme()" title="Light / dark">&#9728;</button>
+                <button type="button" class="icon-btn" onclick="zxTheme()" title="Light / dark"><x-icon name="dark" size="18" /></button>
                 <div class="chip">
                     <span class="av">{{ strtoupper(substr($zxUser->username, 0, 1)) }}</span>
                     <span>

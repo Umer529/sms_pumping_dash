@@ -31,7 +31,7 @@
         <span class="wa-tabs">
             <a href="{{ route('admin.whatsapp.index') }}" class="on">Connection</a>
             <a href="{{ route('admin.whatsapp.control') }}">Bot Control</a>
-            <span class="wa-state">&#128683; Disconnected</span>
+            <span class="wa-state">Disconnected</span>
         </span>
     </div>
     <div class="body wa-grid">

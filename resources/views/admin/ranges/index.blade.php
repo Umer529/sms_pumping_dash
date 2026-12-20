@@ -84,7 +84,7 @@
                             @can('delete', $range)
                                 <form action="{{ route('admin.ranges.destroy', $range) }}" method="POST" style="display:inline" onsubmit="return confirm('Delete this range?')">
                                     @csrf @method('DELETE')
-                                    <button class="zx-btn red" title="Delete">&#128465;</button>
+                                    <button class="zx-btn red" title="Delete"><x-icon name="delete" size="16" style="vertical-align:-3px" /></button>
                                 </form>
                             @endcan
                         </td>

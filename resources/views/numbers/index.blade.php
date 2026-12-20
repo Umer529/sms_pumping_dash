@@ -73,7 +73,7 @@
         <span class="bulk-btns">
             <button type="button" class="zx-btn" style="background:#2a9fd6" onclick="zxBulk('allocate')">&#9989; Allocate</button>
             <button type="button" class="zx-btn red" onclick="zxBulk('unassign')">&#8634; Un-assign</button>
-            <button type="button" class="zx-btn red" onclick="zxBulk('delete')">&#128465; Delete</button>
+            <button type="button" class="zx-btn red" onclick="zxBulk('delete')"><x-icon name="delete" size="16" style="vertical-align:-3px" /> Delete</button>
         </span>
     </div>
     <div class="show-records">
@@ -122,7 +122,7 @@
                         @endcan
                         @can('delete', $number)
                             <button type="submit" form="d-{{ $number->id }}" class="zx-btn red"
-                                    onclick="return confirm('Delete this number?')">&#128465;</button>
+                                    onclick="return confirm('Delete this number?')"><x-icon name="delete" size="16" style="vertical-align:-3px" /></button>
                         @endcan
                     </td>
                 </tr>

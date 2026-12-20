@@ -2,7 +2,7 @@
      DataTables toolbar. $csv is the href for the server-side CSV export. --}}
 <div class="dt-tools">
     <div class="dt-left">
-        <label>Search: <input type="search" oninput="zxTableFilter(this)" placeholder="&#128269;"></label>
+        <label>Search: <input type="search" oninput="zxTableFilter(this)" placeholder="Search"></label>
     </div>
     <div class="dt-right">
         Show Records:

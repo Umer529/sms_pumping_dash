@@ -78,7 +78,7 @@ its own numbers, clients and traffic.</p>
                             <form method="POST" action="{{ route('admin.agents.destroy', $a) }}" style="display:inline"
                                   onsubmit="return confirm('Delete agent {{ $a->username }}? Its numbers return to the pool.')">
                                 @csrf @method('DELETE')
-                                <button class="zx-btn red">&#128465;</button>
+                                <button class="zx-btn red"><x-icon name="delete" size="16" style="vertical-align:-3px" /></button>
                             </form>
                         </td>
                     </tr>

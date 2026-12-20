@@ -41,7 +41,7 @@ delivered and counted; only the payout is zeroed. Attach a list to a range on it
                             <form action="{{ route('admin.cli-lists.destroy', $list) }}" method="POST" style="display:inline"
                                   onsubmit="return confirm('Delete this list? Ranges using it fall back to None.')">
                                 @csrf @method('DELETE')
-                                <button class="zx-btn red">&#128465;</button>
+                                <button class="zx-btn red"><x-icon name="delete" size="16" style="vertical-align:-3px" /></button>
                             </form>
                         </td>
                     </tr>

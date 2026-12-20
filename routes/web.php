@@ -40,6 +40,19 @@ Route::middleware('auth')->group(function () {
         Route::get('cli-search', [App\Http\Controllers\CliSearchController::class, 'index'])->name('cli-search.index');
     });
 
+    // Chat along the account tree; every action re-checks room membership.
+    Route::prefix('chat')->name('chat.')->controller(App\Http\Controllers\ChatController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::put('settings', 'settings')->name('settings');
+        Route::post('start/{other}', 'start')->name('start');
+        Route::get('rooms/{room}/messages', 'poll')->name('poll');
+        Route::post('rooms/{room}/messages', 'send')->middleware('throttle:30,1')->name('send');
+        Route::patch('rooms/{room}/replies', 'replies')->name('replies');
+        Route::post('rooms/{room}/lock', 'lock')->name('lock');
+        Route::post('rooms/{room}/unlock', 'unlock')->middleware('throttle:10,1')->name('unlock');
+        Route::post('rooms/{room}/unlock-for-good', 'unlockForGood')->middleware('throttle:10,1')->name('unlock-for-good');
+    });
+
     // Own traffic. Admins have the full reports under the SMS Module instead.
     Route::middleware('role:agent,manager,client')->group(function () {
         Route::get('my-sms', [App\Http\Controllers\MySmsController::class, 'index'])->name('my-sms.index');
