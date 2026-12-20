@@ -25,6 +25,15 @@
                             </option>
                         @endforeach
                     </select></div>
+                <div class="row2"><label>Allocate to</label>
+                    <select name="agent_id">
+                        <option value="">Myself ({{ auth()->user()->username }})</option>
+                        @foreach ($agents as $agent)
+                            <option value="{{ $agent->id }}" {{ old('agent_id') == $agent->id ? 'selected' : '' }}>
+                                {{ $agent->username }}
+                            </option>
+                        @endforeach
+                    </select></div>
                 <div class="row2"><label>Count</label>
                     <span>
                         <input type="number" name="count" value="{{ old('count', 1) }}" min="1" max="1000" required>

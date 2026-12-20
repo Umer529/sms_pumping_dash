@@ -162,6 +162,43 @@ class AllocationTest extends TestCase
             ->count());
     }
 
+    public function test_manager_can_allocate_to_own_agent(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $manager = User::factory()->manager($admin)->create();
+        $agent = User::factory()->agent($manager)->create();
+
+        $this->actingAs($manager)
+            ->post(route('allocate.store'), [
+                'range_id' => $this->range->id,
+                'count' => 10,
+                'agent_id' => $agent->id,
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        $this->assertSame(10, Number::acrossAllAccounts()
+            ->where('assigned_agent_id', $agent->id)
+            ->where('status', 'assigned')
+            ->count());
+    }
+
+    public function test_manager_cannot_allocate_to_foreign_agent(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $manager = User::factory()->manager($admin)->create();
+        $otherManager = User::factory()->manager($admin)->create();
+        $foreignAgent = User::factory()->agent($otherManager)->create();
+
+        $this->actingAs($manager)
+            ->post(route('allocate.store'), [
+                'range_id' => $this->range->id,
+                'count' => 10,
+                'agent_id' => $foreignAgent->id,
+            ])
+            ->assertNotFound();
+    }
+
     public function test_non_manager_cannot_allocate(): void
     {
         $agent = User::factory()->agent()->create();

@@ -15,6 +15,7 @@ class AllocationRequest extends FormRequest
     {
         return [
             'range_id' => ['required', 'exists:number_ranges,id'],
+            'agent_id' => ['nullable', 'integer'],
             'count' => ['required', 'integer', 'min:1', 'max:1000'],
         ];
     }
