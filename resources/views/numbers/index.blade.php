@@ -79,7 +79,7 @@
     <div class="show-records">
         Show Records:
         <select onchange="location = '{{ request()->fullUrlWithQuery(['per_page' => 'PP']) }}'.replace('PP', this.value)">
-            @foreach ([25, 50, 100, 250] as $pp)
+            @foreach ([25, 50, 100, 500, 1000] as $pp)
                 <option value="{{ $pp }}" @selected((int) request('per_page', 25) === $pp)>{{ $pp }}</option>
             @endforeach
         </select>

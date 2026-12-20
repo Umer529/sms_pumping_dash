@@ -49,6 +49,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:manager,admin')->group(function () {
         Route::get('unassign', [UnassignController::class, 'index'])->name('unassign.index');
         Route::post('unassign', [UnassignController::class, 'store'])->name('unassign.store');
+        Route::post('unassign/block', [UnassignController::class, 'block'])->name('unassign.block');
     });
 
     Route::get('allocate/{allocation}/download', [AllocationController::class, 'download'])->name('allocate.download');
@@ -124,6 +125,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('ranges', RangeController::class);
         Route::get('pool', [PoolController::class, 'index'])->name('pool.index');
         Route::post('pool', [PoolController::class, 'store'])->name('pool.store');
+        Route::post('pool/test-numbers', [PoolController::class, 'topUpTestNumbers'])->name('pool.test-numbers');
+        Route::post('pool/test-numbers/{range}', [PoolController::class, 'rePickTestNumbers'])->name('pool.re-pick');
         Route::get('http-receive', [AdminHttpReceiveController::class, 'index'])->name('http-receive.index');
         Route::post('http-receive', [AdminHttpReceiveController::class, 'store'])->name('http-receive.store');
         Route::put('http-receive/{connection}', [AdminHttpReceiveController::class, 'update'])->name('http-receive.update');

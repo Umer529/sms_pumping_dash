@@ -37,11 +37,11 @@ class PoolImporter
      * - Prefix+count: 300123450000:1000 (prefix with count)
      * - CSV: comma/newline separated
      */
-    public function import(string $input): array
+    public function import(string $input, float $agentPayout = 0): array
     {
         $numbers = $this->parse($input);
         $numbers = array_unique($numbers);
-        $this->insertChunked($numbers);
+        $this->insertChunked($numbers, $agentPayout);
 
         return [
             'imported' => $this->imported,
@@ -114,10 +114,15 @@ class PoolImporter
         return $numbers;
     }
 
-    private function insertChunked(array $numbers): void
+    private function insertChunked(array $numbers, float $agentPayout = 0): void
     {
-        $testLimit = $this->range->test_number_count;
-        $testCreated = 0;
+        // The range's test count is a total, not a per-import quota: count the
+        // test numbers it already has so a second import does not add more.
+        $testLimit = (int) $this->range->test_number_count;
+        $testCreated = Number::acrossAllAccounts()
+            ->where('range_id', $this->range->id)
+            ->where('status', 'test')
+            ->count();
 
         foreach (array_chunk($numbers, 1000) as $chunk) {
             $rows = [];
@@ -139,6 +144,7 @@ class PoolImporter
                     'range_id' => $this->range->id,
                     'msisdn' => $msisdn,
                     'status' => $status,
+                    'agent_payout' => $agentPayout,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];

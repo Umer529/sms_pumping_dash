@@ -19,7 +19,8 @@ class NumberFilterRequest extends FormRequest
             'client_id' => ['nullable', 'integer'],
             'status' => ['nullable', 'in:free,assigned,test,in_use'],
             'search' => ['nullable', 'string', 'max:100'],
-            'per_page' => ['nullable', 'integer', 'in:25,50,100,250'],
+            // Must cover every choice the Settings page offers.
+            'per_page' => ['nullable', 'integer', 'in:25,50,100,500,1000'],
         ];
     }
 }

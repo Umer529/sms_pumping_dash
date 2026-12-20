@@ -43,11 +43,16 @@
         <a href="{{ route('numbers.index') }}"><span class="ico">&#128241;</span>Numbers</a>
         @if ($user->isAdmin())
             <a href="{{ route('admin.ranges.index') }}"><span class="ico">&#128202;</span>Ranges</a>
-            <a href="{{ route('admin.pool.index') }}"><span class="ico">&#128229;</span>Pool Import</a>
+            <a href="{{ route('admin.agents.index') }}"><span class="ico">&#128101;</span>Agents</a>
+            <a href="{{ route('admin.sms.summary') }}"><span class="ico">&#128229;</span>SMS Stats</a>
             <a href="{{ route('admin.smpp.index') }}"><span class="ico">&#128225;</span>SMPP</a>
             <a href="{{ route('admin.settings.edit') }}"><span class="ico">&#9881;</span>Settings</a>
-        @else
+        @elseif ($user->hasRole('manager'))
             <a href="{{ route('allocate.index') }}"><span class="ico">&#128230;</span>Allocate</a>
+            <a href="{{ route('payouts.index') }}"><span class="ico">&#128176;</span>Payout</a>
+        @elseif ($user->hasRole('agent'))
+            <a href="{{ route('request-numbers.index') }}"><span class="ico">&#128230;</span>Request Numbers</a>
+            <a href="{{ route('payouts.index') }}"><span class="ico">&#128176;</span>Payout</a>
         @endif
     </div>
 
@@ -113,7 +118,12 @@
             </div>
         @endif
         <div class="panel">
-            <div class="head">Latest SMS</div>
+            <div class="head">
+                <span>Latest SMS</span>
+                @if ($user->isAdmin())
+                    <a class="zx-btn gray" href="{{ route('admin.sms.details') }}">View all</a>
+                @endif
+            </div>
             @if ($latestSms->isEmpty())
                 <div class="zx-empty">No messages yet.</div>
             @else
