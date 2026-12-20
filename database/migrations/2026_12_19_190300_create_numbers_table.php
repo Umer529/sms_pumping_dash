@@ -8,6 +8,9 @@ return new class extends Migration
     public function up(): void
     {
         DB::unprepared(<<<'SQL'
+-- Trigram indexes below need pg_trgm; a fresh database will not have it.
+create extension if not exists pg_trgm;
+
 create table numbers (
   id                 bigserial primary key,
   range_id           bigint not null references number_ranges(id) on delete cascade,
