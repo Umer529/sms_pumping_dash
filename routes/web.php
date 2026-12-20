@@ -47,6 +47,12 @@ Route::middleware('auth')->group(function () {
     Route::post('profile/token', [App\Http\Controllers\ProfileController::class, 'regenerateToken'])->name('profile.token');
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('sms/details', [App\Http\Controllers\Admin\SmsReportController::class, 'details'])->name('sms.details');
+        Route::get('sms/summary', [App\Http\Controllers\Admin\SmsReportController::class, 'summary'])->name('sms.summary');
+        Route::get('sms/agent-stats', [App\Http\Controllers\Admin\SmsReportController::class, 'agentStats'])->name('sms.agent-stats');
+        Route::get('sms/range-stats', [App\Http\Controllers\Admin\SmsReportController::class, 'rangeStats'])->name('sms.range-stats');
+        Route::get('sms/failed', [App\Http\Controllers\Admin\SmsReportController::class, 'failed'])->name('sms.failed');
+
         Route::get('accounts/managers', [App\Http\Controllers\Admin\ManagerController::class, 'index'])->name('managers.index');
         Route::post('accounts/managers', [App\Http\Controllers\Admin\ManagerController::class, 'store'])->name('managers.store');
         Route::post('accounts/managers/assign', [App\Http\Controllers\Admin\ManagerController::class, 'assign'])->name('managers.assign');

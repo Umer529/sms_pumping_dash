@@ -141,6 +141,18 @@
         <nav>
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 <span class="icon">&#128200;</span>Dashboard</a>
+            @if ($zxUser->isAdmin())
+                <div class="grp {{ request()->routeIs('admin.sms.*') ? 'open' : '' }}">
+                    <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128202;</span>SMS Module</a>
+                    <div class="grp-items">
+                        <a href="{{ route('admin.sms.details') }}" class="{{ request()->routeIs('admin.sms.details') ? 'active' : '' }}">SMS Details Stats</a>
+                        <a href="{{ route('admin.sms.summary') }}" class="{{ request()->routeIs('admin.sms.summary') ? 'active' : '' }}">Summary SMS Reports</a>
+                        <a href="{{ route('admin.sms.agent-stats') }}" class="{{ request()->routeIs('admin.sms.agent-stats') ? 'active' : '' }}">Agent SMS Stats</a>
+                        <a href="{{ route('admin.sms.range-stats') }}" class="{{ request()->routeIs('admin.sms.range-stats') ? 'active' : '' }}">Range SMS Stats</a>
+                        <a href="{{ route('admin.sms.failed') }}" class="{{ request()->routeIs('admin.sms.failed') ? 'active' : '' }}">Failed SMS Stats</a>
+                    </div>
+                </div>
+            @endif
             <div class="grp {{ request()->routeIs('admin.pool.*', 'numbers.*', 'admin.ranges.*', 'allocate.*', 'unassign.*', 'admin.cli-lists.*') ? 'open' : '' }}">
                 <a href="#" class="grp-head" onclick="zxGroup(this); return false;"><span class="icon">&#128241;</span>IPRN SMS Module</a>
                 <div class="grp-items">

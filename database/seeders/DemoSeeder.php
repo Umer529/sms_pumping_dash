@@ -89,23 +89,35 @@ class DemoSeeder extends Seeder
 
         // ~30 days of SMS traffic, heavier in recent days.
         $clis = ['Viber', 'WhatsApp', 'Facebook', 'Google', 'ALIPAY', 'Apple', 'Yango', 'Telegram', 'TikTok'];
+        // Numbers only get their ids on insert, so map them back for number_id.
+        $numberIds = DB::table('numbers')->pluck('id', 'msisdn');
         $rows = [];
         for ($day = 29; $day >= 0; $day--) {
             $count = $day === 0 ? 100 : rand(150, 350);
             for ($i = 0; $i < $count; $i++) {
                 $n = $msisdns[array_rand($msisdns)];
                 $status = rand(1, 100) <= 82 ? 'delivered' : (rand(1, 100) <= 75 ? 'rejected' : 'failed');
+                $delivered = $status === 'delivered';
+                // Provider pays us the rate; manager and agent take their cut, the rest is the house's.
+                $rate = $delivered ? rand(100, 600) / 10000 : 0;
+                $agentPayout = round($rate * 0.8, 4);
+                $managerPayout = round($rate * 0.05, 4);
                 $rows[] = [
                     'msisdn' => $n['msisdn'],
                     'cli' => $clis[array_rand($clis)],
                     'message' => 'Your verification code is '.rand(100000, 999999),
+                    'provider' => 'Zenix',
                     'source' => rand(1, 100) <= 70 ? 'smpp' : 'http',
                     'status' => $status,
                     'reject_reason' => $status === 'rejected' ? 'daily_cap' : null,
                     'range_id' => $n['range_id'],
+                    'number_id' => $numberIds[$n['msisdn']] ?? null,
                     'agent_id' => $n['agent_id'],
                     'manager_id' => $manager->id,
-                    'agent_payout' => $status === 'delivered' ? rand(100, 600) / 10000 : 0,
+                    'provider_rate' => $rate,
+                    'manager_payout' => $managerPayout,
+                    'agent_payout' => $agentPayout,
+                    'admin_payout' => round($rate - $agentPayout - $managerPayout, 4),
                     'received_at' => now()->subDays($day)->setTime(rand(0, 23), rand(0, 59), rand(0, 59)),
                 ];
                 if (count($rows) === 500) {
