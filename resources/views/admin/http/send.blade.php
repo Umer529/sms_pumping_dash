@@ -16,7 +16,7 @@
                 @if ($zxIp)(<span class="code-chip">{{ $zxIp }}</span>)@endif
                 &mdash; they whitelist it.</li>
         </ol>
-        <p class="hint" style="color:var(--ink-3); margin-bottom:0">Every delivered SMS for the selected account is POSTed to their URL as JSON (number, cli, message, received_at), retried up to 3 times.</p>
+        <p class="hint" style="color:var(--ink-3); margin-bottom:0">Every delivered SMS for the selected account is POSTed to their URL as JSON (number, cli, message, received_at), with up to 3 attempts.</p>
     </div>
 </div>
 
