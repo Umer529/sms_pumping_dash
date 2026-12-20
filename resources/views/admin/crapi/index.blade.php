@@ -1,10 +1,64 @@
 @extends('layouts.zenix')
 
-@section('title', 'CR API')
+@section('title', 'CR API Connection')
 
 @section('content')
-<div class="mx-auto max-w-4xl">
-<h1 class="mb-6 text-3xl font-bold">CR API Configuration</h1>
-<p class="text-slate-600">{{ count($connections) }} CR API endpoints configured.</p>
+<p class="info-lead"><strong>CR API Connection</strong> &mdash; connect your other panels (IMS, Lamix, etc.). Paste
+that panel's API <strong>URL</strong> and <strong>token</strong>, and this panel polls it and pulls every new SMS
+straight into your SMS logs &mdash; exactly like SMPP and HTTP traffic, priced and billed the same way.</p>
+
+<div class="panel">
+    <div class="head">CR API Connections</div>
+    <table>
+        <tr><th>Name</th><th>API URL</th><th>Auth</th><th>Poll</th><th>State</th><th>In SMS logs</th><th>Action</th></tr>
+        @forelse ($connections as $c)
+            <tr>
+                <td class="num">{{ $c->name }}</td>
+                <td>{{ $c->url }}</td>
+                <td>{{ $c->headers['auth_type'] ?? '-' }}</td>
+                <td>{{ $c->poll_seconds }}s</td>
+                <td><span class="badge {{ $c->enabled ? 'enabled' : 'stopped' }}">{{ $c->enabled ? 'polling' : 'stopped' }}</span></td>
+                <td>{{ number_format($c->in_count) }}</td>
+                <td>
+                    <form action="{{ route('admin.crapi.destroy', $c) }}" method="POST" style="display:inline"
+                          onsubmit="return confirm('Delete this connection?')">
+                        @csrf @method('DELETE') <button class="zx-btn red">&#128465;</button></form>
+                </td>
+            </tr>
+        @empty
+            <tr><td colspan="7" class="zx-empty">No connections yet. Add one below.</td></tr>
+        @endforelse
+    </table>
+</div>
+
+<div class="panel">
+    <div class="head">Add / Edit Connection</div>
+    <div class="body">
+        <form action="{{ route('admin.crapi.store') }}" method="POST" class="zx-form">
+            @csrf
+            <div class="row2"><label>Connection Name</label>
+                <input type="text" name="name" value="{{ old('name') }}" placeholder="e.g. IMS Agent, Lamix Agent" required></div>
+            <div class="row2"><label>API URL</label>
+                <input type="text" name="url" value="{{ old('url') }}" placeholder="https://upstream-panel.com/api/get-sms" required></div>
+            <div class="row2"><label>Auth Type</label>
+                <select name="auth_type">
+                    <option value="bearer">Bearer Token</option>
+                    <option value="api_key">API Key header / param</option>
+                    <option value="none">None</option>
+                </select></div>
+            <div class="row2"><label>API Token</label>
+                <input type="text" name="token" value="{{ old('token') }}" placeholder="paste the token from that panel"></div>
+            <div class="row2"><label>Header / Param Name</label>
+                <input type="text" name="header_name" value="{{ old('header_name') }}" placeholder="X-API-Key (optional)"></div>
+            <div class="row2"><label>Method / Poll</label>
+                <span style="display:flex; gap:8px; align-items:center">
+                    <select name="method" style="width:110px"><option>GET</option><option>POST</option></select>
+                    fetch every <input type="number" name="poll_seconds" value="{{ old('poll_seconds', 1) }}" style="width:90px" min="1"> seconds
+                </span></div>
+            <div class="row2"><label>Enabled</label>
+                <span><input type="checkbox" name="enabled" value="1" checked> Start polling immediately after saving.</span></div>
+            <button class="zx-btn blue">Save Connection</button>
+        </form>
+    </div>
 </div>
 @endsection

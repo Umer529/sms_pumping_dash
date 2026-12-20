@@ -38,6 +38,11 @@ Route::middleware('auth')->group(function () {
         Route::post('unassign', [UnassignController::class, 'store'])->name('unassign.store');
     });
 
+    Route::get('profile', [App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('profile', [App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+    Route::put('profile/password', [App\Http\Controllers\ProfileController::class, 'password'])->name('profile.password');
+    Route::post('profile/token', [App\Http\Controllers\ProfileController::class, 'regenerateToken'])->name('profile.token');
+
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
@@ -50,11 +55,20 @@ Route::middleware('auth')->group(function () {
         Route::delete('http-receive/{connection}', [AdminHttpReceiveController::class, 'destroy'])->name('http-receive.destroy');
 
         Route::get('smpp', [SmppController::class, 'index'])->name('smpp.index');
+        Route::get('smpp/send', [SmppController::class, 'sendIndex'])->name('smpp.send');
+        Route::post('smpp', [SmppController::class, 'store'])->name('smpp.store');
+        Route::post('smpp/test', [SmppController::class, 'sendTestForm'])->name('smpp.test');
         Route::post('smpp/{connection}/stop', [SmppController::class, 'stop'])->name('smpp.stop');
         Route::post('smpp/{connection}/restart', [SmppController::class, 'restart'])->name('smpp.restart');
         Route::post('smpp/{connection}/test', [SmppController::class, 'sendTest'])->name('smpp.sendTest');
+        Route::delete('smpp/{connection}', [SmppController::class, 'destroy'])->name('smpp.destroy');
 
         Route::get('http/send', [HttpSendController::class, 'index'])->name('http-send.index');
+        Route::post('http/send', [HttpSendController::class, 'store'])->name('http-send.store');
+        Route::delete('http/send/{connection}', [HttpSendController::class, 'destroy'])->name('http-send.destroy');
+
         Route::get('crapi', [CrApiController::class, 'index'])->name('crapi.index');
+        Route::post('crapi', [CrApiController::class, 'store'])->name('crapi.store');
+        Route::delete('crapi/{connection}', [CrApiController::class, 'destroy'])->name('crapi.destroy');
     });
 });

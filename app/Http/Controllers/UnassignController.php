@@ -12,7 +12,18 @@ class UnassignController extends Controller
 {
     public function index(): View
     {
-        return view('unassign.index');
+        // Scoped query: a manager only sees their own agents' blocks.
+        return view('unassign.index', [
+            'blocks' => Number::query()
+                ->join('users', 'users.id', '=', 'numbers.assigned_agent_id')
+                ->join('number_ranges', 'number_ranges.id', '=', 'numbers.range_id')
+                ->whereIn('numbers.status', ['assigned', 'in_use'])
+                ->select('users.username as agent_name', 'number_ranges.name as range_name')
+                ->selectRaw('count(*) as numbers')
+                ->groupBy('users.username', 'number_ranges.name')
+                ->orderBy('users.username')
+                ->get(),
+        ]);
     }
 
     public function store(UnassignRequest $request): RedirectResponse

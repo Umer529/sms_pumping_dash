@@ -16,6 +16,8 @@
         .sidebar .welcome .who { font-weight: 600; }
         .sidebar .welcome .panel-name { font-weight: 700; margin: 2px 0; }
         .sidebar .welcome .clock { font-size: 12px; color: #666; }
+        .sidebar .welcome .token { font-size: 11px; color: #777; font-family: Consolas, monospace;
+            margin-top: 6px; word-break: break-all; }
         .sidebar nav a, .sidebar nav summary { display: block; padding: 13px 18px; font-weight: 600;
             font-size: 13px; text-transform: uppercase; color: #e8f1f8; border-bottom: 1px solid #113a5a;
             cursor: pointer; list-style: none; position: relative; }
@@ -44,6 +46,60 @@
         .breadcrumb { background: #fff; border: 1px solid #d8dee4; border-radius: 3px;
             padding: 10px 16px; margin-bottom: 18px; color: #777; }
         .breadcrumb a { color: #2a7cc3; }
+
+        /* Panels and tables, shared by the module pages */
+        .panel { background: #fff; border: 1px solid #d8dee4; border-radius: 3px; margin-bottom: 18px; }
+        .panel .head { background: #f4f6f8; border-bottom: 1px solid #d8dee4; padding: 12px 16px;
+            font-weight: 700; text-transform: uppercase; font-size: 13px; display: flex;
+            justify-content: space-between; align-items: center; }
+        .panel .body { padding: 16px; }
+        .panel table { width: 100%; border-collapse: collapse; }
+        .panel th, .panel td { padding: 10px 16px; text-align: left; border-bottom: 1px solid #e6ebf0;
+            font-size: 13px; }
+        .panel th { font-weight: 700; }
+        .panel tr:last-child td { border-bottom: none; }
+        .panel td.num { font-weight: 600; }
+        .zx-empty { padding: 16px; color: #888; }
+
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 3px; color: #fff;
+            font-size: 11px; font-weight: 700; }
+        .badge.delivered, .badge.online, .badge.listening, .badge.bound, .badge.enabled { background: #3f9c35; }
+        .badge.rejected, .badge.error { background: #d9534f; }
+        .badge.failed, .badge.stopped, .badge.disabled { background: #777; }
+        .badge.mode { background: #333; }
+
+        .zx-btn { display: inline-block; border: none; border-radius: 3px; color: #fff; cursor: pointer;
+            padding: 6px 12px; font-size: 12px; font-weight: 600; }
+        a.zx-btn { color: #fff; }
+        .zx-btn.blue { background: #2a7cc3; }
+        .zx-btn.green { background: #3f9c35; }
+        .zx-btn.red { background: #d9534f; }
+        .zx-btn.orange { background: #f0871f; }
+        .zx-btn.gray { background: #777; }
+        .zx-btn:hover { filter: brightness(1.1); }
+
+        .code-dark { background: #22272e; color: #d8dee9; border-radius: 4px; padding: 14px 18px;
+            font-family: Consolas, monospace; font-size: 13px; overflow-x: auto; white-space: pre; }
+        .code-chip { background: #f6e8e8; color: #c0392b; font-family: Consolas, monospace;
+            font-size: 12px; padding: 2px 8px; border-radius: 3px; }
+        .info-lead { margin: 0 0 18px; color: #444; }
+
+        /* Simple stacked forms used by the add-connection panels */
+        .zx-form .row2 { display: grid; grid-template-columns: 180px 1fr; gap: 10px; align-items: center;
+            margin-bottom: 12px; max-width: 760px; }
+        .zx-form label { font-weight: 600; }
+        .zx-form input[type=text], .zx-form input[type=number], .zx-form input[type=password],
+        .zx-form input[type=email], .zx-form select, .zx-form textarea {
+            border: 1px solid #c9d2da; border-radius: 3px; padding: 7px 10px; font-size: 13px; width: 100%;
+            box-sizing: border-box; background: #fff; }
+        .zx-form .hint { color: #888; font-size: 12px; }
+
+        .zx-footer { display: flex; justify-content: space-between; color: #555; padding: 24px 2px 10px; }
+
+        .flash-ok { background: #e6f4e6; color: #2d7a2d; border: 1px solid #bfe3bf; border-radius: 3px;
+            padding: 10px 14px; margin-bottom: 16px; }
+        .flash-err { background: #fdecea; color: #b03a2e; border: 1px solid #f5c6cb; border-radius: 3px;
+            padding: 10px 14px; margin-bottom: 16px; }
     </style>
     @stack('styles')
 </head>
@@ -53,39 +109,46 @@
     <aside class="sidebar">
         <div class="welcome">
             <div class="who">Welcome {{ $zxUser->username }}</div>
-            <div class="panel-name">{{ ucfirst($zxUser->role) }} Panel</div>
+            <div class="panel-name">{{ $zxUser->role === 'admin' ? 'Administrator' : ucfirst($zxUser->role) }} Panel</div>
             <div class="clock">{{ now()->format('Y-m-d H:i:s') }}</div>
+            @if ($zxUser->api_token)
+                <div class="token">API Token : {{ $zxUser->api_token }}</div>
+            @endif
         </div>
         <nav>
             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 <span class="icon">&#128200;</span>Dashboard</a>
             <details open>
-                <summary><span class="icon">&#128241;</span>SMS Module</summary>
-                <a href="{{ route('numbers.index') }}" class="{{ request()->routeIs('numbers.*') ? 'active' : '' }}">Numbers</a>
-                <a href="{{ route('allocate.index') }}" class="{{ request()->routeIs('allocate.*') ? 'active' : '' }}">Allocate</a>
+                <summary><span class="icon">&#128241;</span>IPRN SMS Module</summary>
+                @if ($zxUser->isAdmin())
+                    <a href="{{ route('admin.pool.index') }}" class="{{ request()->routeIs('admin.pool.*') ? 'active' : '' }}">Number Pool</a>
+                @endif
+                <a href="{{ route('numbers.index') }}" class="{{ request()->routeIs('numbers.*') ? 'active' : '' }}">My Numbers</a>
+                @if ($zxUser->isAdmin())
+                    <a href="{{ route('admin.ranges.index') }}" class="{{ request()->routeIs('admin.ranges.*') ? 'active' : '' }}">Number Range</a>
+                @endif
+                <a href="{{ route('allocate.index') }}" class="{{ request()->routeIs('allocate.*') ? 'active' : '' }}">Allocate Numbers</a>
                 @if ($zxUser->hasRole('manager', 'admin'))
-                    <a href="{{ route('unassign.index') }}" class="{{ request()->routeIs('unassign.*') ? 'active' : '' }}">Unassign</a>
+                    <a href="{{ route('unassign.index') }}" class="{{ request()->routeIs('unassign.*') ? 'active' : '' }}">Unassign Numbers</a>
                 @endif
             </details>
             @if ($zxUser->isAdmin())
-                <details {{ request()->routeIs('admin.ranges.*', 'admin.pool.*') ? 'open' : '' }}>
-                    <summary><span class="icon">&#128202;</span>Number Pool</summary>
-                    <a href="{{ route('admin.ranges.index') }}" class="{{ request()->routeIs('admin.ranges.*') ? 'active' : '' }}">Number Ranges</a>
-                    <a href="{{ route('admin.pool.index') }}" class="{{ request()->routeIs('admin.pool.*') ? 'active' : '' }}">Pool Import</a>
-                </details>
-                <details {{ request()->routeIs('admin.smpp.*') ? 'open' : '' }}>
+                <details {{ request()->routeIs('admin.smpp.*', 'admin.crapi.*') ? 'open' : '' }}>
                     <summary><span class="icon">&#128225;</span>SMPP Module</summary>
-                    <a href="{{ route('admin.smpp.index') }}" class="{{ request()->routeIs('admin.smpp.*') ? 'active' : '' }}">Connections</a>
+                    <a href="{{ route('admin.smpp.index') }}" class="{{ request()->routeIs('admin.smpp.index') ? 'active' : '' }}">SMPP Receive</a>
+                    <a href="{{ route('admin.smpp.send') }}" class="{{ request()->routeIs('admin.smpp.send') ? 'active' : '' }}">SMPP Send</a>
+                    <a href="{{ route('admin.crapi.index') }}" class="{{ request()->routeIs('admin.crapi.*') ? 'active' : '' }}">CR API Connection</a>
                 </details>
-                <details {{ request()->routeIs('admin.http-receive.*', 'admin.http-send.*', 'admin.crapi.*') ? 'open' : '' }}>
+                <details {{ request()->routeIs('admin.http-receive.*', 'admin.http-send.*') ? 'open' : '' }}>
                     <summary><span class="icon">&#127760;</span>HTTP Module</summary>
                     <a href="{{ route('admin.http-receive.index') }}" class="{{ request()->routeIs('admin.http-receive.*') ? 'active' : '' }}">HTTP Receive</a>
                     <a href="{{ route('admin.http-send.index') }}" class="{{ request()->routeIs('admin.http-send.*') ? 'active' : '' }}">HTTP Send</a>
-                    <a href="{{ route('admin.crapi.index') }}" class="{{ request()->routeIs('admin.crapi.*') ? 'active' : '' }}">CR API</a>
                 </details>
                 <a href="{{ route('admin.settings.edit') }}" class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
                     <span class="icon">&#9881;</span>Settings</a>
             @endif
+            <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') ? 'active' : '' }}">
+                <span class="icon">&#128100;</span>Profile</a>
         </nav>
     </aside>
 
@@ -103,7 +166,20 @@
 
         <div class="zx-content">
             <div class="breadcrumb"><a href="{{ route('dashboard') }}">Home</a> &raquo; @yield('title')</div>
+
+            @if (session('status'))
+                <div class="flash-ok">{{ session('status') }}</div>
+            @endif
+            @if ($errors->any())
+                <div class="flash-err">{{ $errors->first() }}</div>
+            @endif
+
             @yield('content')
+
+            <div class="zx-footer">
+                <span>ZENIX SMS &mdash; IPRN Billing &amp; SMS Platform</span>
+                <span>{{ now()->year }}</span>
+            </div>
         </div>
     </div>
 </div>

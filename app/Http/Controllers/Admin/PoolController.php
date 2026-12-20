@@ -7,6 +7,7 @@ use App\Http\Requests\PoolImportRequest;
 use App\Models\NumberRange;
 use App\Services\PoolImporter;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PoolController extends Controller
@@ -16,7 +17,16 @@ class PoolController extends Controller
         $this->authorize('import', NumberRange::class);
 
         return view('admin.pool.index', [
-            'ranges' => NumberRange::get(),
+            'ranges' => NumberRange::orderBy('name')->get(),
+            'counts' => DB::table('numbers')
+                ->select('range_id')
+                ->selectRaw('count(*) as total')
+                ->selectRaw("count(*) filter (where status = 'free') as free")
+                ->selectRaw("count(*) filter (where status in ('assigned','in_use')) as assigned")
+                ->selectRaw("count(*) filter (where status = 'test') as test")
+                ->groupBy('range_id')
+                ->get()
+                ->keyBy('range_id'),
         ]);
     }
 

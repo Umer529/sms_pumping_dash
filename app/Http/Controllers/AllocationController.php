@@ -17,6 +17,14 @@ class AllocationController extends Controller
 
         return view('allocate.index', [
             'ranges' => NumberRange::where('active', true)->get(),
+            'recent' => \App\Models\NumberAllocation::query()
+                ->join('number_ranges', 'number_ranges.id', '=', 'number_allocations.range_id')
+                ->join('users', 'users.id', '=', 'number_allocations.agent_id')
+                ->select('number_allocations.allocated_at', 'number_allocations.given',
+                    'number_ranges.name as range_name', 'users.username as agent_name')
+                ->orderByDesc('number_allocations.allocated_at')
+                ->limit(15)
+                ->get(),
         ]);
     }
 

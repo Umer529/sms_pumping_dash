@@ -1,96 +1,60 @@
 @extends('layouts.zenix')
 
-@section('title', 'Number Ranges')
+@section('title', 'Number Range')
 
 @section('content')
-<div class="mx-auto max-w-7xl">
-    <div class="flex justify-between items-center mb-6">
-        <h1 class="text-3xl font-bold">Number Ranges</h1>
+<div class="panel">
+    <div class="head">All SMS Ranges / Terminations
         @can('create', App\Models\NumberRange::class)
-            <a href="{{ route('admin.ranges.create') }}" class="bg-blue-600 text-white px-4 py-2 rounded">
-                Add Range
-            </a>
+            <span class="actions"><a href="{{ route('admin.ranges.create') }}" class="zx-btn green">Add Range</a></span>
         @endcan
     </div>
-
-    @if (session('status'))
-        <div class="mb-4 p-4 bg-green-100 text-green-700 rounded">
-            {{ session('status') }}
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="mb-4 p-4 bg-red-100 text-red-700 rounded">
-            {{ $errors->first() }}
-        </div>
-    @endif
-
-    <div class="overflow-x-auto">
-        <table class="w-full border-collapse border border-gray-300">
-            <thead class="bg-gray-100">
+    @if ($ranges->isEmpty())
+        <div class="zx-empty">No ranges yet.</div>
+    @else
+        <div style="overflow-x:auto">
+            <table>
                 <tr>
-                    <th class="border border-gray-300 px-4 py-2 text-left">Country</th>
-                    <th class="border border-gray-300 px-4 py-2 text-left">Prefix</th>
-                    <th class="border border-gray-300 px-4 py-2 text-left">Operator</th>
-                    <th colspan="9" class="border border-gray-300 px-4 py-2 text-left">Rates (SD / SW)</th>
-                    <th class="border border-gray-300 px-4 py-2 text-left">Numbers</th>
-                    <th class="border border-gray-300 px-4 py-2 text-left">Actions</th>
+                    <th>Range</th><th>Country</th><th>Operator</th><th>Prefix</th>
+                    <th class="num">1/1</th><th class="num">7/1</th><th class="num">7/7</th>
+                    <th class="num">15/15</th><th class="num">15/30</th><th class="num">30/15</th>
+                    <th class="num">30/30</th><th class="num">30/45</th><th class="num">30/60</th>
+                    <th class="num">SD</th><th class="num">SW</th>
+                    <th class="num">Numbers</th><th>Action</th>
                 </tr>
-                <tr class="text-sm">
-                    <th colspan="3"></th>
-                    <th class="border border-gray-300 px-2 py-2">1/1</th>
-                    <th class="border border-gray-300 px-2 py-2">7/1</th>
-                    <th class="border border-gray-300 px-2 py-2">7/7</th>
-                    <th class="border border-gray-300 px-2 py-2">15/15</th>
-                    <th class="border border-gray-300 px-2 py-2">15/30</th>
-                    <th class="border border-gray-300 px-2 py-2">30/15</th>
-                    <th class="border border-gray-300 px-2 py-2">30/30</th>
-                    <th class="border border-gray-300 px-2 py-2">30/45</th>
-                    <th class="border border-gray-300 px-2 py-2">30/60</th>
-                    <th></th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($ranges as $range)
-                    <tr class="hover:bg-gray-50">
-                        <td class="border border-gray-300 px-4 py-2">{{ $range->country_code }}</td>
-                        <td class="border border-gray-300 px-4 py-2">{{ $range->prefix }}</td>
-                        <td class="border border-gray-300 px-4 py-2">{{ $range->operator }}</td>
-                        <td class="border border-gray-300 px-2 py-2 text-right text-sm">{{ $range->rate_1_1 }}</td>
-                        <td class="border border-gray-300 px-2 py-2 text-right text-sm">{{ $range->rate_7_1 }}</td>
-                        <td class="border border-gray-300 px-2 py-2 text-right text-sm">{{ $range->rate_7_7 }}</td>
-                        <td class="border border-gray-300 px-2 py-2 text-right text-sm">{{ $range->rate_15_15 }}</td>
-                        <td class="border border-gray-300 px-2 py-2 text-right text-sm">{{ $range->rate_15_30 }}</td>
-                        <td class="border border-gray-300 px-2 py-2 text-right text-sm">{{ $range->rate_30_15 }}</td>
-                        <td class="border border-gray-300 px-2 py-2 text-right text-sm">{{ $range->rate_30_30 }}</td>
-                        <td class="border border-gray-300 px-2 py-2 text-right text-sm">{{ $range->rate_30_45 }}</td>
-                        <td class="border border-gray-300 px-2 py-2 text-right text-sm">{{ $range->rate_30_60 }}</td>
-                        <td class="border border-gray-300 px-4 py-2 text-center">
-                            {{ $range->numbers_count ?? $range->numbers()->count() }}
-                        </td>
-                        <td class="border border-gray-300 px-4 py-2">
+                @foreach ($ranges as $range)
+                    <tr>
+                        <td>{{ $range->name }}</td>
+                        <td>{{ $range->country_code }}</td>
+                        <td>{{ $range->operator }}</td>
+                        <td>{{ $range->prefix }}</td>
+                        <td class="num">{{ $range->rate_1_1 }}</td>
+                        <td class="num">{{ $range->rate_7_1 }}</td>
+                        <td class="num">{{ $range->rate_7_7 }}</td>
+                        <td class="num">{{ $range->rate_15_15 }}</td>
+                        <td class="num">{{ $range->rate_15_30 }}</td>
+                        <td class="num">{{ $range->rate_30_15 }}</td>
+                        <td class="num">{{ $range->rate_30_30 }}</td>
+                        <td class="num">{{ $range->rate_30_45 }}</td>
+                        <td class="num">{{ $range->rate_30_60 }}</td>
+                        <td class="num">{{ $range->daily_limit }}</td>
+                        <td class="num">{{ $range->weekly_limit }}</td>
+                        <td class="num">{{ number_format($range->numbers_count ?? $range->numbers()->count()) }}</td>
+                        <td>
                             @can('update', $range)
-                                <a href="{{ route('admin.ranges.edit', $range) }}" class="text-blue-600 hover:underline">Edit</a>
+                                <a href="{{ route('admin.ranges.edit', $range) }}" class="zx-btn blue">Edit</a>
                             @endcan
                             @can('delete', $range)
-                                <form action="{{ route('admin.ranges.destroy', $range) }}" method="POST" class="inline" onsubmit="return confirm('Delete this range?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="text-red-600 hover:underline">Delete</button>
+                                <form action="{{ route('admin.ranges.destroy', $range) }}" method="POST" class="inline-form" onsubmit="return confirm('Delete this range?')" style="display:inline">
+                                    @csrf @method('DELETE')
+                                    <button class="zx-btn red">Delete</button>
                                 </form>
                             @endcan
                         </td>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="12" class="border border-gray-300 px-4 py-2 text-center text-gray-500">
-                            No ranges yet.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+                @endforeach
+            </table>
+        </div>
+    @endif
 </div>
 @endsection

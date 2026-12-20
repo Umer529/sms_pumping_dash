@@ -2,49 +2,51 @@
 
 @section('title', 'Unassign Numbers')
 
+@push('styles')
+    <style>
+        .unassign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+        @media (max-width: 1100px) { .unassign-grid { grid-template-columns: 1fr; } }
+    </style>
+@endpush
+
 @section('content')
-<div class="mx-auto max-w-2xl">
-    <h1 class="mb-6 text-3xl font-bold text-slate-800">Unassign Numbers</h1>
-
-    @if (session('status'))
-        <div class="mb-4 rounded bg-green-50 p-3 text-sm text-green-700 ring-1 ring-green-200">
-            {{ session('status') }}
-        </div>
-    @endif
-
-    @if ($errors->any())
-        <div class="mb-4 rounded bg-red-50 p-3 text-sm text-red-700 ring-1 ring-red-200">
-            <ul class="list-inside list-disc">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
+<div class="unassign-grid">
+    <div class="panel">
+        <div class="head">Unassign a Block</div>
+        <div class="body">
+            <form action="{{ route('unassign.store') }}" method="POST" class="zx-form">
+                @csrf
+                <div class="row2"><label>MSISDNs</label>
+                    <span>
+                        <textarea name="msisdns[]" rows="10" placeholder="One MSISDN per line" required></textarea>
+                        <small style="color:#888">One MSISDN per line. Max 1,000 per request.</small>
+                    </span></div>
+                <button class="zx-btn red">Release to Free Pool</button>
+            </form>
+            <ul style="margin:14px 0 0;padding-left:18px;font-size:12px;color:#666;line-height:1.8">
+                <li>Released numbers return to <strong>free</strong> status.</li>
+                <li>Agent and client assignments are cleared.</li>
+                <li>The allocation record is preserved for billing and the action is logged.</li>
             </ul>
         </div>
-    @endif
+    </div>
 
-    <form action="{{ route('unassign.store') }}" method="POST" class="space-y-6 rounded-lg bg-white p-6 shadow-sm ring-1 ring-slate-200">
-        @csrf
-
-        <div>
-            <label for="msisdns" class="block text-sm font-medium text-slate-600">MSISDNs to Release</label>
-            <textarea name="msisdns[]" id="msisdns" rows="10" class="mt-2 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm"
-                placeholder="One MSISDN per line" required></textarea>
-            <p class="mt-1 text-xs text-slate-500">Enter one MSISDN per line. Max 1,000 per request.</p>
-        </div>
-
-        <button type="submit" class="w-full rounded-md bg-teal-600 px-4 py-2 font-semibold text-white hover:bg-teal-700">
-            Release to Free Pool
-        </button>
-    </form>
-
-    <div class="mt-6 rounded-lg bg-slate-50 p-4 ring-1 ring-slate-200">
-        <h2 class="mb-2 font-semibold text-slate-700">About Unassign</h2>
-        <ul class="space-y-1 text-sm text-slate-600">
-            <li>• Released numbers return to <strong>free</strong> status</li>
-            <li>• Agent and client assignments are cleared</li>
-            <li>• Allocation record is preserved for billing</li>
-            <li>• Action is logged in activity audit trail</li>
-        </ul>
+    <div class="panel">
+        <div class="head">Allocated Blocks</div>
+        @if ($blocks->isEmpty())
+            <div class="zx-empty">No numbers are currently assigned.</div>
+        @else
+            <table>
+                <tr><th>Agent</th><th>Range</th><th class="num">Numbers</th></tr>
+                @foreach ($blocks as $row)
+                    <tr>
+                        <td><span class="badge" style="background:#333">{{ $row->agent_name }}</span></td>
+                        <td>{{ $row->range_name }}</td>
+                        <td class="num">{{ number_format($row->numbers) }}</td>
+                    </tr>
+                @endforeach
+            </table>
+        @endif
     </div>
 </div>
 @endsection
