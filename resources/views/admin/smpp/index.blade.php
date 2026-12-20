@@ -10,7 +10,7 @@ open here; in <strong>Client mode</strong> the panel binds out to the provider's
 <div class="panel">
     <div class="head">
         <span>Receive Connections</span>
-        <button class="zx-btn blue" onclick="document.getElementById('add-conn').toggleAttribute('open'); return false;">&#10753; Add Connection</button>
+        <button class="zx-btn blue" onclick="document.getElementById('add-conn').showModal()">&#10753; Add Connection</button>
     </div>
     <table>
         <tr><th>Name</th><th>Mode</th><th>Host:Port</th><th>System ID</th><th>State</th><th>MO</th><th>MT</th><th>Action</th></tr>
@@ -43,27 +43,7 @@ open here; in <strong>Client mode</strong> the panel binds out to the provider's
     </table>
 </div>
 
-<details id="add-conn" class="panel" {{ $errors->any() ? 'open' : '' }}>
-    <summary class="head" style="cursor:pointer">Add Connection</summary>
-    <div class="body">
-        <form action="{{ route('admin.smpp.store') }}" method="POST" class="zx-form">
-            @csrf
-            <input type="hidden" name="kind" value="smpp_receive">
-            <div class="row2"><label>Name</label><input type="text" name="name" value="{{ old('name') }}" required></div>
-            <div class="row2"><label>Mode</label>
-                <select name="mode"><option value="server">Server (they bind to us)</option>
-                    <option value="client">Client (we bind to them)</option></select></div>
-            <div class="row2"><label>Host</label><input type="text" name="host" value="{{ old('host') }}" placeholder="only for client mode"></div>
-            <div class="row2"><label>Port</label><input type="number" name="port" value="{{ old('port', 2775) }}" required></div>
-            <div class="row2"><label>System ID</label><input type="text" name="system_id" value="{{ old('system_id') }}" required></div>
-            <div class="row2"><label>Password</label><input type="text" name="password" required></div>
-            <div class="row2"><label>Bind Type</label>
-                <select name="bind_type"><option value="transceiver">transceiver</option>
-                    <option value="receiver">receiver</option></select></div>
-            <button class="zx-btn blue">Save Connection</button>
-        </form>
-    </div>
-</details>
+@include('admin.smpp._modal', ['kind' => 'smpp_receive'])
 
 <div class="panel">
     <div class="head">How to Connect</div>

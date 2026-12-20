@@ -46,6 +46,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+        Route::post('settings/upload', [SettingController::class, 'upload'])->name('settings.upload');
         Route::resource('ranges', RangeController::class);
         Route::get('pool', [PoolController::class, 'index'])->name('pool.index');
         Route::post('pool', [PoolController::class, 'store'])->name('pool.store');

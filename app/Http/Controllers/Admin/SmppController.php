@@ -17,6 +17,7 @@ class SmppController extends Controller
 
         return view('admin.smpp.index', [
             'connections' => Connection::where('kind', 'smpp_receive')->orderBy('id')->get(),
+            'agents' => $this->agents(),
         ]);
     }
 
@@ -26,6 +27,7 @@ class SmppController extends Controller
 
         return view('admin.smpp.send', [
             'connections' => Connection::where('kind', 'smpp_send')->orderBy('id')->get(),
+            'agents' => $this->agents(),
         ]);
     }
 
@@ -42,14 +44,52 @@ class SmppController extends Controller
             'system_id' => ['required', 'string', 'max:64'],
             'password' => ['required', 'string', 'max:64'],
             'bind_type' => ['nullable', 'in:transceiver,receiver,transmitter'],
+            'system_type' => ['nullable', 'string', 'max:64'],
+            'ton' => ['required', 'integer', 'between:0,6'],
+            'npi' => ['required', 'integer', 'between:0,18'],
+            'enquire' => ['required', 'integer', 'between:1,3600'],
+            'tps' => ['required', 'integer', 'between:1,10000'],
+            'window' => ['required', 'integer', 'between:1,100'],
+            'allowed_ips' => ['nullable', 'string'],
+            // A send bind pushes one agent's traffic, so it must have an owner.
+            'owner_id' => ['required_if:kind,smpp_send', 'nullable', 'integer', 'exists:users,id'],
+            'enabled' => ['boolean'],
         ]);
 
-        Connection::create($data + [
-            'enabled' => true,
-            'state' => $data['mode'] === 'server' ? 'listening' : 'stopped',
+        $enabled = $request->boolean('enabled');
+
+        Connection::create([
+            'kind' => $data['kind'],
+            'name' => $data['name'],
+            'mode' => $data['mode'],
+            'host' => $data['host'] ?? null,
+            'port' => $data['port'],
+            'system_id' => $data['system_id'],
+            'password' => $data['password'],
+            'bind_type' => $data['bind_type'] ?? 'transceiver',
+            'ip_whitelist' => array_values(array_filter(array_map('trim', explode(',', $data['allowed_ips'] ?? '')))),
+            // SMPP tuning rides in the headers jsonb, like cr_api's auth config.
+            'headers' => [
+                'system_type' => $data['system_type'] ?? null,
+                'ton' => (int) $data['ton'],
+                'npi' => (int) $data['npi'],
+                'enquire' => (int) $data['enquire'],
+                'tps' => (int) $data['tps'],
+                'window' => (int) $data['window'],
+            ],
+            'owner_id' => $data['owner_id'] ?? null,
+            'enabled' => $enabled,
+            'state' => $enabled && $data['mode'] === 'server' ? 'listening' : 'stopped',
         ]);
 
         return back()->with('status', 'Connection created.');
+    }
+
+    /** Agents a connection can belong to. */
+    private function agents()
+    {
+        return \App\Models\User::where('role', \App\Support\AccountContext::ROLE_AGENT)
+            ->orderBy('username')->get(['id', 'username']);
     }
 
     public function destroy(Connection $connection): RedirectResponse

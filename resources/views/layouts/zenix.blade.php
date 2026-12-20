@@ -3,7 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ZENIX | @yield('title')</title>
+    @php($zxSettings = \App\Models\Setting::all())
+    <title>{{ $zxSettings['site_name'] ?? 'ZENIX' }} | @yield('title')</title>
+    @if (!empty($zxSettings['favicon_url']))
+        <link rel="icon" href="{{ $zxSettings['favicon_url'] }}">
+    @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; background: #e8edf2; font-size: 14px; color: #333; }
@@ -94,6 +98,23 @@
             box-sizing: border-box; background: #fff; }
         .zx-form .hint { color: #888; font-size: 12px; }
 
+        /* Modal dialogs (add-connection forms) */
+        dialog.zx-modal { border: none; border-radius: 4px; padding: 0; width: 960px; max-width: 95vw;
+            box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+        dialog.zx-modal::backdrop { background: rgba(0,0,0,.45); }
+        .zx-modal .m-head { padding: 14px 18px; border-bottom: 1px solid #e3e8ee; font-weight: 700;
+            font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+        .zx-modal .m-head button { background: none; border: none; font-size: 18px; color: #aaa; cursor: pointer; }
+        .zx-modal .m-body { padding: 8px 18px 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+        @media (max-width: 900px) { .zx-modal .m-body { grid-template-columns: 1fr; } }
+        .zx-modal .m-foot { padding: 12px 18px; border-top: 1px solid #e3e8ee; background: #f7f9fa;
+            display: flex; justify-content: flex-end; gap: 8px; }
+        .zx-modal label.f { display: block; font-weight: 700; margin: 12px 0 6px; }
+        .zx-modal .req { color: #d9534f; }
+        .zx-modal .hint2 { color: #888; font-size: 12px; margin: 5px 0 0; }
+        .zx-modal .pair { display: flex; gap: 10px; }
+        .zx-modal .pair > * { flex: 1; }
+
         .zx-footer { display: flex; justify-content: space-between; color: #555; padding: 24px 2px 10px; }
 
         .flash-ok { background: #e6f4e6; color: #2d7a2d; border: 1px solid #bfe3bf; border-radius: 3px;
@@ -154,7 +175,13 @@
 
     <div class="main">
         <header class="topbar">
-            <div class="logo">ZENIX<span>SMS</span></div>
+            <div class="logo">
+                @if (!empty($zxSettings['panel_logo_url']))
+                    <img src="{{ $zxSettings['panel_logo_url'] }}" alt="{{ $zxSettings['site_name'] ?? 'ZENIX SMS' }}" style="max-height:38px;vertical-align:middle">
+                @else
+                    ZENIX<span>SMS</span>
+                @endif
+            </div>
             <div class="user">
                 <span>{{ $zxUser->username }}</span>
                 <form action="{{ route('logout') }}" method="POST">
@@ -177,7 +204,7 @@
             @yield('content')
 
             <div class="zx-footer">
-                <span>ZENIX SMS &mdash; IPRN Billing &amp; SMS Platform</span>
+                <span>{{ $zxSettings['site_name'] ?? 'ZENIX SMS' }} &mdash; {{ $zxSettings['footer_text'] ?? 'IPRN Billing & SMS Platform' }}</span>
                 <span>{{ now()->year }}</span>
             </div>
         </div>

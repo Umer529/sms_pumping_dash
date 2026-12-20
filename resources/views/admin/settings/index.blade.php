@@ -2,85 +2,184 @@
 
 @section('title', 'Settings')
 
+@push('styles')
+    <style>
+        .set-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 18px; align-items: start; }
+        @media (max-width: 1100px) { .set-grid { grid-template-columns: 1fr; } }
+        .sec { font-size: 17px; color: #333; border-bottom: 1px solid #e3e8ee; padding: 18px 0 8px; margin-bottom: 14px; }
+        .sec:first-child { padding-top: 0; }
+        .zx-form .row2 label { text-align: right; }
+        .brand-box { border-radius: 4px; padding: 24px; text-align: center; margin: 14px; }
+        .brand-box img { max-height: 70px; max-width: 90%; }
+        .brand-box .cap { display: block; margin-top: 10px; font-size: 12px; }
+        input[type=color] { padding: 1px; height: 30px; width: 90px; border: 1px solid #c9d2da; border-radius: 3px; background: #fff; }
+    </style>
+@endpush
+
 @section('content')
-<div class="mx-auto max-w-3xl">
-    <h1 class="mb-4 text-xl font-semibold text-slate-800">Settings</h1>
+<p class="info-lead">Branding for the whole platform, plus the file-name patterns used when agents and clients
+download their numbers or CDR.</p>
 
-    @if (session('status'))
-        <div class="mb-4 rounded bg-green-50 p-3 text-sm text-green-700 ring-1 ring-green-200">
-            {{ session('status') }}
-        </div>
-    @endif
+<div class="set-grid">
+    <div class="panel">
+        <div class="head">Site Settings</div>
+        <div class="body">
+            <form method="POST" action="{{ route('admin.settings.update') }}" class="zx-form">
+                @csrf @method('PUT')
 
-    <form method="POST" action="{{ route('admin.settings.update') }}"
-          enctype="multipart/form-data" class="space-y-6">
-        @csrf
-        @method('PUT')
+                <div class="sec">Identity</div>
+                <div class="row2"><label>Site Name</label>
+                    <span><input type="text" name="settings[site_name]" value="{{ $settings['site_name'] ?? 'ZENIX SMS' }}">
+                    <small class="hint">Shown in the browser title, login page and footer.</small></span></div>
+                <div class="row2"><label>Short Name</label>
+                    <span><input type="text" name="settings[short_name]" value="{{ $settings['short_name'] ?? 'ZENIX' }}">
+                    <small class="hint">Used as the SMPP system_id we answer with.</small></span></div>
+                <div class="row2"><label>Footer Text</label>
+                    <input type="text" name="settings[footer_text]" value="{{ $settings['footer_text'] ?? 'IPRN Billing & SMS Platform' }}"></div>
 
-        @php
-            $fields = [
-                'identity' => ['site_name', 'public_ip'],
-                'defaults' => ['currency', 'per_page', 'min_payout', 'test_numbers_per_range', 'max_per_agent_per_range', 'request_batch_sizes'],
-                'login colours' => ['login_bg_from', 'login_bg_to', 'login_box_colour', 'login_title_colour'],
-                'networking' => ['smpp_ports'],
-            ];
-        @endphp
+                <div class="sec">Logo</div>
+                <div class="row2"><label>Login Logo URL</label>
+                    <input type="text" name="settings[login_logo_url]" value="{{ $settings['login_logo_url'] ?? '' }}"></div>
+                <div class="row2"><label>Panel Logo URL</label>
+                    <input type="text" name="settings[panel_logo_url]" value="{{ $settings['panel_logo_url'] ?? '' }}"></div>
+                <div class="row2"><label>Favicon URL</label>
+                    <input type="text" name="settings[favicon_url]" value="{{ $settings['favicon_url'] ?? '' }}"></div>
+                <div class="row2"><label>Theme</label>
+                    <select name="settings[theme]" style="max-width:220px">
+                        @foreach (['blue' => 'Blue', 'dark' => 'Dark'] as $v => $label)
+                            <option value="{{ $v }}" @selected(($settings['theme'] ?? 'blue') === $v)>{{ $label }}</option>
+                        @endforeach
+                    </select></div>
 
-        @foreach ($fields as $group => $keys)
-            <fieldset class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                <legend class="px-1 text-sm font-medium capitalize text-slate-500">{{ $group }}</legend>
-                @foreach ($keys as $key)
-                    <label class="mt-2 block text-sm">
-                        <span class="text-slate-600">{{ str_replace('_', ' ', $key) }}</span>
-                        <input name="settings[{{ $key }}]" value="{{ $settings[$key] ?? '' }}"
-                               class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm">
-                    </label>
-                @endforeach
-            </fieldset>
-        @endforeach
+                <div class="sec">Networking</div>
+                <div class="row2"><label>Our public IP</label>
+                    <span><input type="text" name="settings[public_ip]" value="{{ $settings['public_ip'] ?? '' }}">
+                    <small class="hint">Shown on the HTTP Send page as the address customers must whitelist.</small></span></div>
 
-        <fieldset class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
-            <legend class="px-1 text-sm font-medium text-slate-500">Logo</legend>
-            @if (!empty($settings['logo_path']))
-                <p class="text-xs text-slate-500">Current: {{ $settings['logo_path'] }}</p>
-            @endif
-            <input type="file" name="logo" accept="image/*" class="mt-2 block w-full text-sm">
-        </fieldset>
+                <div class="sec">Login page colours</div>
+                <div class="row2"><label>Background gradient</label>
+                    <span style="display:flex;gap:8px;align-items:center">
+                        <input type="color" name="settings[login_bg_from]" value="{{ $settings['login_bg_from'] ?? '#16486e' }}">
+                        <input type="color" name="settings[login_bg_to]" value="{{ $settings['login_bg_to'] ?? '#2a7cc3' }}">
+                        <small class="hint">The page behind the form fades from the first colour to the second.</small>
+                    </span></div>
+                <div class="row2"><label>Login box</label>
+                    <span style="display:flex;gap:8px;align-items:center">
+                        <input type="color" name="settings[login_box_colour]" value="{{ $settings['login_box_colour'] ?? '#ffffff' }}">
+                        <input type="color" name="settings[login_box_text_colour]" value="{{ $settings['login_box_text_colour'] ?? '#333333' }}">
+                        <small class="hint">Box colour and its text colour.</small>
+                    </span></div>
+                <div class="row2"><label>Title colour</label>
+                    <span style="display:flex;gap:8px;align-items:center">
+                        <input type="color" name="settings[login_title_colour]" value="{{ $settings['login_title_colour'] ?? '#333333' }}">
+                        <small class="hint">Colour of the heading on the login page.</small>
+                    </span></div>
 
-        {{-- Filename templates with live preview. Tokens expand in the
-             browser via Alpine, so there is no round-trip to preview. --}}
-        <fieldset x-data="{
-            now: new Date(),
-            sample: { user: 'agent7', role: 'agent', range: 'PK-Jazz', count: 50 },
-            fmt(t) {
-                const d = this.now, p = n => String(n).padStart(2,'0');
-                const date = `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;
-                const dt = `${date}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
-                return (t||'')
-                    .replaceAll('{user}', this.sample.user)
-                    .replaceAll('{role}', this.sample.role)
-                    .replaceAll('{range}', this.sample.range)
-                    .replaceAll('{count}', this.sample.count)
-                    .replaceAll('{datetime}', dt)
-                    .replaceAll('{date}', date)
-                    .replace(/[^\w.\-]+/g, '_');
-            }
-        }" class="rounded-lg bg-white p-4 shadow-sm ring-1 ring-slate-200">
-            <legend class="px-1 text-sm font-medium text-slate-500">Filename templates</legend>
-            <p class="mb-2 text-xs text-slate-400">Tokens: {user} {role} {range} {date} {datetime} {count}</p>
-            @foreach (['tpl_allocated', 'tpl_agent_numbers', 'tpl_client_numbers', 'tpl_cdr'] as $key)
-                <div class="mt-2" x-data="{ v: '{{ $settings[$key] ?? '' }}' }">
-                    <label class="block text-sm text-slate-600">{{ str_replace(['tpl_', '_'], ['', ' '], $key) }}</label>
-                    <input name="settings[{{ $key }}]" x-model="v"
-                           class="mt-1 block w-full rounded-md border-slate-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm">
-                    <p class="mt-1 text-xs text-teal-600" x-text="fmt(v)" data-preview="{{ $key }}"></p>
+                <div class="sec">Download file names</div>
+                <div class="row2"><label>Allocated numbers (.txt) file</label>
+                    <span><input type="text" name="settings[tpl_allocated]" value="{{ $settings['tpl_allocated'] ?? '' }}" placeholder="{range}_{user}_{date}">
+                    <small class="hint">Placeholders: <span class="code-chip">{user}</span> <span class="code-chip">{range}</span>
+                        <span class="code-chip">{date}</span> <span class="code-chip">{count}</span></small></span></div>
+                <div class="row2"><label>Agent numbers file</label>
+                    <span><input type="text" name="settings[tpl_agent_numbers]" value="{{ $settings['tpl_agent_numbers'] ?? '' }}" placeholder="{user}_numbers_{date}">
+                    <small class="hint">Tokens: <span class="code-chip">{user}</span> <span class="code-chip">{role}</span>
+                        <span class="code-chip">{range}</span> <span class="code-chip">{date}</span> <span class="code-chip">{datetime}</span></small></span></div>
+                <div class="row2"><label>Client numbers file</label>
+                    <input type="text" name="settings[tpl_client_numbers]" value="{{ $settings['tpl_client_numbers'] ?? '' }}" placeholder="{user}_numbers_{date}"></div>
+                <div class="row2"><label>CDR / report file</label>
+                    <input type="text" name="settings[tpl_cdr]" value="{{ $settings['tpl_cdr'] ?? '' }}" placeholder="{user}_sms_cdr_{date}"></div>
+
+                <div class="sec">Defaults</div>
+                <div class="row2"><label>Currency / Per page</label>
+                    <span style="display:flex;gap:8px">
+                        <select name="settings[currency]">
+                            @foreach (['USD', 'EUR', 'GBP'] as $cur)
+                                <option @selected(($settings['currency'] ?? 'USD') === $cur)>{{ $cur }}</option>
+                            @endforeach
+                        </select>
+                        <select name="settings[per_page]">
+                            @foreach ([25, 50, 100] as $pp)
+                                <option value="{{ $pp }}" @selected((int) ($settings['per_page'] ?? 25) === $pp)>{{ $pp }} per page</option>
+                            @endforeach
+                        </select>
+                    </span></div>
+                <div class="row2"><label>Minimum Payout Request</label>
+                    <span><input type="number" name="settings[min_payout]" value="{{ $settings['min_payout'] ?? 15 }}" style="max-width:220px">
+                    <small class="hint">Minimum amount an agent can request for payout (in default currency).</small></span></div>
+                <div class="row2"><label>Test numbers per range</label>
+                    <span><select name="settings[test_numbers_per_range]" style="max-width:220px">
+                        @foreach (range(0, 5) as $n)
+                            <option value="{{ $n }}" @selected((int) ($settings['test_numbers_per_range'] ?? 3) === $n)>{{ $n }} number(s)</option>
+                        @endforeach
+                    </select>
+                    <small class="hint">How many numbers of each range are picked automatically as test numbers when you add numbers to the pool.</small></span></div>
+                <div class="row2"><label>Max numbers per agent, per range</label>
+                    <span><input type="number" name="settings[max_per_agent_per_range]" value="{{ $settings['max_per_agent_per_range'] ?? 50 }}" style="max-width:220px">
+                    <small class="hint">Default ceiling when an agent requests numbers itself.</small></span></div>
+                <div class="row2"><label>Request batch sizes</label>
+                    <span><input type="text" name="settings[request_batch_sizes]" value="{{ $settings['request_batch_sizes'] ?? '' }}" placeholder="5,10,20,30,40,50,100">
+                    <small class="hint">Comma-separated choices in the agent's Request Numbers dropdown.</small></span></div>
+                <div class="row2"><label>Login captcha</label>
+                    <span><input type="hidden" name="settings[login_captcha]" value="0">
+                        <label style="font-weight:600"><input type="checkbox" name="settings[login_captcha]" value="1"
+                            @checked(($settings['login_captcha'] ?? '0') === '1')> Ask the arithmetic question on the login page</label>
+                    </span></div>
+
+                <div style="border-top:1px solid #e3e8ee;margin-top:18px;padding-top:14px">
+                    <button class="zx-btn blue">Save Settings</button>
                 </div>
-            @endforeach
-        </fieldset>
+            </form>
+        </div>
+    </div>
 
-        <button class="rounded-md bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-700">
-            Save settings
-        </button>
-    </form>
+    <div>
+        <div class="panel">
+            <div class="head">Current Branding</div>
+            <div class="brand-box" style="background:#fafafa;border:1px solid #eee">
+                @if (!empty($settings['login_logo_url']))
+                    <img src="{{ $settings['login_logo_url'] }}" alt="Login logo">
+                @else
+                    <strong style="font-size:22px;color:#16486e">{{ $settings['site_name'] ?? 'ZENIX SMS' }}</strong>
+                @endif
+                <span class="cap" style="color:#888">Login logo</span>
+            </div>
+            <div class="brand-box" style="background:#333">
+                @if (!empty($settings['panel_logo_url']))
+                    <img src="{{ $settings['panel_logo_url'] }}" alt="Panel logo">
+                @else
+                    <strong style="font-size:22px;color:#fff">{{ $settings['site_name'] ?? 'ZENIX SMS' }}</strong>
+                @endif
+                <span class="cap" style="color:#bbb">Panel logo</span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="head">Upload an Image</div>
+            <div class="body">
+                <form method="POST" action="{{ route('admin.settings.upload') }}" enctype="multipart/form-data" class="zx-form">
+                    @csrf
+                    <label style="display:block;font-weight:700;margin-bottom:6px">Apply to</label>
+                    <select name="apply_to" style="margin-bottom:12px">
+                        <option value="login_logo_url">Login logo</option>
+                        <option value="panel_logo_url">Panel logo</option>
+                        <option value="favicon_url">Favicon</option>
+                    </select>
+                    <label style="display:block;font-weight:700;margin-bottom:6px">Image file</label>
+                    <input type="file" name="image" accept=".png,.jpg,.jpeg,.svg" required>
+                    <p class="hint" style="color:#888">PNG / JPG / SVG up to 3 MB.</p>
+                    <button class="zx-btn blue">Upload &amp; Apply</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="head">File Name Preview</div>
+            <table>
+                @foreach ($previews as $label => $preview)
+                    <tr><td>{{ $label }}</td><td class="num"><span class="code-chip">{{ $preview }}</span></td></tr>
+                @endforeach
+            </table>
+        </div>
+    </div>
 </div>
 @endsection
