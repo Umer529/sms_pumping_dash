@@ -14,7 +14,8 @@ docker compose -f docker-compose.prod.yml exec -T app php artisan sms:create-par
 
 - **Backend**: Laravel 11 + PostgreSQL 16 (partitioned SMS tables)
 - **Queue**: Redis Streams + Laravel Queues
-- **SMPP**: Node.js daemon on port 2775
+- **SMPP**: PHP gateway (`php artisan smpp:daemon`) on ports 2775-2799
+- **WhatsApp bot**: Node.js + Baileys daemon (`wa-bot/`)
 - **Cache**: Redis
 - **Frontend**: Blade + Tailwind + Alpine
 
