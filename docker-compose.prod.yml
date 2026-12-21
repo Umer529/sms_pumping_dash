@@ -129,6 +129,30 @@ services:
       app:
         condition: service_started
 
+  smpp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      RUN_MIGRATIONS: 0
+    command: php artisan smpp:daemon
+    stop_signal: SIGTERM
+    ports:
+      - "2775-2799:2775-2799"
+    volumes:
+      - storage:/app/storage
+    networks:
+      - internal
+    depends_on:
+      app:
+        condition: service_started
+      pg:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
   # WhatsApp bot (Baileys linked device). Gets only its own secret, not the
   # app's .env; reaches the app through nginx on the internal network.
   wa:
