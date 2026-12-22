@@ -9,7 +9,7 @@ Each range has a ceiling per agent, and your whole account has a daily total acr
 <div class="panel">
     <div class="head">Your Limits Today</div>
     <div class="body">
-        <p style="margin:0;color:#444">
+        <p style="margin:0;color:var(--ink)">
             Allocated today: <strong>{{ number_format($allocatedToday) }}</strong>
             of <strong>{{ number_format($dailyCap) }}</strong> &mdash;
             <strong>{{ number_format(max(0, $dailyCap - $allocatedToday)) }}</strong> left.

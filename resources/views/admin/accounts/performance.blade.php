@@ -7,7 +7,7 @@
         .perf-search { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
         .zx-form.perf-search input, .zx-form.perf-search select { width: auto; min-width: 180px; }
         .show-records { display: flex; justify-content: flex-end; align-items: center; gap: 8px;
-            padding: 12px 16px; border-bottom: 1px solid #e6ebf0; font-weight: 600; }
+            padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
         .show-records select { width: auto; }
         .pct { background: #e7f6ec; color: #15803d; font-weight: 700; padding: 3px 8px; border-radius: 3px; font-size: 12px; }
         .pct.low { background: #fdecec; color: #b42318; }

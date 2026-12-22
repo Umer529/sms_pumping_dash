@@ -31,17 +31,17 @@ delivered and counted; only the payout is zeroed. Attach a list to a range on it
                                 <span class="cli-chip">{{ $cli }}</span>
                             @endforeach
                             @if (count($list->clis) > 6)
-                                <span style="color:#888">+{{ count($list->clis) - 6 }} more</span>
+                                <span style="color:var(--ink-3)">+{{ count($list->clis) - 6 }} more</span>
                             @endif
                         </td>
                         <td class="num">{{ count($list->clis) }}</td>
                         <td class="num">{{ $list->ranges_count }}</td>
                         <td style="white-space:nowrap">
-                            <a href="{{ route('admin.cli-lists.index', ['edit' => $list->id]) }}" class="zx-btn orange">&#9998;</a>
+                            <a href="{{ route('admin.cli-lists.index', ['edit' => $list->id]) }}" class="zx-btn orange" title="Edit" aria-label="Edit"><x-icon name="edit" size="16" /></a>
                             <form action="{{ route('admin.cli-lists.destroy', $list) }}" method="POST" style="display:inline"
                                   onsubmit="return confirm('Delete this list? Ranges using it fall back to None.')">
                                 @csrf @method('DELETE')
-                                <button class="zx-btn red"><x-icon name="delete" size="16" style="vertical-align:-3px" /></button>
+                                <button class="zx-btn red" title="Delete" aria-label="Delete"><x-icon name="delete" size="16" style="vertical-align:-3px" /></button>
                             </form>
                         </td>
                     </tr>
@@ -63,7 +63,7 @@ delivered and counted; only the payout is zeroed. Attach a list to a range on it
                 <div class="row2"><label>CLIs</label>
                     <span>
                         <textarea name="clis" rows="10" placeholder="One CLI per line, e.g.&#10;Viber&#10;Telegram" required>{{ old('clis', $editing ? implode("\n", $editing->clis) : '') }}</textarea>
-                        <small style="color:#888">One CLI per line (commas work too). Matching is case-insensitive.</small>
+                        <small style="color:var(--ink-3)">One CLI per line (commas work too). Matching is case-insensitive.</small>
                     </span></div>
                 <button class="zx-btn blue">{{ $editing ? 'Update List' : 'Create List' }}</button>
                 @if ($editing)

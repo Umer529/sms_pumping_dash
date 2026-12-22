@@ -16,7 +16,7 @@
            and every page built on this layout follows without its own styles. */
         :root {
             --bg: #eef1f8; --surface: #fff; --surface-2: #f8fafc; --line: #e8ecf3;
-            --ink: #1a202c; --ink-2: #4a5568; --ink-3: #94a3b8;
+            --ink: #1a202c; --ink-2: #4a5568; --ink-3: #64748b;
             --brand: #1554d1; --brand-soft: #eaf0fd;
             --green: #16a34a; --red: #e3342f; --orange: #f97316; --gray: #64748b;
             --shadow: 0 1px 3px rgba(16,24,40,.06), 0 1px 2px rgba(16,24,40,.04);
@@ -28,7 +28,15 @@
             --brand: #4b86f5; --brand-soft: #1d2f55;
             --shadow: 0 1px 3px rgba(0,0,0,.4);
         }
+        /* Native controls (date pickers, select lists, scrollbars) follow the theme too. */
+        html[data-theme="dark"] { color-scheme: dark; }
+        /* Zero-specificity base so every field is themed, inside .zx-form or not. */
+        :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea) {
+            background-color: var(--surface); color: var(--ink); border: 1px solid var(--line); }
         * { box-sizing: border-box; }
+        input[type=file] { font: inherit; font-size: 13px; color: var(--ink-2); border: 0; background: none; }
+        input[type=file]::file-selector-button { font: inherit; font-weight: 600; font-size: 13px; color: #fff;
+            background: var(--gray); border: 0; border-radius: 6px; padding: 7px 14px; margin-right: 10px; cursor: pointer; }
         body { margin: 0; font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif;
             background: var(--bg); font-size: 14px; color: var(--ink); }
         .zx-frame a { text-decoration: none; color: inherit; }
@@ -92,19 +100,21 @@
 
         /* Panels and tables, shared by the module pages */
         .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
-            margin-bottom: 22px; box-shadow: var(--shadow); overflow: hidden; }
+            margin-bottom: 22px; box-shadow: var(--shadow); overflow: auto; } /* a too-wide table scrolls instead of being cut off */
         .panel .head { border-bottom: 1px solid var(--line); padding: 16px 20px;
             font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: .06em;
             display: flex; justify-content: space-between; align-items: center; }
         .panel .body { padding: 20px; }
         .panel table { width: 100%; border-collapse: collapse; }
-        .panel th, .panel td { padding: 13px 20px; text-align: left; border-bottom: 1px solid var(--line);
+        .panel th, .panel td { padding: 13px 10px; text-align: left; border-bottom: 1px solid var(--line);
             font-size: 13px; }
-        .panel th { font-weight: 700; font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
+        .panel :is(th, td):first-child { padding-left: 20px; } .panel :is(th, td):last-child { padding-right: 20px; }
+        .panel th { font-weight: 700; font-size: 11px; letter-spacing: .05em; text-transform: uppercase;
             color: var(--ink-2); background: var(--surface-2); }
         .panel tbody tr:hover td, .panel tr:hover td { background: var(--surface-2); }
         .panel tr:last-child td { border-bottom: none; }
         .panel td.num, .panel th.num { text-align: right; font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+        .panel th.num { font-family: inherit; font-weight: 700; white-space: normal; } /* headers may wrap; the figures never do */
         .zx-empty { padding: 20px; color: var(--ink-3); }
 
         /* One soft tint per meaning, dark text on a light fill, for every state any page uses.
@@ -122,10 +132,11 @@
         .zx-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none; border: none; border-radius: 8px; color: #fff; cursor: pointer;
             padding: 8px 16px; font-size: 13px; font-weight: 600; transition: filter .15s ease; }
         a.zx-btn { color: #fff; }
+        .zx-btn:has(> .mi:only-child) { padding: 8px 9px; } /* icon-only buttons: square, not text-padded */
         .zx-btn.blue { background: var(--brand); }
         .zx-btn.green { background: var(--green); }
         .zx-btn.red { background: var(--red); }
-        .zx-btn.orange { background: var(--orange); }
+        .zx-btn.orange { background: #ea580c; }
         .zx-btn.gray { background: var(--gray); }
         .zx-btn:hover { filter: brightness(1.08); }
 
@@ -355,6 +366,16 @@
             if (g !== grp) g.classList.remove('open');
         });
         grp.classList.toggle('open');
+    }
+
+    // navigator.clipboard exists only on https/localhost; plain-http installs fall back to execCommand.
+    function zxCopy(text) {
+        if (navigator.clipboard) return navigator.clipboard.writeText(text);
+        const ta = Object.assign(document.createElement('textarea'), { value: text });
+        ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy'); ta.remove();
+        return ok ? Promise.resolve() : Promise.reject(new Error('copy refused'));
     }
 
     // Theme choice is per browser, not per account, so it lives in localStorage.

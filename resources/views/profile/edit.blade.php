@@ -18,7 +18,7 @@
                 <form action="{{ route('profile.update') }}" method="POST" class="zx-form">
                     @csrf @method('PUT')
                     <div class="row2"><label>Username</label>
-                        <input type="text" value="{{ $user->username }}" disabled style="background:#eef1f4"></div>
+                        <input type="text" value="{{ $user->username }}" disabled style="background:var(--surface-2)"></div>
                     <div class="row2"><label>Full Name</label>
                         <input type="text" name="name" value="{{ old('name', $user->name) }}"></div>
                     <div class="row2"><label>Email / Company</label>

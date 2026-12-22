@@ -8,7 +8,7 @@
         .acc-search input[name=q] { flex: 2; min-width: 240px; }
         .acc-search select { width: auto; min-width: 140px; }
         .show-records { display: flex; justify-content: flex-end; align-items: center; gap: 8px;
-            padding: 12px 16px; border-bottom: 1px solid #e6ebf0; font-weight: 600; }
+            padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
         .show-records select { width: auto; }
         .num-link { color: #2a7cc3; font-weight: 600; text-decoration: none; }
     </style>
@@ -35,7 +35,7 @@ its own numbers, clients and traffic.</p>
 
 <div class="panel">
     <div class="head">Agent Accounts
-        <span class="actions"><a href="{{ route('admin.agents.create') }}" class="zx-btn green">&#10010; Create Agent</a></span>
+        <span class="actions"><a href="{{ route('admin.agents.create') }}" class="zx-btn green"><x-icon name="add" size="16" /> Create Agent</a></span>
     </div>
     <div class="show-records">
         Show Records:
@@ -70,15 +70,15 @@ its own numbers, clients and traffic.</p>
                         <td>{{ $a->last_login_at?->format('Y-m-d H:i:s') ?? 'never' }}</td>
                         <td><span class="badge {{ $a->status === 'active' ? 'delivered' : 'disabled' }}">{{ ucfirst($a->status) }}</span></td>
                         <td style="white-space:nowrap">
-                            <a href="{{ route('admin.agents.edit', $a) }}" class="zx-btn orange">&#9998;</a>
+                            <a href="{{ route('admin.agents.edit', $a) }}" class="zx-btn orange" title="Edit" aria-label="Edit"><x-icon name="edit" size="16" /></a>
                             <form method="POST" action="{{ route('admin.agents.toggle', $a) }}" style="display:inline">
                                 @csrf @method('PATCH')
-                                <button class="zx-btn gray" title="{{ $a->status === 'active' ? 'Disable' : 'Enable' }}">&#9211;</button>
+                                <button class="zx-btn gray" title="{{ $a->status === 'active' ? 'Disable' : 'Enable' }}"><x-icon name="power" size="16" /></button>
                             </form>
                             <form method="POST" action="{{ route('admin.agents.destroy', $a) }}" style="display:inline"
                                   onsubmit="return confirm('Delete agent {{ $a->username }}? Its numbers return to the pool.')">
                                 @csrf @method('DELETE')
-                                <button class="zx-btn red"><x-icon name="delete" size="16" style="vertical-align:-3px" /></button>
+                                <button class="zx-btn red" title="Delete" aria-label="Delete"><x-icon name="delete" size="16" style="vertical-align:-3px" /></button>
                             </form>
                         </td>
                     </tr>

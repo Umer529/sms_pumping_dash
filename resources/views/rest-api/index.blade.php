@@ -118,7 +118,7 @@
         btn.textContent = shown ? 'Show' : 'Hide';
     }
     function apiCopy(btn) {
-        navigator.clipboard.writeText(document.getElementById('apiToken').dataset.token)
+        zxCopy(document.getElementById('apiToken').dataset.token)
             .then(() => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy', 1200); });
     }
 </script>

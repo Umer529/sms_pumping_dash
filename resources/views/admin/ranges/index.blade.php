@@ -8,9 +8,9 @@
         .rng-search input[name=q] { flex: 2; min-width: 240px; }
         .rng-search input[name=country] { flex: 1; min-width: 160px; }
         .show-records { display: flex; justify-content: flex-end; align-items: center; gap: 8px;
-            padding: 12px 16px; border-bottom: 1px solid #e6ebf0; font-weight: 600; }
+            padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
         .show-records select { width: auto; }
-        .rate-group th { border-bottom: 1px solid #e6ebf0; }
+        .rate-group th { border-bottom: 1px solid var(--line); }
         .used { color: #2a7cc3; font-weight: 700; }
     </style>
 @endpush
@@ -32,7 +32,7 @@
 <div class="panel">
     <div class="head">All SMS Ranges / Terminations
         @can('create', App\Models\NumberRange::class)
-            <span class="actions"><a href="{{ route('admin.ranges.create') }}" class="zx-btn green">&#10010; Add Range</a></span>
+            <span class="actions"><a href="{{ route('admin.ranges.create') }}" class="zx-btn green"><x-icon name="add" size="16" /> Add Range</a></span>
         @endcan
     </div>
     <div class="show-records">
@@ -52,7 +52,7 @@
                 <tr class="rate-group">
                     <th rowspan="2">Range</th><th rowspan="2">Country</th><th rowspan="2">Operator</th>
                     <th rowspan="2">Prefix</th><th rowspan="2">Test<br>Number</th><th rowspan="2">Currency</th>
-                    <th colspan="9" style="border-bottom:1px solid #e6ebf0">Agent Payouts</th>
+                    <th colspan="9" style="border-bottom:1px solid var(--line)">Agent Payouts</th>
                     <th rowspan="2">Billing</th><th rowspan="2">Limits</th><th rowspan="2">Numbers</th>
                     <th rowspan="2">Memo</th><th rowspan="2">Action</th>
                 </tr>
@@ -75,11 +75,11 @@
                         <td>{{ ucfirst($range->billing_cycle) }}</td>
                         <td style="white-space:nowrap">SD <strong>{{ $range->daily_limit }}</strong> / SW <strong>{{ $range->weekly_limit }}</strong></td>
                         <td style="white-space:nowrap"><span class="used">{{ number_format($range->numbers_count) }}</span>
-                            <span style="color:#999">({{ number_format($range->used_count) }} used)</span></td>
+                            <span style="color:var(--ink-3)">({{ number_format($range->used_count) }} used)</span></td>
                         <td>{{ $range->memo }}</td>
                         <td style="white-space:nowrap">
                             @can('update', $range)
-                                <a href="{{ route('admin.ranges.edit', $range) }}" class="zx-btn orange" title="Edit">&#9998;</a>
+                                <a href="{{ route('admin.ranges.edit', $range) }}" class="zx-btn orange" title="Edit"><x-icon name="edit" size="16" /></a>
                             @endcan
                             @can('delete', $range)
                                 <form action="{{ route('admin.ranges.destroy', $range) }}" method="POST" style="display:inline" onsubmit="return confirm('Delete this range?')">

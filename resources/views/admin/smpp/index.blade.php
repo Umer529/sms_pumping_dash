@@ -10,7 +10,7 @@ open here; in <strong>Client mode</strong> the panel binds out to the provider's
 <div class="panel">
     <div class="head">
         <span>Receive Connections</span>
-        <button class="zx-btn blue" onclick="zxConnAdd()">&#10753; Add Connection</button>
+        <button class="zx-btn blue" onclick="zxConnAdd()"><x-icon name="add" size="16" /> Add Connection</button>
     </div>
     <table>
         <tr><th>Name</th><th>Mode</th><th>Host:Port</th><th>System ID</th><th>Owner</th><th>State</th><th>MO</th><th>MT</th><th>Action</th></tr>
@@ -32,7 +32,7 @@ open here; in <strong>Client mode</strong> the panel binds out to the provider's
 port: (the port of your receive connection row)
 system_id / password: as configured on the connection
 bind: transceiver or receiver</div>
-        <p class="hint" style="color:#888; margin-bottom:0"><strong>Client Mode:</strong> If the provider requires us
+        <p class="hint" style="color:var(--ink-3); margin-bottom:0"><strong>Client Mode:</strong> If the provider requires us
             to dial out to their server, set Mode to <strong>Client</strong> and enter their Host IP and Port.</p>
     </div>
 </div>

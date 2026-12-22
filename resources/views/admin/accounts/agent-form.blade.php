@@ -26,7 +26,7 @@
                 <div class="row2"><label>Username <span class="req">*</span></label>
                     <span>
                         <input type="text" name="username" value="{{ old('username', $agent?->username) }}" required>
-                        <small style="color:#888">3-32 characters: letters, numbers, dot, underscore, hyphen.</small>
+                        <small style="color:var(--ink-3)">3-32 characters: letters, numbers, dot, underscore, hyphen.</small>
                     </span></div>
                 <div class="row2"><label>Password @unless($agent)<span class="req">*</span>@endunless</label>
                     <span class="pair2">

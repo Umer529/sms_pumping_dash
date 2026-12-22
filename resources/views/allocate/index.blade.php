@@ -9,13 +9,13 @@
         .af label.f { display: block; font-weight: 700; margin: 14px 0 6px; }
         .af label.f:first-child { margin-top: 0; }
         .af .req { color: #d9534f; }
-        .af .hintA { color: #888; font-size: 12px; margin: 5px 0 0; }
+        .af .hintA { color: var(--ink-3); font-size: 12px; margin: 5px 0 0; }
         .af .radios label { font-weight: 600; margin-right: 16px; }
         .af .days { display: flex; align-items: stretch; max-width: 180px; }
         .af .days input { border-radius: 3px 0 0 3px; }
-        .af .days span { border: 1px solid #c9d2da; border-left: none; border-radius: 0 3px 3px 0;
-            background: #eef1f4; padding: 7px 12px; font-weight: 700; }
-        .af .foot { background: #f7f9fa; border: 1px solid #e3e8ee; border-radius: 3px;
+        .af .days span { border: 1px solid var(--line); border-left: none; border-radius: 0 3px 3px 0;
+            background: var(--surface-2); padding: 7px 12px; font-weight: 700; }
+        .af .foot { background: var(--surface-2); border: 1px solid var(--line); border-radius: 3px;
             margin-top: 18px; padding: 14px 16px; display: flex; gap: 8px; }
         .agent-chip { background: var(--brand-soft); color: var(--brand); border-radius: 3px; padding: 3px 10px;
             font-size: 12px; font-weight: 700; }
@@ -25,7 +25,7 @@
 @section('content')
 <div class="alloc-grid">
     <div class="panel">
-        <div class="head">&#11123; Allocate to Agent</div>
+        <div class="head"><span><x-icon name="download" size="16" style="vertical-align:-3px" /> Allocate to Agent</span></div>
         <div class="body af">
             <form action="{{ route('allocate.store') }}" method="POST" class="zx-form" id="alloc-form">
                 @csrf
@@ -47,7 +47,7 @@
                 </select>
 
                 <label class="f">Available Free Numbers</label>
-                <input type="text" id="free-box" value="0 free number(s)" disabled style="background:#eef1f4">
+                <input type="text" id="free-box" value="0 free number(s)" disabled style="background:var(--surface-2)">
 
                 <label class="f">How to allocate</label>
                 <span class="radios">
@@ -87,7 +87,7 @@
                     agent back to free pool. Leave blank for permanent allocation.</p>
 
                 <div class="foot">
-                    <button class="zx-btn blue">&#10004; Allocate Numbers</button>
+                    <button class="zx-btn blue"><x-icon name="check" size="16" /> Allocate Numbers</button>
                     <a href="{{ route('numbers.index') }}" class="zx-btn gray">View Allocated</a>
                 </div>
             </form>
@@ -95,7 +95,7 @@
     </div>
 
     <div class="panel">
-        <div class="head">&#11123; Recent Allocated Number Files</div>
+        <div class="head"><span><x-icon name="download" size="16" style="vertical-align:-3px" /> Recent Allocated Number Files</span></div>
         @if ($recent->isEmpty())
             <div class="zx-empty">No allocations yet.</div>
         @else
@@ -107,7 +107,7 @@
                         <td>{{ $row->range?->name }}</td>
                         <td><span class="agent-chip">{{ $row->agent?->username }}</span></td>
                         <td class="num">{{ number_format($row->given) }}</td>
-                        <td><a href="{{ route('allocate.download', $row) }}" class="zx-btn green">&#11123; .txt File</a></td>
+                        <td><a href="{{ route('allocate.download', $row) }}" class="zx-btn green"><x-icon name="download" size="16" /> .txt File</a></td>
                     </tr>
                 @endforeach
             </table>

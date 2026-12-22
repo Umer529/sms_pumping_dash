@@ -6,11 +6,11 @@
     <style>
         .test-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 18px; align-items: start; }
         @media (max-width: 1100px) { .test-grid { grid-template-columns: 1fr; } }
-        .acct-row { border-bottom: 1px solid #e6ebf0; padding: 16px; }
+        .acct-row { border-bottom: 1px solid var(--line); padding: 16px; }
         .acct-row:last-child { border-bottom: none; }
         .acct-fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
         @media (max-width: 1300px) { .acct-fields { grid-template-columns: repeat(2, 1fr); } }
-        .acct-meta { color: #888; font-size: 12px; margin-top: 10px; display: flex; gap: 8px;
+        .acct-meta { color: var(--ink-3); font-size: 12px; margin-top: 10px; display: flex; gap: 8px;
             align-items: center; flex-wrap: wrap; }
         .token-chip { background: #f6e8e8; color: #c0392b; font-family: Consolas, monospace;
             font-size: 11px; padding: 2px 8px; border-radius: 3px; }

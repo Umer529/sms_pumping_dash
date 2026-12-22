@@ -6,9 +6,9 @@
     <style>
         .filters-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
         .filters-bar select, .filters-bar input { min-width: 170px; }
-        .muted { color: #999; }
+        .muted { color: var(--ink-3); }
         .show-records { display: flex; justify-content: flex-end; align-items: center; gap: 8px;
-            padding: 12px 16px; border-bottom: 1px solid #e6ebf0; font-weight: 600; }
+            padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
         .show-records select { width: auto; }
         .bulk-btns { display: flex; gap: 6px; }
     </style>
@@ -69,8 +69,8 @@
 <div class="panel">
     <div class="head">My Numbers
         <span class="bulk-btns">
-            <button type="button" class="zx-btn" style="background:#2a9fd6" onclick="zxBulk('allocate')">&#9989; Allocate</button>
-            <button type="button" class="zx-btn red" onclick="zxBulk('unassign')">&#8634; Un-assign</button>
+            <button type="button" class="zx-btn" style="background:#1b87bf" onclick="zxBulk('allocate')"><x-icon name="check" size="16" /> Allocate</button>
+            <button type="button" class="zx-btn red" onclick="zxBulk('unassign')"><x-icon name="undo" size="16" /> Un-assign</button>
             <button type="button" class="zx-btn red" onclick="zxBulk('delete')"><x-icon name="delete" size="16" style="vertical-align:-3px" /> Delete</button>
         </span>
     </div>
@@ -115,7 +115,7 @@
                         @can('update', $number)
                             <button type="submit" form="t-{{ $number->id }}"
                                     class="zx-btn {{ $number->status === 'test' ? '' : 'gray' }}"
-                                    @if($number->status === 'test') style="background:#2a9fd6" @endif
+                                    @if($number->status === 'test') style="background:#1b87bf" @endif
                                     title="Toggle test status">T</button>
                         @endcan
                         @can('delete', $number)
@@ -149,7 +149,7 @@
     <div class="m-body" style="grid-template-columns:1fr">
         <div>
             <label class="f" style="display:block;font-weight:700;margin:10px 0 6px">Agent</label>
-            <select id="agent-pick-sel" style="width:100%;border:1px solid #c9d2da;border-radius:3px;padding:7px 10px">
+            <select id="agent-pick-sel" style="width:100%;border:1px solid var(--line);border-radius:3px;padding:7px 10px">
                 @foreach ($agents as $agent)
                     <option value="{{ $agent->id }}">{{ $agent->username }}</option>
                 @endforeach

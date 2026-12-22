@@ -8,7 +8,7 @@
         .grp-box { display: flex; gap: 14px; align-items: flex-start; margin-top: 12px; }
         .grp-box .f { font-weight: 700; min-width: 90px; padding-top: 2px; }
         .grp-list label { display: block; font-weight: 400; margin-bottom: 10px; }
-        .sum-head { color: #888; font-weight: 400; font-size: 12px; }
+        .sum-head { color: var(--ink-3); font-weight: 400; font-size: 12px; }
     </style>
 @endpush
 

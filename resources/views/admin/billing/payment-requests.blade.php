@@ -87,7 +87,7 @@ settles the credit notes behind it and credits the agent's balance.</p>
                                     @csrf <button class="zx-btn red">Reject</button>
                                 </form>
                             @else
-                                <span style="color:#8a9099">{{ $req->status === 'paid' ? 'settled' : 'closed' }}</span>
+                                <span style="color:var(--ink-3)">{{ $req->status === 'paid' ? 'settled' : 'closed' }}</span>
                             @endif
                         </td>
                     </tr>

@@ -6,7 +6,7 @@
     <style>
         .wa-tabs { float: right; display: flex; gap: 4px; align-items: center; }
         .wa-tabs a { padding: 6px 14px; border-radius: 3px 3px 0 0; text-decoration: none;
-            background: #eee; color: #333; font-weight: 600; font-size: 12px; }
+            background: var(--surface-2); color: var(--ink); font-weight: 600; font-size: 12px; }
         .wa-tabs a.on { background: #2a7cc3; color: #fff; }
         .wa-state { background: #fdecec; color: #b42318; font-weight: 600; padding: 4px 12px; border-radius: 3px;
             font-weight: 700; font-size: 11px; }
@@ -14,11 +14,11 @@
         .wa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
         @media (max-width: 1100px) { .wa-grid { grid-template-columns: 1fr; } }
         .kv td:first-child { font-weight: 600; width: 35%; }
-        .pair-box { border: 2px dashed #bbb; border-radius: 6px; padding: 28px; text-align: center; color: #999; }
+        .pair-box { border: 2px dashed var(--line); border-radius: 6px; padding: 28px; text-align: center; color: var(--ink-3); }
         .pair-box .label { letter-spacing: 2px; font-weight: 600; margin-bottom: 14px; }
-        .pair-box .code { font-size: 28px; letter-spacing: 10px; font-family: Consolas, monospace; color: #16486e; font-weight: 700; }
+        .pair-box .code { font-size: 28px; letter-spacing: 10px; font-family: Consolas, monospace; color: var(--brand); font-weight: 700; }
         .pair-box .dots { font-size: 22px; letter-spacing: 14px; }
-        .wa-hint { color: #888; font-size: 12px; margin-top: 8px; }
+        .wa-hint { color: var(--ink-3); font-size: 12px; margin-top: 8px; }
         .wa-chip { background: #f6e8e8; color: #c0392b; font-family: Consolas, monospace;
             font-size: 11px; padding: 2px 8px; border-radius: 3px; }
         .role-chip { background: var(--brand-soft); color: var(--brand); font-weight: 600; font-size: 11px; padding: 2px 8px; border-radius: 3px; }

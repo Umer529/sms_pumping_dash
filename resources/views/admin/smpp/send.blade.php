@@ -10,7 +10,7 @@
 <div class="panel">
     <div class="head">
         <span>Send Connections</span>
-        <button class="zx-btn blue" onclick="zxConnAdd()">&#10753; Add Connection</button>
+        <button class="zx-btn blue" onclick="zxConnAdd()"><x-icon name="add" size="16" /> Add Connection</button>
     </div>
     <table>
         <tr><th>Name</th><th>Mode</th><th>Host:Port</th><th>System ID</th><th>Owner</th><th>State</th><th>MO</th><th>MT</th><th>Action</th></tr>
@@ -29,12 +29,12 @@
     <div class="body">
         <p><strong>Outbound (Client Mode &mdash; Recommended for Send):</strong> We dial OUT and connect to your
             customer's / provider's SMPP server to send SMS.</p>
-        <ul style="color:#444">
+        <ul style="color:var(--ink)">
             <li>Click <strong>Add Connection</strong> &rarr; Mode: <strong>Client</strong></li>
             <li>Enter their <strong>Host IP</strong>, <strong>Port</strong>, <strong>System ID</strong>, and <strong>Password</strong></li>
             <li>Save &amp; Start: our panel connects to their server and delivers SMS.</li>
         </ul>
-        <p class="hint" style="color:#888; margin-bottom:0"><strong>Server Mode:</strong> if your customer connects
+        <p class="hint" style="color:var(--ink-3); margin-bottom:0"><strong>Server Mode:</strong> if your customer connects
             into your server instead, they connect to <span class="code-chip">(this host):(port)</span> with their credentials.</p>
     </div>
 </div>
@@ -54,7 +54,7 @@
             <div class="row2"><label>Source (CLI)</label><input type="text" name="cli" placeholder="e.g. TestSMS"></div>
             <div class="row2"><label>Destination</label><input type="text" name="destination" placeholder="e.g. 8801712345678" required></div>
             <div class="row2"><label>Message</label><input type="text" name="message" placeholder="Test SMS message" required></div>
-            <button class="zx-btn orange">&#9993; Send Test</button>
+            <button class="zx-btn orange"><x-icon name="mail" size="16" /> Send Test</button>
         </form>
     </div>
 </div>

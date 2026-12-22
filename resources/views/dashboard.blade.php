@@ -4,7 +4,7 @@
 
 @push('styles')
 <style>
-    .db-pill { position: absolute; right: 28px; top: 112px; background: var(--surface); border: 1px solid var(--line);
+    .db-pill { position: absolute; right: 28px; top: 32px; background: var(--surface); border: 1px solid var(--line);
         border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
         color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
     .db-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brand);
@@ -47,7 +47,7 @@
     .rail .it { display: flex; align-items: center; gap: 16px; }
     .rail .ic { width: 48px; height: 48px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow);
         display: grid; place-items: center; flex: none; }
-    .rail .v { font-size: 17px; font-weight: 700; color: #16a34a; }
+    .rail .v { font-size: 17px; font-weight: 700; color: #15803d; }
     .rail .l { font-size: 11px; font-weight: 600; color: #e11d48; letter-spacing: .04em; text-transform: uppercase; margin-top: 2px; }
 
     .top .head { gap: 10px; justify-content: flex-start; }

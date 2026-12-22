@@ -4,22 +4,22 @@
 
 @push('styles')
 <style>
-    .log-meta { display:grid; grid-template-columns:repeat(3, 1fr); gap:0; border:1px solid #e3e8ee; border-top:0 }
-    .log-meta div { padding:10px 14px; border-top:1px solid #e3e8ee; border-right:1px solid #e3e8ee }
+    .log-meta { display:grid; grid-template-columns:repeat(3, 1fr); gap:0; border:1px solid var(--line); border-top:0 }
+    .log-meta div { padding:10px 14px; border-top:1px solid var(--line); border-right:1px solid var(--line) }
     .log-meta div:nth-child(3n) { border-right:0 }
-    .log-meta .k { display:block; font-size:11px; text-transform:uppercase; color:#8a95a1; letter-spacing:.4px }
-    .log-meta .v { font-weight:700; color:#333 }
-    .log-filter { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; padding:12px 14px; background:#fafbfc; border-bottom:1px solid #e3e8ee }
-    .log-filter label { display:block; font-size:11px; font-weight:700; color:#666; text-transform:uppercase; margin-bottom:4px }
-    .log-filter select, .log-filter input { padding:6px 8px; border:1px solid #ccd3da; border-radius:3px }
+    .log-meta .k { display:block; font-size:11px; text-transform:uppercase; color:var(--ink-3); letter-spacing:.4px }
+    .log-meta .v { font-weight:700; color:var(--ink) }
+    .log-filter { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; padding:12px 14px; background:var(--surface-2); border-bottom:1px solid var(--line) }
+    .log-filter label { display:block; font-size:11px; font-weight:700; color:var(--ink-2); text-transform:uppercase; margin-bottom:4px }
+    .log-filter select, .log-filter input { padding:6px 8px; border:1px solid var(--line); border-radius:3px }
     .lvl { display:inline-block; min-width:46px; text-align:center; padding:1px 6px; border-radius:3px;
            font-size:11px; font-weight:700; text-transform:uppercase }
     .lvl.info { background:#e7f1fa; color:#2a7cc3 }
     .lvl.warn { background:#fdf0e0; color:#f0871f }
     .lvl.error { background:#fae7e7; color:#d9534f }
-    .lvl.debug { background:#eee; color:#777 }
-    .ev { font-family:Consolas, monospace; font-weight:700; color:#16486e }
-    .msg { font-family:Consolas, monospace; color:#444 }
+    .lvl.debug { background:var(--surface-2); color:var(--ink-2) }
+    .ev { font-family:Consolas, monospace; font-weight:700; color:var(--brand) }
+    .msg { font-family:Consolas, monospace; color:var(--ink) }
 </style>
 @endpush
 
@@ -44,7 +44,7 @@
     <div class="head">
         <span>Events</span>
         <span>
-            <a class="zx-btn gray" href="{{ request()->fullUrl() }}">&#8635; Refresh</a>
+            <a class="zx-btn gray" href="{{ request()->fullUrl() }}"><x-icon name="refresh" size="16" /> Refresh</a>
             <form action="{{ route('admin.smpp.log.clear', $connection) }}" method="POST" style="display:inline"
                   onsubmit="return confirm('Clear every log line for this connection?')">
                 @csrf @method('DELETE') <button class="zx-btn red">Clear log</button></form>

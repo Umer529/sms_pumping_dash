@@ -5,10 +5,10 @@
 @push('styles')
     <style>
         .un-filter { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; padding:12px 14px;
-            background:#fafbfc; border-bottom:1px solid #e3e8ee }
-        .un-filter label { display:block; font-size:11px; font-weight:700; color:#666;
+            background:var(--surface-2); border-bottom:1px solid var(--line) }
+        .un-filter label { display:block; font-size:11px; font-weight:700; color:var(--ink-2);
             text-transform:uppercase; margin-bottom:4px }
-        .un-filter select, .un-filter input { padding:6px 8px; border:1px solid #ccd3da; border-radius:3px }
+        .un-filter select, .un-filter input { padding:6px 8px; border:1px solid var(--line); border-radius:3px }
         .blk-links a { font-size:11px; margin-right:8px; white-space:nowrap }
     </style>
 @endpush
@@ -53,7 +53,7 @@ that range. You can unassign a whole block at once or select specific numbers.</
             <tr><th>Agent</th><th>Range</th><th class="num">Numbers</th><th></th><th></th></tr>
             @foreach ($blocks as $row)
                 <tr>
-                    <td><span class="badge" style="background:#333">{{ $row->agent_name }}</span></td>
+                    <td><span class="badge">{{ $row->agent_name }}</span></td>
                     <td>{{ $row->range_name }}</td>
                     <td class="num">{{ number_format($row->numbers) }}</td>
                     <td class="blk-links">

@@ -6,14 +6,14 @@
     <style>
         .wa-tabs { float: right; display: flex; gap: 4px; }
         .wa-tabs a { padding: 6px 14px; border-radius: 3px 3px 0 0; text-decoration: none;
-            background: #eee; color: #333; font-weight: 600; font-size: 12px; }
+            background: var(--surface-2); color: var(--ink); font-weight: 600; font-size: 12px; }
         .wa-tabs a.on { background: #2a7cc3; color: #fff; }
         .ctl-row { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start;
             padding: 14px 0; }
         @media (max-width: 1100px) { .ctl-row { grid-template-columns: 1fr; } }
         .ctl-row label { font-weight: 700; }
         .ctl-row input { width: 150px; }
-        .ctl-hint { color: #777; font-size: 12px; margin-top: 6px; max-width: 900px; }
+        .ctl-hint { color: var(--ink-2); font-size: 12px; margin-top: 6px; max-width: 900px; }
         .kv2 td:first-child { font-weight: 600; }
         .set-chip { background: #f6e8e8; color: #c0392b; font-family: Consolas, monospace;
             font-size: 11px; padding: 2px 6px; border-radius: 3px; }
@@ -130,7 +130,7 @@
         <tr><td>Daily Max Numbers Limit Per Agent Across All Ranges (All Countries)</td><td class="num">{{ $dailyPerAgent }}</td><td></td></tr>
         <tr><td>Daily Max New Account Signups Limit</td><td class="num">{{ $maxSignups }}</td><td></td></tr>
         <tr><td>Accounts created today (counter)</td><td class="num" style="font-weight:700">{{ $signupsToday }} / {{ $maxSignups }}</td>
-            <td style="color:#777">Resets automatically at 00:00 &mdash; it is counted from today's signup records,
+            <td style="color:var(--ink-2)">Resets automatically at 00:00 &mdash; it is counted from today's signup records,
                 so there is nothing to clear manually.</td></tr>
     </table>
     <div class="zx-empty" style="font-size:12px">Values are stored in the <span class="set-chip">settings</span>

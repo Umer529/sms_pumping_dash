@@ -6,13 +6,13 @@
     <style>
         .set-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 18px; align-items: start; }
         @media (max-width: 1100px) { .set-grid { grid-template-columns: 1fr; } }
-        .sec { font-size: 17px; color: #333; border-bottom: 1px solid #e3e8ee; padding: 18px 0 8px; margin-bottom: 14px; }
+        .sec { font-size: 17px; color: var(--ink); border-bottom: 1px solid var(--line); padding: 18px 0 8px; margin-bottom: 14px; }
         .sec:first-child { padding-top: 0; }
         .zx-form .row2 label { text-align: right; }
         .brand-box { border-radius: 4px; padding: 24px; text-align: center; margin: 14px; }
         .brand-box img { max-height: 70px; max-width: 90%; }
         .brand-box .cap { display: block; margin-top: 10px; font-size: 12px; }
-        input[type=color] { padding: 1px; height: 30px; width: 90px; border: 1px solid #c9d2da; border-radius: 3px; background: #fff; }
+        input[type=color] { padding: 1px; height: 30px; width: 90px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); }
     </style>
 @endpush
 
@@ -126,7 +126,7 @@ download their numbers or CDR.</p>
                             @checked(($settings['login_captcha'] ?? '0') === '1')> Ask the arithmetic question on the login page</label>
                     </span></div>
 
-                <div style="border-top:1px solid #e3e8ee;margin-top:18px;padding-top:14px">
+                <div style="border-top:1px solid var(--line);margin-top:18px;padding-top:14px">
                     <button class="zx-btn blue">Save Settings</button>
                 </div>
             </form>
@@ -140,9 +140,9 @@ download their numbers or CDR.</p>
                 @if (!empty($settings['login_logo_url']))
                     <img src="{{ $settings['login_logo_url'] }}" alt="Login logo">
                 @else
-                    <strong style="font-size:22px;color:#16486e">{{ $settings['site_name'] ?? 'ZENIX SMS' }}</strong>
+                    <strong style="font-size:22px;color:var(--brand)">{{ $settings['site_name'] ?? 'ZENIX SMS' }}</strong>
                 @endif
-                <span class="cap" style="color:#888">Login logo</span>
+                <span class="cap" style="color:var(--ink-3)">Login logo</span>
             </div>
             <div class="brand-box" style="background:#333">
                 @if (!empty($settings['panel_logo_url']))
@@ -167,7 +167,7 @@ download their numbers or CDR.</p>
                     </select>
                     <label style="display:block;font-weight:700;margin-bottom:6px">Image file</label>
                     <input type="file" name="image" accept=".png,.jpg,.jpeg,.svg" required>
-                    <p class="hint" style="color:#888">PNG / JPG / SVG up to 3 MB.</p>
+                    <p class="hint" style="color:var(--ink-3)">PNG / JPG / SVG up to 3 MB.</p>
                     <button class="zx-btn blue">Upload &amp; Apply</button>
                 </form>
             </div>

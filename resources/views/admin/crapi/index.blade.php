@@ -20,7 +20,7 @@ straight into your SMS logs &mdash; exactly like SMPP and HTTP traffic, priced a
                 <td>
                     <span class="badge {{ $c->enabled ? 'enabled' : 'stopped' }}">{{ $c->enabled ? 'polling' : 'stopped' }}</span>
                     @if ($c->last_hit_at)
-                        <small style="display:block;color:#8a9099">last {{ $c->last_hit_at->diffForHumans() }}</small>
+                        <small style="display:block;color:var(--ink-3)">last {{ $c->last_hit_at->diffForHumans() }}</small>
                     @endif
                     @if ($c->last_error)
                         <a href="#" class="err-toggle" onclick="this.nextElementSibling.toggleAttribute('hidden'); return false;">Show error details</a>
@@ -32,7 +32,7 @@ straight into your SMS logs &mdash; exactly like SMPP and HTTP traffic, priced a
                     <a class="zx-btn gray" href="{{ route('admin.smpp.log', $c) }}">View log</a>
                     <form action="{{ route('admin.crapi.destroy', $c) }}" method="POST" style="display:inline"
                           onsubmit="return confirm('Delete this connection?')">
-                        @csrf @method('DELETE') <button class="zx-btn red"><x-icon name="delete" size="16" style="vertical-align:-3px" /></button></form>
+                        @csrf @method('DELETE') <button class="zx-btn red" title="Delete" aria-label="Delete"><x-icon name="delete" size="16" style="vertical-align:-3px" /></button></form>
                 </td>
             </tr>
         @empty

@@ -8,7 +8,7 @@
         .acc-search input[name=q] { flex: 2; min-width: 240px; }
         .acc-search select { width: auto; min-width: 180px; }
         .show-records { display: flex; justify-content: flex-end; align-items: center; gap: 8px;
-            padding: 12px 16px; border-bottom: 1px solid #e6ebf0; font-weight: 600; }
+            padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
         .show-records select { width: auto; }
         .setpw { display: flex; gap: 6px; align-items: center; }
         .setpw input { width: 130px; }
@@ -75,7 +75,7 @@
                                 </form>
                                 <form method="POST" action="{{ route('admin.clients.toggle', $c) }}" style="display:inline">
                                     @csrf @method('PATCH')
-                                    <button class="zx-btn gray" title="{{ $c->status === 'active' ? 'Disable' : 'Enable' }}">&#9211;</button>
+                                    <button class="zx-btn gray" title="{{ $c->status === 'active' ? 'Disable' : 'Enable' }}"><x-icon name="power" size="16" /></button>
                                 </form>
                             </div>
                         </td>

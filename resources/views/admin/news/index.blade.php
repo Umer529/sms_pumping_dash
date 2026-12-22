@@ -26,7 +26,7 @@ their panel and get connected with you.</p>
             <button class="zx-btn blue">Filter</button>
         </form>
         <span class="actions" style="margin-left:auto">
-            <button type="button" class="zx-btn blue" onclick="zxNewsAdd()">&#10010; Add News</button>
+            <button type="button" class="zx-btn blue" onclick="zxNewsAdd()"><x-icon name="add" size="16" /> Add News</button>
         </span>
     </div>
     @include('admin.sms._tools', ['csv' => request()->fullUrlWithQuery(['per_page' => 500])])

@@ -6,7 +6,7 @@
     @include('admin.sms._tools_style')
     <style>
         .cn-for { font-weight: 600; }
-        .cn-sub { color: var(--ink-3); font-size: 11px; min-width: 240px; }
+        .cn-sub { color: var(--ink-3); font-size: 11px; min-width: 170px; overflow-wrap: anywhere; }
         .role-chip { background: var(--brand-soft); color: var(--brand); font-size: 11px; font-weight: 600;
             padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
     </style>
@@ -96,10 +96,10 @@ automatically credits the amount to the user's balance. When the payment is made
                                 <form method="POST" action="{{ route('admin.credit-notes.destroy', $note) }}" style="display:inline"
                                       onsubmit="return confirm('Delete {{ $note->reference() }}? The credit it granted is reversed.')">
                                     @csrf @method('DELETE')
-                                    <button class="zx-btn red">Del</button>
+                                    <button class="zx-btn red" title="Delete" aria-label="Delete"><x-icon name="delete" size="16" /></button>
                                 </form>
                             @else
-                                <span style="color:#8a9099">settled</span>
+                                <span style="color:var(--ink-3)">settled</span>
                             @endif
                         </td>
                     </tr>

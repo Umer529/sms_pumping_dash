@@ -14,7 +14,7 @@ goes to the admin, who approves it and then confirms the payment.</p>
 <div class="panel">
     <div class="head">Your Balance</div>
     <div class="body">
-        <p style="margin:0;color:#444">
+        <p style="margin:0;color:var(--ink)">
             Available: <strong>{{ $currency }} {{ number_format($balance, 2) }}</strong> &middot;
             Not yet invoiced: <strong>{{ $currency }} {{ number_format((float) $pendingNotes, 2) }}</strong> &middot;
             Minimum request: <strong>{{ $currency }} {{ number_format($minPayout, 2) }}</strong>
@@ -26,11 +26,11 @@ goes to the admin, who approves it and then confirms the payment.</p>
     <div class="head">New Request</div>
     <div class="body">
         @if ($open)
-            <p style="margin:0;color:#444">You have a <strong>{{ $open->status }}</strong> request for
+            <p style="margin:0;color:var(--ink)">You have a <strong>{{ $open->status }}</strong> request for
                 <strong>{{ $open->currency }} {{ number_format((float) $open->amount, 2) }}</strong>
                 awaiting a decision. You can send a new one once it is settled.</p>
         @elseif ($balance < $minPayout)
-            <p style="margin:0;color:#444">Your balance is below the minimum of
+            <p style="margin:0;color:var(--ink)">Your balance is below the minimum of
                 <strong>{{ $currency }} {{ number_format($minPayout, 2) }}</strong>.</p>
         @else
             <form method="POST" action="{{ route('payouts.store') }}" class="zx-form">

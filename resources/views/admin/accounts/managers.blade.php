@@ -8,7 +8,7 @@
         .acc-search input[name=q] { flex: 2; min-width: 240px; }
         .acc-search select { width: auto; min-width: 140px; }
         .show-records { display: flex; justify-content: flex-end; align-items: center; gap: 8px;
-            padding: 12px 16px; border-bottom: 1px solid #e6ebf0; font-weight: 600; }
+            padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
         .show-records select { width: auto; }
         .pw-form input { width: 120px; }
     </style>
@@ -36,7 +36,7 @@ create ranges, import numbers or touch SMPP/HTTP settings.</p>
 
 <div class="panel">
     <div class="head">Manager Accounts
-        <span class="actions"><button type="button" class="zx-btn green" onclick="document.getElementById('create-manager').showModal()">&#10010; Create Manager</button></span>
+        <span class="actions"><button type="button" class="zx-btn green" onclick="document.getElementById('create-manager').showModal()"><x-icon name="add" size="16" /> Create Manager</button></span>
     </div>
     <div class="show-records">
         Show Records:

@@ -6,17 +6,17 @@
     <style>
         .range-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 28px; }
         @media (max-width: 1200px) { .range-grid { grid-template-columns: 1fr; } }
-        .range-grid > div { border-right: 1px solid #e3e8ee; padding-right: 28px; }
+        .range-grid > div { border-right: 1px solid var(--line); padding-right: 28px; }
         .range-grid > div:last-child { border-right: none; padding-right: 0; }
         .rf label.f { display: block; font-weight: 700; margin: 14px 0 6px; }
         .rf .req { color: #d9534f; }
-        .rf .hint3 { color: #888; font-size: 12px; margin: 5px 0 0; }
-        .rf .subhead { background: #f4f6f8; border: 1px solid #e3e8ee; border-radius: 3px;
+        .rf .hint3 { color: var(--ink-3); font-size: 12px; margin: 5px 0 0; }
+        .rf .subhead { background: var(--surface-2); border: 1px solid var(--line); border-radius: 3px;
             font-weight: 700; padding: 10px 14px; margin: 18px 0 4px; }
         .rf .subhead:first-child { margin-top: 0; }
         .rf .rate-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
         .rf .rate-row .term { width: 60px; font-weight: 700; text-align: right; }
-        .rf .foot { background: #f7f9fa; border-top: 1px solid #e3e8ee; margin: 18px -16px -16px;
+        .rf .foot { background: var(--surface-2); border-top: 1px solid var(--line); margin: 18px -16px -16px;
             padding: 14px 16px; display: flex; gap: 8px; }
     </style>
 @endpush
