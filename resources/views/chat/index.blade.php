@@ -83,9 +83,19 @@
     .c-lock input { width: 140px; text-align: center; letter-spacing: .3em; border: 1px solid var(--line);
         border-radius: 8px; padding: 8px; background: var(--surface); color: var(--ink); }
 
-    @media (max-width: 860px) {
-        .chat { grid-template-columns: 1fr; height: auto; }
-        .chat .col { min-height: 70vh; }
+    .c-back { display: none; }
+    @media (max-width: 1024px) {
+        .chat { grid-template-columns: 280px 1fr; height: calc(100dvh - 150px); }
+    }
+    /* Phone: one pane at a time. The list is the default; an opened room shows only the thread. */
+    @media (max-width: 640px) {
+        .chat { grid-template-columns: 1fr; height: calc(100dvh - 120px); }
+        .chat.in-list > .col:last-child, .chat.in-room > .col:first-child { display: none; }
+        /* Back, avatar and title fill the first row; the room actions wrap onto the next. */
+        .c-head { flex-wrap: wrap; gap: 8px 10px; }
+        .c-head .ttl { flex: 1 0 calc(100% - 104px); }
+        .c-back { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+            border-radius: 8px; border: 1px solid var(--line); color: var(--ink-2); font-size: 18px; text-decoration: none; flex: none; }
     }
 </style>
 @endpush
@@ -99,7 +109,7 @@
 @endphp
 
 @section('content')
-<div class="chat">
+<div class="chat {{ request()->filled('room') ? 'in-room' : 'in-list' }}">
     <section class="col">
         <div class="c-top">
             <a href="{{ route('dashboard') }}" class="back">&larr; Panel</a>
@@ -183,6 +193,7 @@
             <div class="c-blank"><div class="c-empty-note">Pick a conversation on the left.</div></div>
         @else
             <div class="c-head">
+                <a href="{{ route('chat.index') }}" class="c-back" aria-label="Back to conversations">&larr;</a>
                 @if ($current->is_upline)
                     <span class="c-av sys"><x-icon name="headset" size="22" /></span>
                 @elseif ($current->kind === \App\Models\ChatRoom::BROADCAST)

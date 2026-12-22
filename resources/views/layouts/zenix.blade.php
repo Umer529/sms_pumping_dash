@@ -200,13 +200,50 @@
 
         .flash-err { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 10px;
             padding: 12px 16px; margin-bottom: 18px; font-weight: 500; }
+
+        /* ---- Tablet and phone: the sidebar becomes a drawer behind a menu button ---- */
+        .topbar .menu-btn, .zx-scrim { display: none; }
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); transition: transform .25s ease; z-index: 40;
+                box-shadow: 0 0 40px rgba(0,0,0,.25); }
+            body.nav-open .sidebar { transform: none; }
+            .zx-scrim { position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 30; }
+            body.nav-open .zx-scrim { display: block; }
+            body.nav-open { overflow: hidden; }
+            .main { margin-left: 0; }
+            .topbar { padding: 12px 18px; gap: 12px; position: sticky; top: 0; z-index: 20; }
+            .topbar .menu-btn { display: grid; }
+            .topbar .logo { gap: 10px; min-width: 0; flex: 1; }
+            .zx-content { padding: 22px 18px; }
+        }
+        @media (max-width: 640px) {
+            .topbar .logo .utc, .topbar .chip > span:not(.av) { display: none; }
+            .topbar .chip { padding: 3px; }
+            .topbar .logo { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            .topbar .user { gap: 6px; }
+            .topbar .user form button { padding: 7px 10px; }
+            .zx-content { padding: 18px 12px; }
+            .page-title { font-size: 22px; }
+            .breadcrumb { margin-bottom: 18px; }
+            .panel { border-radius: 10px; margin-bottom: 16px; }
+            .panel .head { flex-wrap: wrap; gap: 10px; padding: 14px 16px; }
+            .panel .body { padding: 16px; }
+            .zx-form .row2 { grid-template-columns: 1fr; gap: 6px; }
+            .zx-content .zx-form .row2 label { text-align: left; }
+            dialog.zx-modal { max-width: 100vw; width: 100vw; max-height: 100dvh; border-radius: 0; margin: 0; }
+            .zx-modal .m-body { padding: 6px 16px 16px; }
+            .zx-modal .pair, .zx-content .pair2 { flex-wrap: wrap; display: flex; }
+            .zx-modal .pair > *, .zx-content .pair2 > * { flex: 1 1 100%; }
+            /* Filter bars (flex forms without label rows): full-width fields read better than ragged ones. */
+            .zx-content form.zx-form:not(:has(.row2)) > :is(input, select) { flex: 1 1 100%; width: 100%; min-width: 0; }
+        }
     </style>
     @stack('styles')
 </head>
 <body class="@hasSection('bare') zx-bare @endif">
 @php $zxUser = auth()->user(); @endphp
 <div class="zx-frame">
-    <aside class="sidebar">
+    <aside class="sidebar" id="zxSidebar">
         <a href="{{ route('dashboard') }}" class="brand">
             @if (!empty($zxSettings['panel_logo_url']))
                 <img src="{{ $zxSettings['panel_logo_url'] }}" alt="{{ $zxSettings['site_name'] ?? 'ZENIX SMS' }}">
@@ -312,8 +349,11 @@
         </nav>
     </aside>
 
+    <div class="zx-scrim" onclick="zxNav(false)"></div>
+
     <div class="main">
         <header class="topbar">
+            <button type="button" class="icon-btn menu-btn" onclick="zxNav()" aria-label="Open menu" aria-controls="zxSidebar"><x-icon name="menu" size="20" /></button>
             <div class="logo">
                 @if (!empty($zxSettings['panel_logo_url']))
                     <img src="{{ $zxSettings['panel_logo_url'] }}" alt="{{ $zxSettings['site_name'] ?? 'ZENIX SMS' }}" style="max-height:34px;vertical-align:middle">
@@ -377,6 +417,13 @@
         const ok = document.execCommand('copy'); ta.remove();
         return ok ? Promise.resolve() : Promise.reject(new Error('copy refused'));
     }
+
+    // Drawer menu on tablet/phone; picking a page or pressing Escape closes it.
+    function zxNav(open) {
+        document.body.classList.toggle('nav-open', open);
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') zxNav(false); });
+    document.querySelectorAll('#zxSidebar nav a[href]').forEach((a) => a.addEventListener('click', () => zxNav(false)));
 
     // Theme choice is per browser, not per account, so it lives in localStorage.
     function zxTheme() {

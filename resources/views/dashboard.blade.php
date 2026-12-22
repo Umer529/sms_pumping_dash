@@ -4,12 +4,12 @@
 
 @push('styles')
 <style>
-    .db-pill { position: absolute; right: 28px; top: 32px; background: var(--surface); border: 1px solid var(--line);
+    /* As on IMS: its own right-aligned row under the breadcrumb, above the cards. */
+    .db-pill { width: fit-content; margin: -6px 0 20px auto; background: var(--surface); border: 1px solid var(--line);
         border-radius: 999px; padding: 6px 14px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em;
         color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
     .db-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brand);
         box-shadow: 0 0 0 3px var(--brand-soft); }
-    .zx-content { position: relative; }
 
     .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-bottom: 22px; }
     .kpi { border-radius: 8px; color: #fff; padding: 22px 18px 18px; position: relative; min-height: 106px;
@@ -30,7 +30,8 @@
     .db-row { display: grid; grid-template-columns: 1fr 400px; gap: 22px; margin-bottom: 22px; align-items: start; }
     .db-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 22px; }
     @media (max-width: 1200px) { .kpis { grid-template-columns: repeat(2, 1fr); } .db-row { grid-template-columns: 1fr; } }
-    @media (max-width: 820px) { .kpis, .db-row2 { grid-template-columns: 1fr; } .db-pill { position: static; margin-bottom: 16px; width: fit-content; } }
+    @media (max-width: 820px) { .db-row2 { grid-template-columns: 1fr; } .db-pill { margin: 0 0 16px; letter-spacing: .06em; } }
+    @media (max-width: 560px) { .kpis { grid-template-columns: 1fr; gap: 14px; } }
 
     .chart .body { padding: 26px 30px; }
     .chart h3 { margin: 0 0 18px; font-size: 16px; font-weight: 600; }

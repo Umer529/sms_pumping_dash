@@ -5,7 +5,7 @@
 @push('styles')
     <style>
         .range-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 28px; }
-        @media (max-width: 1200px) { .range-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 1200px) { .range-grid { grid-template-columns: 1fr; } .range-grid > div { border-right: none; padding-right: 0; } }
         .range-grid > div { border-right: 1px solid var(--line); padding-right: 28px; }
         .range-grid > div:last-child { border-right: none; padding-right: 0; }
         .rf label.f { display: block; font-weight: 700; margin: 14px 0 6px; }
