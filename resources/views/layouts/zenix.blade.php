@@ -423,7 +423,7 @@
         document.body.classList.toggle('nav-open', open);
     }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') zxNav(false); });
-    document.querySelectorAll('#zxSidebar nav a[href]').forEach((a) => a.addEventListener('click', () => zxNav(false)));
+    document.querySelectorAll('#zxSidebar nav a[href]:not(.grp-head)').forEach((a) => a.addEventListener('click', () => zxNav(false)));
 
     // Theme choice is per browser, not per account, so it lives in localStorage.
     function zxTheme() {
