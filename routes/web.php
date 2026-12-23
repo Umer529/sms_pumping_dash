@@ -53,11 +53,13 @@ Route::middleware('auth')->group(function () {
         Route::post('rooms/{room}/unlock-for-good', 'unlockForGood')->middleware('throttle:10,1')->name('unlock-for-good');
     });
 
-    // The smaller IMS panel pages, each scoped in the controller. Only clients.store writes.
+    // The smaller IMS panel pages, each scoped in the controller. Only the clients.* routes below the index write.
     Route::controller(App\Http\Controllers\AgentPanelController::class)->group(function () {
         Route::get('test-panel', 'testPanel')->middleware('role:agent,manager,admin,client')->name('test-panel.index');
         Route::get('clients', 'clients')->middleware('role:agent,manager')->name('clients.index');
         Route::post('clients', 'storeChild')->middleware('role:agent,manager')->name('clients.store');
+        Route::put('clients/{user}', 'updateChild')->middleware('role:agent,manager')->name('clients.update');
+        Route::patch('clients/{user}/toggle', 'toggleChild')->middleware('role:agent,manager')->name('clients.toggle');
         Route::get('notifications', 'notifications')->name('notifications.index');
         Route::get('credits', 'credits')->middleware('role:agent,manager')->name('credits.index');
         Route::get('audit', 'audit')->name('audit.index');

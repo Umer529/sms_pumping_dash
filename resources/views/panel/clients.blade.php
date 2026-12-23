@@ -7,6 +7,9 @@
 @endpush
 
 @section('content')
+@if ($errors->edit->any())
+    <div class="flash-err">{{ $errors->edit->first() }}</div>
+@endif
 <div class="panel">
     <div class="head">{{ $isManager ? 'Agents' : 'Clients' }} <span style="font-weight:500;letter-spacing:0;text-transform:none;color:var(--ink-3)">{{ $clients->total() }} total</span></div>
     <div class="pn-tools">
@@ -29,7 +32,14 @@
                 <td class="num">{{ number_format($c->numbers_count) }}</td>
                 <td class="num">{{ number_format($c->sms_30d) }}</td>
                 <td class="pn-mono" style="font-size:12px">{{ $c->created_at?->format('Y-m-d') }}</td>
-                <td style="text-align:right">
+                <td style="text-align:right;white-space:nowrap">
+                    <button type="button" class="zx-btn gray" style="padding:6px 12px" data-action="{{ route('clients.update', $c) }}"
+                        data-username="{{ $c->username }}" data-name="{{ $c->name }}" data-email="{{ $c->email }}"
+                        onclick="zxEditChild(this)"><x-icon name="edit" size="15" style="vertical-align:-3px" /> Edit</button>
+                    <form method="POST" action="{{ route('clients.toggle', $c) }}" style="display:inline">
+                        @csrf @method('PATCH')
+                        <button class="zx-btn {{ $c->status === 'active' ? 'red' : 'green' }}" style="padding:6px 12px"><x-icon name="power" size="15" style="vertical-align:-3px" /> {{ $c->status === 'active' ? 'Disable' : 'Enable' }}</button>
+                    </form>
                     <form method="POST" action="{{ route('chat.start', $c) }}" style="display:inline">
                         @csrf
                         <button class="zx-btn blue" style="padding:6px 12px"><x-icon name="chat" size="15" style="vertical-align:-3px" /> Message</button>
@@ -74,6 +84,38 @@
         </div>
     </form>
 </dialog>
+<dialog id="edit-client" class="zx-modal" style="width:640px">
+    <form method="POST" class="zx-form">
+        @csrf @method('PUT')
+        <div class="m-head"><span>Edit <span id="ec-username"></span></span>
+            <button type="button" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button></div>
+        <div class="m-body">
+            <div><label class="f" for="ec-name">Full name</label>
+                <input type="text" id="ec-name" name="name"></div>
+            <div><label class="f" for="ec-email">Email</label>
+                <input type="email" id="ec-email" name="email"></div>
+            <div><label class="f" for="ec-password">New password</label>
+                <input type="password" id="ec-password" name="password" autocomplete="new-password">
+                <div class="hint2">leave empty to keep the current one</div></div>
+            <div><label class="f" for="ec-password2">Confirm new password</label>
+                <input type="password" id="ec-password2" name="password_confirmation" autocomplete="new-password"></div>
+        </div>
+        <div class="m-foot">
+            <button type="button" class="zx-btn gray" onclick="this.closest('dialog').close()">Cancel</button>
+            <button class="zx-btn green">Save</button>
+        </div>
+    </form>
+</dialog>
+<script>
+    function zxEditChild(b) {
+        const d = document.getElementById('edit-client');
+        d.querySelector('form').action = b.dataset.action;
+        document.getElementById('ec-username').textContent = b.dataset.username;
+        document.getElementById('ec-name').value = b.dataset.name;
+        document.getElementById('ec-email').value = b.dataset.email;
+        d.showModal();
+    }
+</script>
 @if ($errors->any())
     <script>document.getElementById('add-client').showModal();</script>
 @endif

@@ -87,6 +87,40 @@ class AgentPanelTest extends TestCase
         $this->assertDatabaseMissing('users', ['username' => 'x_client']);
     }
 
+    public function test_an_agent_edits_and_disables_only_their_own_clients(): void
+    {
+        $foreign = User::factory()->client($this->stranger)->create(['username' => 'client_elsewhere']);
+
+        // Role, parent, username and status are not editable, whatever the form claims.
+        $this->actingAs($this->agent)->put(route('clients.update', $this->client), ['name' => 'New Name',
+            'password' => 'changed12', 'password_confirmation' => 'changed12', 'role' => 'admin',
+            'parent_id' => $this->admin->id, 'username' => 'hijack', 'status' => 'disabled'])->assertSessionHasNoErrors();
+        $c = $this->client->fresh();
+        $this->assertSame(['New Name', 'client', $this->agent->id, 'client_one', 'active'],
+            [$c->name, $c->role, $c->parent_id, $c->username, $c->status]);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('changed12', $c->password));
+
+        // An empty password keeps the old one.
+        $this->actingAs($this->agent)->put(route('clients.update', $this->client), ['name' => 'Again']);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('changed12', $this->client->fresh()->password));
+
+        $this->actingAs($this->agent)->patch(route('clients.toggle', $this->client));
+        $this->assertSame('disabled', $this->client->fresh()->status);
+        $this->actingAs($this->agent)->patch(route('clients.toggle', $this->client));
+        $this->assertSame('active', $this->client->fresh()->status);
+
+        // Someone else's client, one's own parent, and a grandchild are all out of reach.
+        $this->actingAs($this->agent)->put(route('clients.update', $foreign), ['name' => 'x'])->assertNotFound();
+        $this->actingAs($this->agent)->patch(route('clients.toggle', $foreign))->assertNotFound();
+        $this->actingAs($this->agent)->patch(route('clients.toggle', $this->manager))->assertNotFound();
+        $this->actingAs($this->manager)->patch(route('clients.toggle', $this->client))->assertNotFound();
+        $this->actingAs($this->client)->patch(route('clients.toggle', $this->client))->assertForbidden();
+        $this->assertSame('active', $foreign->fresh()->status);
+
+        $this->actingAs($this->manager)->patch(route('clients.toggle', $this->agent));
+        $this->assertSame('disabled', $this->agent->fresh()->status);
+    }
+
     public function test_my_clients_lists_only_direct_children(): void
     {
         User::factory()->client($this->stranger)->create(['username' => 'client_elsewhere']);

@@ -18,7 +18,7 @@ use Illuminate\View\View;
 
 /**
  * The smaller pages of the IMS-style agent panel. Each is a scoped read over
- * data the platform already keeps; only storeChild writes.
+ * data the platform already keeps; only the *Child methods write.
  */
 class AgentPanelController extends Controller
 {
@@ -103,6 +103,42 @@ class AgentPanelController extends Controller
         ActivityLog::record($request->user()->id, "{$role}:create", "Created {$role} {$child->username}");
 
         return redirect(route('clients.index'))->with('status', ucfirst($role) . ' created.');
+    }
+
+    public function updateChild(Request $request, User $user): RedirectResponse
+    {
+        $this->ownChild($request, $user);
+
+        // Its own bag, so a failed edit does not reopen the Add dialog.
+        $data = $request->validateWithBag('edit', [
+            'name' => ['nullable', 'string', 'max:120'],
+            'email' => ['nullable', 'email', 'max:190'],
+            'password' => ['nullable', 'string', 'min:6', 'confirmed'],
+        ]);
+        if (empty($data['password'])) {
+            unset($data['password']);
+        }
+
+        $user->update($data);
+        ActivityLog::record($request->user()->id, "{$user->role}:update", "Updated {$user->role} {$user->username}");
+
+        return back()->with('status', "{$user->username} updated.");
+    }
+
+    public function toggleChild(Request $request, User $user): RedirectResponse
+    {
+        $this->ownChild($request, $user);
+
+        $user->update(['status' => $user->status === 'active' ? 'disabled' : 'active']);
+        ActivityLog::record($request->user()->id, "{$user->role}:{$user->status}", "Set {$user->username} {$user->status}");
+
+        return back()->with('status', "{$user->username} is now {$user->status}.");
+    }
+
+    /** Only direct children: 404 rather than 403, so other accounts stay invisible. */
+    private function ownChild(Request $request, User $user): void
+    {
+        abort_unless($user->parent_id === $request->user()->id, 404);
     }
 
     public function notifications(Request $request): View
