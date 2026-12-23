@@ -1,6 +1,6 @@
 @php
     $s = \App\Models\Setting::all();
-    $siteName = $s['site_name'] ?? config('app.name');
+    $siteName = $s['site_name'] ?? 'ZYNTRAX';
     $short = $s['short_name'] ?? strtok($siteName, ' ');
 @endphp
 <!DOCTYPE html>

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-echo "Building and deploying ZYNTRAX Pumping Platform..."
+echo "Building and deploying ZENIX SMS Pumping Platform..."
 # The layout loads Vite assets; build them into public/build so both the
 # app image (manifest) and nginx (static files) get them.
 docker run --rm -v "$PWD":/app -w /app node:22-alpine sh -c "npm ci && npm run build"
