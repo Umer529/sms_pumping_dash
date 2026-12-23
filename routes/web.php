@@ -36,7 +36,7 @@ Route::middleware('auth')->group(function () {
 
     // Platform-wide, on purpose: it answers "is this sender live anywhere",
     // which is useless if narrowed to the ranges the viewer already holds.
-    Route::middleware('role:agent,manager,admin')->group(function () {
+    Route::middleware('role:agent,manager,admin,client')->group(function () {
         Route::get('cli-search', [App\Http\Controllers\CliSearchController::class, 'index'])->name('cli-search.index');
     });
 
@@ -53,10 +53,11 @@ Route::middleware('auth')->group(function () {
         Route::post('rooms/{room}/unlock-for-good', 'unlockForGood')->middleware('throttle:10,1')->name('unlock-for-good');
     });
 
-    // The smaller IMS panel pages. Read-only, each scoped in the controller.
+    // The smaller IMS panel pages, each scoped in the controller. Only clients.store writes.
     Route::controller(App\Http\Controllers\AgentPanelController::class)->group(function () {
-        Route::get('test-panel', 'testPanel')->middleware('role:agent,manager,admin')->name('test-panel.index');
+        Route::get('test-panel', 'testPanel')->middleware('role:agent,manager,admin,client')->name('test-panel.index');
         Route::get('clients', 'clients')->middleware('role:agent,manager')->name('clients.index');
+        Route::post('clients', 'storeChild')->middleware('role:agent,manager')->name('clients.store');
         Route::get('notifications', 'notifications')->name('notifications.index');
         Route::get('credits', 'credits')->middleware('role:agent,manager')->name('credits.index');
         Route::get('audit', 'audit')->name('audit.index');

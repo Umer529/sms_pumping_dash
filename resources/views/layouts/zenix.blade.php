@@ -258,13 +258,13 @@
             // A group is shown when any child is visible, open when any is active.
             $L = fn ($label, $route, $match, $roles = null, $icon = null) => compact('label', 'route', 'match', 'roles', 'icon');
             $G = fn ($label, $icon, $items) => ['label' => $label, 'icon' => $icon, 'items' => $items];
-            $staff = ['agent', 'manager', 'admin'];
             $earners = ['agent', 'manager'];
+            $panel = ['agent', 'manager', 'admin', 'client'];
 
             $zxMenu = [
                 'MAIN' => [
                     $L('Dashboard', 'dashboard', 'dashboard', null, 'dashboard'),
-                    $L('CLI Search', 'cli-search.index', 'cli-search.*', $staff, 'search'),
+                    $L('CLI Search', 'cli-search.index', 'cli-search.*', $panel, 'search'),
                     $L('Chat', 'chat.index', 'chat.*', null, 'chat'),
                     $G('SMS Module', 'mail', [
                         $L('Number Pool', 'admin.pool.index', 'admin.pool.*', ['admin']),
@@ -276,7 +276,7 @@
                         $L('Unassign Numbers', 'unassign.index', 'unassign.*', ['manager', 'admin']),
                         $L('CLI Limits', 'admin.cli-lists.index', 'admin.cli-lists.*', ['admin']),
                     ]),
-                    $L('SMS Test Panel', 'test-panel.index', 'test-panel.*', $staff, 'science'),
+                    $L('SMS Test Panel', 'test-panel.index', 'test-panel.*', $panel, 'science'),
                     $G('Users', 'people', [
                         $L('Manage Manager', 'admin.managers.index', 'admin.managers.*', ['admin']),
                         $L('Manage Agent', 'admin.agents.index', 'admin.agents.*', ['admin']),

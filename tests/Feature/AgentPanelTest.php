@@ -51,12 +51,40 @@ class AgentPanelTest extends TestCase
     {
         $this->actingAs($this->client)->get(route('clients.index'))->assertForbidden();
         $this->actingAs($this->client)->get(route('credits.index'))->assertForbidden();
-        $this->actingAs($this->client)->get(route('test-panel.index'))->assertForbidden();
         $this->actingAs($this->admin)->get(route('clients.index'))->assertForbidden();
 
         $this->actingAs($this->agent)->get(route('test-panel.index'))->assertOk();
+        $this->actingAs($this->client)->get(route('test-panel.index'))->assertOk();
+        $this->actingAs($this->client)->get(route('cli-search.index'))->assertOk();
         $this->actingAs($this->client)->get(route('notifications.index'))->assertOk();
         $this->actingAs($this->client)->get(route('audit.index'))->assertOk();
+    }
+
+    public function test_an_agent_adds_a_client_under_themselves(): void
+    {
+        $form = ['username' => 'new_client', 'password' => 'secret12', 'password_confirmation' => 'secret12',
+            'role' => 'admin', 'parent_id' => $this->admin->id];
+
+        $this->actingAs($this->agent)->post(route('clients.store'), $form)->assertRedirect(route('clients.index'));
+
+        // Role and parent come from the server, whatever the form claims.
+        $created = User::where('username', 'new_client')->firstOrFail();
+        $this->assertSame('client', $created->role);
+        $this->assertSame($this->agent->id, $created->parent_id);
+        $this->actingAs($this->agent)->get(route('clients.index'))->assertSee('new_client');
+
+        $this->actingAs($this->agent)->post(route('clients.store'), $form)->assertSessionHasErrors('username');
+        // A manager's new account is an agent, one level down from them.
+        $this->actingAs($this->manager)->post(route('clients.store'), ['username' => 'new_agent', 'password' => 'secret12',
+            'password_confirmation' => 'secret12'])->assertRedirect(route('clients.index'));
+        $agent = User::where('username', 'new_agent')->firstOrFail();
+        $this->assertSame(['agent', $this->manager->id], [$agent->role, $agent->parent_id]);
+
+        foreach ([$this->client, $this->admin] as $other) {
+            $this->actingAs($other)->post(route('clients.store'), ['username' => 'x_client', 'password' => 'secret12',
+                'password_confirmation' => 'secret12'])->assertForbidden();
+        }
+        $this->assertDatabaseMissing('users', ['username' => 'x_client']);
     }
 
     public function test_my_clients_lists_only_direct_children(): void

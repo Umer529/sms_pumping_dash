@@ -15,6 +15,7 @@
             <input type="search" id="q" name="q" value="{{ $q }}" placeholder="username">
             <button class="zx-btn blue">Filter</button>
         </form>
+        <button type="button" class="zx-btn green" onclick="document.getElementById('add-client').showModal()"><x-icon name="add" size="16" /> Add {{ $isManager ? 'Agent' : 'Client' }}</button>
     </div>
     <table>
         <tr>
@@ -44,4 +45,36 @@
         <span>{{ $clients->links() }}</span>
     </div>
 </div>
+
+<dialog id="add-client" class="zx-modal" style="width:640px">
+    <form method="POST" action="{{ route('clients.store') }}" class="zx-form">
+        @csrf
+        <div class="m-head">Add {{ $isManager ? 'Agent' : 'Client' }}
+            <button type="button" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button></div>
+        <div class="m-body">
+            <div><label class="f" for="ac-username">Username <span class="req">*</span></label>
+                <input type="text" id="ac-username" name="username" value="{{ old('username') }}" required>
+                <div class="hint2">3-32 letters, digits, . - _</div>
+                @error('username')<div class="hint2" style="color:var(--red)">{{ $message }}</div>@enderror</div>
+            <div><label class="f" for="ac-name">Full name</label>
+                <input type="text" id="ac-name" name="name" value="{{ old('name') }}"></div>
+            <div><label class="f" for="ac-password">Password <span class="req">*</span></label>
+                <input type="password" id="ac-password" name="password" required autocomplete="new-password">
+                <div class="hint2">at least 6 characters</div>
+                @error('password')<div class="hint2" style="color:var(--red)">{{ $message }}</div>@enderror</div>
+            <div><label class="f" for="ac-password2">Confirm password <span class="req">*</span></label>
+                <input type="password" id="ac-password2" name="password_confirmation" required autocomplete="new-password"></div>
+            <div><label class="f" for="ac-email">Email</label>
+                <input type="email" id="ac-email" name="email" value="{{ old('email') }}">
+                @error('email')<div class="hint2" style="color:var(--red)">{{ $message }}</div>@enderror</div>
+        </div>
+        <div class="m-foot">
+            <button type="button" class="zx-btn gray" onclick="this.closest('dialog').close()">Cancel</button>
+            <button class="zx-btn green">Add {{ $isManager ? 'Agent' : 'Client' }}</button>
+        </div>
+    </form>
+</dialog>
+@if ($errors->any())
+    <script>document.getElementById('add-client').showModal();</script>
+@endif
 @endsection

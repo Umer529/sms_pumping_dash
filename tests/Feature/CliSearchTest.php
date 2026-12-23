@@ -137,9 +137,12 @@ class CliSearchTest extends TestCase
         $this->assertStringContainsString('>3<', $html);
     }
 
-    public function test_clients_may_not_reach_the_page(): void
+    public function test_clients_reach_the_page_but_test_accounts_do_not(): void
     {
         $this->actingAs(User::factory()->client($this->agent)->create())
+            ->get(route('cli-search.index'))
+            ->assertOk();
+        $this->actingAs(User::factory()->test()->create())
             ->get(route('cli-search.index'))
             ->assertForbidden();
     }

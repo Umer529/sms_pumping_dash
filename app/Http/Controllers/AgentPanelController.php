@@ -10,13 +10,15 @@ use App\Models\Setting;
 use App\Models\SmsMessage;
 use App\Models\User;
 use App\Support\AccountContext;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
  * The smaller pages of the IMS-style agent panel. Each is a scoped read over
- * data the platform already keeps; none of them writes.
+ * data the platform already keeps; only storeChild writes.
  */
 class AgentPanelController extends Controller
 {
@@ -72,6 +74,35 @@ class AgentPanelController extends Controller
             ->withQueryString();
 
         return view('panel.clients', ['clients' => $clients, 'q' => $q, 'isManager' => $user->hasRole('manager')]);
+    }
+
+    /**
+     * The account tree grows one level at a time: a manager opens agents, an
+     * agent opens clients, always directly under themselves.
+     */
+    public function storeChild(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'username' => ['required', 'regex:/^[A-Za-z0-9._-]{3,32}$/', 'unique:users,username'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+            'name' => ['nullable', 'string', 'max:120'],
+            'email' => ['nullable', 'email', 'max:190'],
+        ]);
+
+        $role = $request->user()->hasRole('manager') ? AccountContext::ROLE_AGENT : AccountContext::ROLE_CLIENT;
+
+        // Role and parent are set here, never taken from the form.
+        $child = User::create($data + [
+            'role' => $role,
+            'parent_id' => $request->user()->id,
+            'currency' => $request->user()->currency ?? 'USD',
+            'status' => 'active',
+            'api_token' => Str::random(24),
+        ]);
+
+        ActivityLog::record($request->user()->id, "{$role}:create", "Created {$role} {$child->username}");
+
+        return redirect(route('clients.index'))->with('status', ucfirst($role) . ' created.');
     }
 
     public function notifications(Request $request): View
