@@ -56,6 +56,21 @@ class AgentPanelTest extends TestCase
         $this->actingAs($this->agent)->get(route('numbers.index'))->assertSee('Un-assign');
     }
 
+    public function test_my_numbers_counts_only_the_agents_own_numbers(): void
+    {
+        $range = \App\Models\NumberRange::factory()->create();
+        \App\Models\Number::factory()->for($range)->count(5)->create(); // the platform's free pool
+        \App\Models\Number::factory()->for($range)->count(2)->create(['status' => 'assigned', 'assigned_agent_id' => $this->agent->id]);
+        \App\Models\Number::factory()->for($range)->create(['status' => 'assigned', 'assigned_agent_id' => $this->agent->id])
+            ->forceFill(['assigned_client_id' => $this->client->id])->save();
+
+        $this->actingAs($this->agent)->get(route('numbers.index'))->assertOk()
+            ->assertDontSee('All numbers on the platform')
+            ->assertSeeInOrder(['Your numbers:', '3', 'total', '1', 'given to clients', '2', 'not yet given'], false);
+        $this->actingAs($this->admin)->get(route('numbers.index'))
+            ->assertSeeInOrder(['All numbers on the platform:', '8', 'total', '3', 'allocated to agents', '5', 'free'], false);
+    }
+
     public function test_panel_pages_are_role_gated(): void
     {
         $this->actingAs($this->client)->get(route('clients.index'))->assertForbidden();

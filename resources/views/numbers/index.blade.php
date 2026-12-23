@@ -17,9 +17,13 @@
 @section('content')
 {{-- Platform totals and the bulk tools are not a client's business. --}}
 @php $isClient = auth()->user()->hasRole('client'); @endphp
-<p class="info-lead">@if ($isClient)Numbers currently receiving traffic for your account.@else All numbers on the platform: <strong>{{ number_format($totals->total) }}</strong> total &mdash;
+<p class="info-lead">@if ($isClient)Numbers currently receiving traffic for your account.
+    @elseif (auth()->user()->hasRole('admin'))All numbers on the platform: <strong>{{ number_format($totals->total) }}</strong> total &mdash;
     <strong>{{ number_format($totals->allocated) }}</strong> allocated to agents,
-    <strong>{{ number_format($totals->free) }}</strong> free.@endif<br>
+    <strong>{{ number_format($totals->free) }}</strong> free.
+    @else{{ auth()->user()->hasRole('manager') ? 'Numbers held by your agents' : 'Your numbers' }}: <strong>{{ number_format($totals->total) }}</strong> total &mdash;
+    <strong>{{ number_format($totals->with_client) }}</strong> given to clients,
+    <strong>{{ number_format($totals->total - $totals->with_client) }}</strong> not yet given.@endif<br>
     <span style="font-size:13px">Abbreviations : SD - SMS Daily, SW - SMS Weekly</span></p>
 
 <div class="panel">

@@ -13,7 +13,6 @@ use App\Services\NumberExport;
 use App\Support\AccountContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -47,8 +46,10 @@ class NumberController extends Controller
             ->paginate((int) ($request->per_page ?: 25))
             ->withQueryString();
 
-        $totals = DB::table('numbers')
+        // Through the model so the account scope applies: an agent or manager counts only its own numbers.
+        $totals = Number::query()->toBase()
             ->selectRaw('count(*) as total')
+            ->selectRaw('count(*) filter (where assigned_client_id is not null) as with_client')
             ->selectRaw("count(*) filter (where status in ('assigned','in_use')) as allocated")
             ->selectRaw("count(*) filter (where status = 'free') as free")
             ->first();
