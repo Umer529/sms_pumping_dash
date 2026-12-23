@@ -418,6 +418,35 @@
         return ok ? Promise.resolve() : Promise.reject(new Error('copy refused'));
     }
 
+    // Export the table in the button's panel: what is on screen, minus checkbox and button columns.
+    function zxExport(btn, kind, name) {
+        const table = btn.closest('.panel').querySelector('table');
+        if (!table) { alert('Nothing to export.'); return; }
+        const skip = new Set();
+        [...table.rows].forEach((r) => [...r.cells].forEach((c, i) => { if (c.querySelector('button, input[type=checkbox]')) skip.add(i); }));
+        const rows = [...table.rows].map((r) => [...r.cells]
+            .filter((c, i) => !skip.has(i))
+            .map((c) => c.textContent.replace(/\s+/g, ' ').trim()));
+        const tsv = rows.map((r) => r.join('\t')).join('\n');
+        if (kind === 'copy') {
+            zxCopy(tsv).then(() => { const t = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = t, 1200); });
+            return;
+        }
+        // shortcut: Excel gets an HTML table saved as .xls (Excel asks once before opening it); switch to a real .xlsx writer if that prompt matters.
+        const esc = (v) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        const body = {
+            txt: tsv,
+            // A leading = + - @ would run as a formula when the file is opened.
+            csv: rows.map((r) => r.map((v) => '"' + (/^[=+\-@]/.test(v) ? "'" : '') + v.replace(/"/g, '""') + '"').join(',')).join('\r\n'),
+            xls: '<html><head><meta charset="utf-8"></head><body><table>' + rows.map((r) => '<tr>' + r.map((v) => '<td style="mso-number-format:\'\\@\'">' + esc(v) + '</td>').join('') + '</tr>').join('') + '</table></body></html>',
+        }[kind];
+        const a = Object.assign(document.createElement('a'), {
+            href: URL.createObjectURL(new Blob(['\ufeff' + body], { type: kind === 'xls' ? 'application/vnd.ms-excel' : 'text/plain' })),
+            download: name + '.' + kind,
+        });
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+    }
+
     // Drawer menu on tablet/phone; picking a page or pressing Escape closes it.
     function zxNav(open) {
         document.body.classList.toggle('nav-open', open);

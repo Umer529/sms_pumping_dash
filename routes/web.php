@@ -96,6 +96,7 @@ Route::middleware(['auth', 'role'])->group(function () {
     });
 
     Route::get('allocate/{allocation}/download', [AllocationController::class, 'download'])->name('allocate.download');
+    Route::post('numbers/return', [App\Http\Controllers\NumberController::class, 'giveBack'])->middleware('role:client')->name('numbers.return');
     Route::post('numbers/bulk', [App\Http\Controllers\NumberController::class, 'bulk'])->name('numbers.bulk');
 
     Route::get('profile', [App\Http\Controllers\ProfileController::class, 'edit'])->name('profile.edit');

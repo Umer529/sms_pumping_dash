@@ -70,6 +70,10 @@
     <input type="hidden" name="agent_id" id="bulk-agent">
 <div class="panel">
     <div class="head">My Numbers
+        @if ($isClient)
+            <button type="submit" formaction="{{ route('numbers.return') }}" class="zx-btn red"
+                onclick="if (!zxChecked()) { alert('Select at least one number first.'); return false; } return confirm('Return the selected numbers to your agent? You will stop receiving SMS on them.')"><x-icon name="undo" size="16" /> Return</button>
+        @endif
         @unless ($isClient)
         <span class="bulk-btns">
             <button type="button" class="zx-btn" style="background:#1b87bf" onclick="zxBulk('allocate')"><x-icon name="check" size="16" /> Allocate</button>
@@ -90,6 +94,7 @@
     @if ($numbers->isEmpty())
         <div class="zx-empty">No numbers found.</div>
     @else
+        @include('partials.export-btns', ['name' => 'my-numbers'])
         <table>
             <tr>
                 <th><input type="checkbox" onclick="document.querySelectorAll('.row-ck').forEach(c => c.checked = this.checked)"></th>

@@ -19,6 +19,7 @@
                 <button class="zx-btn blue">Filter</button>
             </form>
         </div>
+        @include('partials.export-btns', ['name' => 'test-numbers'])
         <table>
             <tr><th>Range</th><th>Prefix</th><th>Test number</th></tr>
             @forelse ($tests as $t)
@@ -42,6 +43,7 @@
             <span>Recent inbound &middot; 24h</span>
             <a href="{{ request()->fullUrl() }}" class="zx-btn blue" title="Refresh" style="padding:6px 10px"><x-icon name="history" size="16" style="vertical-align:-3px" /></a>
         </div>
+        @include('partials.export-btns', ['name' => 'recent-inbound'])
         <table>
             <tr><th>Date</th><th>Range</th><th>Number</th><th>CLI</th><th>Message</th></tr>
             @forelse ($inbound as $m)

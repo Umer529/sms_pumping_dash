@@ -59,6 +59,7 @@ goes to the admin, who approves it and then confirms the payment.</p>
 
 <div class="panel">
     <div class="head">Your Requests</div>
+    @include('partials.export-btns', ['name' => 'payment-requests'])
     <table>
         <tr><th>Date</th><th>Amount</th><th>Mode</th><th>Details</th><th>Status</th><th>Paid</th><th>Action</th></tr>
         @forelse ($requests as $req)

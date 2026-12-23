@@ -48,6 +48,7 @@
     @if ($rows->isEmpty())
         <div class="zx-empty">No SMS on your numbers in this period.</div>
     @else
+        @include('partials.export-btns', ['name' => 'sms'])
         <div style="overflow-x:auto">
             <table>
                 <tr>

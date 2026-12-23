@@ -190,6 +190,29 @@ class AgentPanelTest extends TestCase
         $this->assertDatabaseHas('numbers', ['msisdn' => '447700900001', 'status' => 'free', 'assigned_agent_id' => null]);
     }
 
+    public function test_a_client_returns_only_its_own_numbers(): void
+    {
+        $range = \App\Models\NumberRange::factory()->create();
+        $otherClient = User::factory()->client($this->agent)->create();
+        [$mine, $theirs] = collect([$this->client, $otherClient])->map(function ($c) use ($range) {
+            $n = \App\Models\Number::factory()->for($range)->create(['status' => 'assigned', 'assigned_agent_id' => $this->agent->id]);
+            $n->forceFill(['assigned_client_id' => $c->id, 'client_payout' => 0.01, 'client_term' => '7/1'])->save();
+
+            return $n;
+        })->all();
+
+        $this->actingAs($this->client)->post(route('numbers.return'), ['ids' => [$mine->id, $theirs->id]])
+            ->assertSessionHas('status', '1 numbers returned.');
+
+        // Still the agent's, no longer the client's; the other client's number is untouched.
+        $this->assertDatabaseHas('numbers', ['id' => $mine->id, 'assigned_agent_id' => $this->agent->id,
+            'assigned_client_id' => null, 'client_payout' => null, 'status' => 'assigned']);
+        $this->assertDatabaseHas('numbers', ['id' => $theirs->id, 'assigned_client_id' => $otherClient->id]);
+
+        $this->actingAs($this->agent)->post(route('numbers.return'), ['ids' => [$theirs->id]])->assertForbidden();
+        $this->actingAs($this->client)->get(route('numbers.index'))->assertSee('Return')->assertSee('Excel');
+    }
+
     public function test_my_clients_lists_only_direct_children(): void
     {
         User::factory()->client($this->stranger)->create(['username' => 'client_elsewhere']);

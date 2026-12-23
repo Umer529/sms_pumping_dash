@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\NumberFilterRequest;
+use App\Models\ActivityLog;
 use App\Models\Number;
 use App\Models\NumberRange;
 use App\Models\SmsMessage;
@@ -110,6 +111,19 @@ class NumberController extends Controller
         }
 
         return back()->with('status', ucfirst($data['action']) . " applied to $done numbers.");
+    }
+
+    /** A client hands numbers back: they stay with the agent, minus the client and its rate. */
+    public function giveBack(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['ids' => ['required', 'array', 'max:1000'], 'ids.*' => ['integer']]);
+
+        $done = Number::whereIn('id', $data['ids'])
+            ->where('assigned_client_id', $request->user()->id)
+            ->update(['assigned_client_id' => null, 'client_payout' => null, 'client_term' => null]);
+        ActivityLog::record($request->user()->id, 'numbers:return', "Returned $done numbers to the agent");
+
+        return back()->with('status', "$done numbers returned.");
     }
 
     public function export(NumberFilterRequest $request): StreamedResponse

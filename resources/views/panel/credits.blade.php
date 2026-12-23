@@ -12,6 +12,7 @@ requested from <a href="{{ route('payouts.index') }}" style="color:var(--brand)"
 
 <div class="panel">
     <div class="head">Credit notes</div>
+    @include('partials.export-btns', ['name' => 'credit-notes'])
     <table>
         <tr><th>Period</th><th>Term</th><th class="num">SMS</th><th class="num">Amount</th><th>Due</th><th>Status</th></tr>
         @forelse ($notes as $n)
