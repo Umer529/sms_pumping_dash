@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\NumberFilterRequest;
 use App\Models\ActivityLog;
+use App\Models\ChatRoom;
 use App\Models\Number;
 use App\Models\NumberRange;
 use App\Models\SmsMessage;
@@ -118,10 +119,21 @@ class NumberController extends Controller
     {
         $data = $request->validate(['ids' => ['required', 'array', 'max:1000'], 'ids.*' => ['integer']]);
 
-        $done = Number::whereIn('id', $data['ids'])
-            ->where('assigned_client_id', $request->user()->id)
-            ->update(['assigned_client_id' => null, 'client_payout' => null, 'client_term' => null]);
-        ActivityLog::record($request->user()->id, 'numbers:return', "Returned $done numbers to the agent");
+        $client = $request->user();
+        $mine = Number::whereIn('id', $data['ids'])->where('assigned_client_id', $client->id);
+        $msisdns = (clone $mine)->orderBy('msisdn')->pluck('msisdn');
+
+        $done = $mine->update(['assigned_client_id' => null, 'client_payout' => null, 'client_term' => null]);
+        ActivityLog::record($client->id, 'numbers:return', "Returned $done numbers to the agent");
+
+        // Tell the agent where they will see it: a system line in their chat with this client.
+        if ($done && $client->parent_id) {
+            $room = ChatRoom::firstOrCreate(['kind' => ChatRoom::DIRECT, 'owner_id' => $client->parent_id, 'peer_id' => $client->id]);
+            $message = $room->messages()->create(['sender_id' => $client->id, 'is_system' => true,
+                'body' => "{$client->username} returned $done numbers: " . $msisdns->take(20)->implode(', ')
+                    . ($done > 20 ? ' and ' . ($done - 20) . ' more' : '')]);
+            $room->forceFill(['last_message_at' => $message->created_at])->save();
+        }
 
         return back()->with('status', "$done numbers returned.");
     }

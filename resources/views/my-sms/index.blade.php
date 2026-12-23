@@ -39,8 +39,9 @@
     <div class="show-records">
         Show Records:
         <select onchange="location = '{{ request()->fullUrlWithQuery(['per_page' => 'PP']) }}'.replace('PP', this.value)">
-            @foreach ([25, 50, 100, 500, 1000] as $pp)
-                <option value="{{ $pp }}" @selected($perPage === $pp)>{{ $pp }}</option>
+            {{-- shortcut: "All" stops at 10,000 rows; raise it or stream a server export if lists outgrow that. --}}
+            @foreach ([25, 50, 100, 500, 1000, 10000] as $pp)
+                <option value="{{ $pp }}" @selected($perPage === $pp)>{{ $pp === 10000 ? 'All (max 10,000)' : $pp }}</option>
             @endforeach
         </select>
         entries

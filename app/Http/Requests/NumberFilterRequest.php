@@ -20,7 +20,7 @@ class NumberFilterRequest extends FormRequest
             'status' => ['nullable', 'in:free,assigned,test,in_use'],
             'search' => ['nullable', 'string', 'max:100'],
             // Must cover every choice the Settings page offers.
-            'per_page' => ['nullable', 'integer', 'in:25,50,100,500,1000'],
+            'per_page' => ['nullable', 'integer', 'in:25,50,100,500,1000,10000'],
         ];
     }
 }

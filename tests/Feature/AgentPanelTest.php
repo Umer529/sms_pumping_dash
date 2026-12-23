@@ -209,6 +209,13 @@ class AgentPanelTest extends TestCase
             'assigned_client_id' => null, 'client_payout' => null, 'status' => 'assigned']);
         $this->assertDatabaseHas('numbers', ['id' => $theirs->id, 'assigned_client_id' => $otherClient->id]);
 
+        // The agent is told in its chat with the client, and can ask for the whole list on one page.
+        $this->actingAs($this->agent)->get(route('chat.index'))->assertOk();
+        $this->assertDatabaseHas('chat_messages', ['sender_id' => $this->client->id, 'is_system' => true,
+            'body' => "client_one returned 1 numbers: {$mine->msisdn}"]);
+        $this->actingAs($this->agent)->get(route('numbers.index', ['per_page' => 10000]))->assertOk()->assertSee('All (max 10,000)');
+        $this->actingAs($this->agent)->get(route('my-sms.index', ['per_page' => 10000]))->assertOk();
+
         $this->actingAs($this->agent)->post(route('numbers.return'), ['ids' => [$theirs->id]])->assertForbidden();
         $this->actingAs($this->client)->get(route('numbers.index'))->assertSee('Return')->assertSee('Excel');
     }

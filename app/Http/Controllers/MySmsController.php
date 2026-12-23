@@ -43,7 +43,7 @@ class MySmsController extends Controller
             );
 
         $perPage = (int) $request->input('per_page', Setting::get('per_page', '25'));
-        $perPage = in_array($perPage, [25, 50, 100, 500, 1000], true) ? $perPage : 25;
+        $perPage = in_array($perPage, [25, 50, 100, 500, 1000, 10000], true) ? $perPage : 25;
 
         $rows = (clone $query)
             ->select([
