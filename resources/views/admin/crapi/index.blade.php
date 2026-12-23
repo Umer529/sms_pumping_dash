@@ -69,7 +69,7 @@ straight into your SMS logs &mdash; exactly like SMPP and HTTP traffic, priced a
             <div class="row2"><label>Enabled</label>
                 <span><input type="checkbox" name="enabled" value="1" checked> Start polling immediately after saving.</span></div>
             <div class="row2"><label>Extra Headers</label>
-                <span><textarea name="extra_headers" rows="2" placeholder='{"X-Account": "zenix"}'>{{ old('extra_headers') }}</textarea>
+                <span><textarea name="extra_headers" rows="2" placeholder='{"X-Account": "acme"}'>{{ old('extra_headers') }}</textarea>
                 <small class="hint">Optional JSON object.</small></span></div>
             <div class="row2"><label>Field Map (advanced)</label>
                 <span><textarea name="field_map" rows="2" placeholder='{"msisdn": "to", "message": "text"}'>{{ old('field_map') }}</textarea>

@@ -399,7 +399,7 @@ final class Engine
             default => Pdu::ESME_ROK,
         };
 
-        $s->send($p->respond($status, ['id' => Setting::get('short_name', 'ZENIX')]));
+        $s->send($p->respond($status, ['id' => Setting::get('short_name', 'ZYNTRAX')]));
 
         if ($status !== Pdu::ESME_ROK) {
             $c->log('bind', "bind refused for \"{$p->body['system_id']}\" from {$s->peer}: "

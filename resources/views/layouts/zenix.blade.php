@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php $zxSettings = \App\Models\Setting::all(); @endphp
-    <title>{{ $zxSettings['short_name'] ?? $zxSettings['site_name'] ?? 'ZENIX' }} | @yield('title')</title>
+    <title>{{ $zxSettings['short_name'] ?? $zxSettings['site_name'] ?? 'ZYNTRAX' }} | @yield('title')</title>
     @if (!empty($zxSettings['favicon_url']))
         <link rel="icon" href="{{ $zxSettings['favicon_url'] }}">
     @endif
@@ -255,10 +255,10 @@
     <aside class="sidebar" id="zxSidebar">
         <a href="{{ route('dashboard') }}" class="brand">
             @if (!empty($zxSettings['panel_logo_url']))
-                <img src="{{ $zxSettings['panel_logo_url'] }}" alt="{{ $zxSettings['site_name'] ?? 'ZENIX SMS' }}">
+                <img src="{{ $zxSettings['panel_logo_url'] }}" alt="{{ $zxSettings['site_name'] ?? 'ZYNTRAX' }}">
             @else
-                <span class="mark">{{ mb_substr($zxSettings['short_name'] ?? 'ZENIX', 0, 1) }}</span>
-                <span class="word">{{ $zxSettings['short_name'] ?? 'ZENIX' }}<span>SMS</span></span>
+                <span class="mark">{{ mb_substr($zxSettings['short_name'] ?? 'ZYNTRAX', 0, 1) }}</span>
+                <span class="word">{{ $zxSettings['short_name'] ?? 'ZYNTRAX' }}</span>
             @endif
         </a>
         @php
@@ -365,9 +365,9 @@
             <button type="button" class="icon-btn menu-btn" onclick="zxNav()" aria-label="Open menu" aria-controls="zxSidebar"><x-icon name="menu" size="20" /></button>
             <div class="logo">
                 @if (!empty($zxSettings['panel_logo_url']))
-                    <img src="{{ $zxSettings['panel_logo_url'] }}" alt="{{ $zxSettings['site_name'] ?? 'ZENIX SMS' }}" style="max-height:34px;vertical-align:middle">
+                    <img src="{{ $zxSettings['panel_logo_url'] }}" alt="{{ $zxSettings['site_name'] ?? 'ZYNTRAX' }}" style="max-height:34px;vertical-align:middle">
                 @else
-                    {{ $zxSettings['site_name'] ?? 'ZENIX SMS' }}
+                    {{ $zxSettings['site_name'] ?? 'ZYNTRAX' }}
                 @endif
                 <span class="utc" id="zxUtc">{{ now()->utc()->format('Y-m-d H:i:s') }} UTC</span>
             </div>
@@ -401,7 +401,7 @@
             @yield('content')
 
             <div class="zx-footer">
-                <span>{{ $zxSettings['site_name'] ?? 'ZENIX SMS' }} &mdash; {{ $zxSettings['footer_text'] ?? 'IPRN Billing & SMS Platform' }}</span>
+                <span>{{ $zxSettings['site_name'] ?? 'ZYNTRAX' }} &mdash; {{ $zxSettings['footer_text'] ?? 'IPRN Billing & SMS Platform' }}</span>
                 <span>{{ now()->year }}</span>
             </div>
         </div>

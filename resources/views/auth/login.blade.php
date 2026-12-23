@@ -65,7 +65,7 @@
             @if (!empty($s['login_logo_url']))
                 <img src="{{ $s['login_logo_url'] }}" alt="{{ $siteName }}">
             @else
-                <div class="mark"><b>{{ mb_strtoupper(mb_substr($short, 0, 1)) }}</b><span>{{ $short }}<i>SMS</i></span></div>
+                <div class="mark"><b>{{ mb_strtoupper(mb_substr($short, 0, 1)) }}</b><span>{{ $short }}</span></div>
             @endif
         </div>
 

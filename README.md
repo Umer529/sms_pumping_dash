@@ -1,4 +1,4 @@
-# ZENIX SMS Pumping Platform
+# ZYNTRAX Pumping Platform
 
 Complete SMS aggregation and distribution platform built on Laravel 11, PostgreSQL, Redis, and SMPP.
 

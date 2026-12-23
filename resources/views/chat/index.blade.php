@@ -140,7 +140,7 @@
                     <span class="c-meta">
                         <span class="r1">
                             <span class="nm">
-                                {{ $r->is_upline ? ($zxSettings['short_name'] ?? $zxSettings['site_name'] ?? 'ZENIX') : $r->label }}
+                                {{ $r->is_upline ? ($zxSettings['short_name'] ?? $zxSettings['site_name'] ?? 'ZYNTRAX') : $r->label }}
                                 @if ($r->locked_for_me)<x-icon name="lock" size="13" style="vertical-align:-2px;color:var(--ink-3)" />@endif
                                 @if ($r->kind === \App\Models\ChatRoom::BROADCAST)<span class="c-tag">announcements only</span>@endif
                             </span>
@@ -201,7 +201,7 @@
                 @else
                     <span class="c-av" style="background: {{ $avatar($current->label) }}">{{ $initials($current->label) }}</span>
                 @endif
-                <span class="ttl">{{ $current->is_upline ? ($zxSettings['short_name'] ?? $zxSettings['site_name'] ?? 'ZENIX') : $current->label }}</span>
+                <span class="ttl">{{ $current->is_upline ? ($zxSettings['short_name'] ?? $zxSettings['site_name'] ?? 'ZYNTRAX') : $current->label }}</span>
 
                 @if ($isOwner)
                     <form method="POST" action="{{ route('chat.replies', $current) }}">
