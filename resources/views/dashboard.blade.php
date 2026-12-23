@@ -81,7 +81,11 @@
 @endphp
 
 @section('content')
-<div class="db-pill">{{ number_format($childCount) }} {{ $pillNoun }} &middot; {{ number_format($numberCount) }} NUMBERS</div>
+@if ($user->hasRole('client'))
+    <div class="db-pill">{{ number_format($numberCount) }} NUMBERS &middot; {{ number_format($smsToday) }} TODAY</div>
+@else
+    <div class="db-pill">{{ number_format($childCount) }} {{ $pillNoun }} &middot; {{ number_format($numberCount) }} NUMBERS</div>
+@endif
 
 <div class="kpis">
     <div class="kpi blue">
@@ -184,6 +188,12 @@
                 <div><div class="v">{{ $money($maturing) }}</div><div class="l">Maturing</div></div>
             </div>
         @endif
+        @if ($user->hasRole('client'))
+            <div class="it">
+                <span class="ic" style="color:#d97706"><x-icon name="phone" size="22" /></span>
+                <div><div class="v">{{ number_format($numberCount) }}</div><div class="l">Assigned Numbers</div></div>
+            </div>
+        @endif
         @unless ($user->hasRole('client', 'test'))
             <div class="it">
                 <span class="ic" style="color:#0e9f6e"><x-icon name="people" size="22" /></span>
@@ -226,6 +236,22 @@
             @endforelse
         </table>
     </div>
+    @if ($user->hasRole('client'))
+        <div class="panel top">
+            <div class="head"><x-icon name="mail" size="16" /> Recent Inbound <span class="cnt">{{ $recent->count() }}</span></div>
+            <table>
+                @forelse ($recent as $r)
+                    <tr>
+                        <td><strong>{{ $r->msisdn }}</strong> <span style="color:var(--ink-3)">&larr; {{ $r->cli ?: '-' }}</span>
+                            <span style="float:right;color:var(--ink-3);font-size:12px">{{ $r->received_at->diffForHumans(null, true, true) }} ago</span>
+                            <div style="margin-top:4px;word-break:break-word">{{ $r->message }}</div></td>
+                    </tr>
+                @empty
+                    <tr><td class="zx-empty">No SMS received yet.</td></tr>
+                @endforelse
+            </table>
+        </div>
+    @endif
 </div>
 
 @if ($news->isNotEmpty())

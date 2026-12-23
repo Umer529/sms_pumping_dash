@@ -88,13 +88,15 @@ class RestApiTest extends TestCase
             ->assertJsonCount(1, 'data')->assertJsonPath('data.0.payout', 0.002);
     }
 
-    public function test_clients_see_their_rows_without_any_payout(): void
+    public function test_clients_see_their_own_payout_never_the_agents(): void
     {
-        $sms = $this->api('sms', 'client-token-0123456789')->assertOk()->assertJsonCount(1, 'data');
-        $this->assertArrayNotHasKey('payout', $sms->json('data.0'));
+        \App\Models\SmsMessage::query()->update(['client_payout' => 0.007]);
 
-        $stats = $this->api('stats', 'client-token-0123456789')->assertOk()->assertJsonPath('totals.sms', 1);
-        $this->assertArrayNotHasKey('earnings', $stats->json('totals'));
+        $this->api('sms', 'client-token-0123456789')->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.payout', 0.007);
+
+        $this->api('stats', 'client-token-0123456789')->assertOk()->assertJsonPath('totals.sms', 1)
+            ->assertJsonPath('totals.earnings', 0.007);
 
         $numbers = $this->api('numbers', 'client-token-0123456789')->assertOk();
         $this->assertArrayNotHasKey('client', $numbers->json('data.0'));

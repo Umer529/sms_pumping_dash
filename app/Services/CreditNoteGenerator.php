@@ -21,6 +21,10 @@ use Illuminate\Support\Facades\DB;
  */
 class CreditNoteGenerator
 {
+    private const TERM = "coalesce(n.payment_term, r.default_term, '7/7')";
+
+    private const CLIENT_TERM = "coalesce(n.client_term, n.payment_term, r.default_term, '7/7')";
+
     /** @return array{notes:int, amount:float} */
     public function generate(): array
     {
@@ -44,6 +48,18 @@ class CreditNoteGenerator
      */
     private function pendingTraffic()
     {
+        // Clients bill on the term their agent gave them, on their own share.
+        $clients = DB::table('sms_messages as s')
+            ->join('users as u', 'u.id', '=', 's.client_id')
+            ->leftJoin('numbers as n', 'n.id', '=', 's.number_id')
+            ->leftJoin('number_ranges as r', 'r.id', '=', 's.range_id')
+            ->where('s.status', 'delivered')
+            ->where('s.client_payout', '>', 0)
+            ->selectRaw('u.id as user_id, u.role as role, ' . self::CLIENT_TERM . ' as term,'
+                . ' min(date(s.received_at)) as first_day, max(date(s.received_at)) as last_day')
+            ->groupBy('u.id', 'u.role', DB::raw(self::CLIENT_TERM))
+            ->get();
+
         return DB::table('sms_messages as s')
             ->join('users as u', 'u.id', '=', DB::raw('coalesce(s.agent_id, s.manager_id)'))
             ->leftJoin('numbers as n', 'n.id', '=', 's.number_id')
@@ -58,7 +74,8 @@ class CreditNoteGenerator
                 max(date(s.received_at)) as last_day
             SQL)
             ->groupBy('u.id', 'u.role', DB::raw("coalesce(n.payment_term, r.default_term, '7/7')"))
-            ->get();
+            ->get()
+            ->concat($clients);
     }
 
     /** @return array{notes:int, amount:float} */
@@ -97,15 +114,18 @@ class CreditNoteGenerator
 
     private function createNote(object $row, Carbon $start, Carbon $end, int $delay): ?CreditNote
     {
-        $payoutColumn = $row->role === 'manager' ? 'manager_payout' : 'agent_payout';
-        $ownerColumn = $row->role === 'manager' ? 'manager_id' : 'agent_id';
+        [$ownerColumn, $payoutColumn, $term] = match ($row->role) {
+            'manager' => ['manager_id', 'manager_payout', self::TERM],
+            'client' => ['client_id', 'client_payout', self::CLIENT_TERM],
+            default => ['agent_id', 'agent_payout', self::TERM],
+        };
 
         $totals = DB::table('sms_messages as s')
             ->leftJoin('numbers as n', 'n.id', '=', 's.number_id')
             ->leftJoin('number_ranges as r', 'r.id', '=', 's.range_id')
             ->where('s.status', 'delivered')
             ->where("s.$ownerColumn", $row->user_id)
-            ->whereRaw("coalesce(n.payment_term, r.default_term, '7/7') = ?", [$row->term])
+            ->whereRaw("$term = ?", [$row->term])
             ->whereBetween(DB::raw('date(s.received_at)'), [$start->toDateString(), $end->toDateString()])
             ->selectRaw("count(*) as sms, coalesce(sum(s.$payoutColumn), 0) as amount, min(s.currency) as currency")
             ->first();

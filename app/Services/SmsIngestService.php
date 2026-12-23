@@ -136,6 +136,10 @@ class SmsIngestService
         // A CLI on the range's limit list still delivers but earns nothing.
         $blocked = (bool) $this->range?->cliList?->blocks($operatorRef);
 
+        $agentRate = $blocked ? 0.0 : (float) ($number?->agent_payout ?? 0);
+        // The client's share is taken out of the agent's payout, never paid on top of it.
+        $clientRate = $number?->assigned_client_id ? min($agentRate, (float) ($number->client_payout ?? 0)) : 0.0;
+
         $sms = SmsMessage::create([
             'msisdn' => $this->msisdn,
             'cli' => $operatorRef,
@@ -151,7 +155,8 @@ class SmsIngestService
             'number_id' => $number?->id,
             'agent_id' => $number?->assigned_agent_id,
             'client_id' => $number?->assigned_client_id,
-            'agent_payout' => $blocked ? 0 : (float) ($number?->agent_payout ?? 0),
+            'agent_payout' => $agentRate - $clientRate,
+            'client_payout' => $clientRate,
             'received_at' => now(),
         ]);
 

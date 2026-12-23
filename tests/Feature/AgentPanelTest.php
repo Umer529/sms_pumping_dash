@@ -41,16 +41,24 @@ class AgentPanelTest extends TestCase
         }
     }
 
-    public function test_a_client_dashboard_shows_no_earnings(): void
+    public function test_clients_earn_too_and_reach_their_finance_pages(): void
     {
-        $this->actingAs($this->client)->get('/')->assertOk()->assertDontSee('Earnings Today');
-        $this->actingAs($this->agent)->get('/')->assertOk()->assertSee('Earnings Today');
+        foreach ([$this->client, $this->agent] as $user) {
+            $this->actingAs($user)->get('/')->assertOk()->assertSee('Earnings Today');
+            $this->actingAs($user)->get(route('credits.index'))->assertOk();
+            $this->actingAs($user)->get(route('payouts.index'))->assertOk();
+        }
+
+        // The client's own pages: its dashboard extras, and no platform totals or bulk tools on My Numbers.
+        $this->actingAs($this->client)->get('/')->assertSee('Assigned Numbers')->assertSee('Recent Inbound');
+        $this->actingAs($this->client)->get(route('numbers.index'))->assertOk()
+            ->assertDontSee('All numbers on the platform')->assertDontSee('Un-assign');
+        $this->actingAs($this->agent)->get(route('numbers.index'))->assertSee('Un-assign');
     }
 
     public function test_panel_pages_are_role_gated(): void
     {
         $this->actingAs($this->client)->get(route('clients.index'))->assertForbidden();
-        $this->actingAs($this->client)->get(route('credits.index'))->assertForbidden();
         $this->actingAs($this->admin)->get(route('clients.index'))->assertForbidden();
 
         $this->actingAs($this->agent)->get(route('test-panel.index'))->assertOk();

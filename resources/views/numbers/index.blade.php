@@ -15,9 +15,11 @@
 @endpush
 
 @section('content')
-<p class="info-lead">All numbers on the platform: <strong>{{ number_format($totals->total) }}</strong> total &mdash;
+{{-- Platform totals and the bulk tools are not a client's business. --}}
+@php $isClient = auth()->user()->hasRole('client'); @endphp
+<p class="info-lead">@if ($isClient)Numbers currently receiving traffic for your account.@else All numbers on the platform: <strong>{{ number_format($totals->total) }}</strong> total &mdash;
     <strong>{{ number_format($totals->allocated) }}</strong> allocated to agents,
-    <strong>{{ number_format($totals->free) }}</strong> free.<br>
+    <strong>{{ number_format($totals->free) }}</strong> free.@endif<br>
     <span style="font-size:13px">Abbreviations : SD - SMS Daily, SW - SMS Weekly</span></p>
 
 <div class="panel">
@@ -68,11 +70,13 @@
     <input type="hidden" name="agent_id" id="bulk-agent">
 <div class="panel">
     <div class="head">My Numbers
+        @unless ($isClient)
         <span class="bulk-btns">
             <button type="button" class="zx-btn" style="background:#1b87bf" onclick="zxBulk('allocate')"><x-icon name="check" size="16" /> Allocate</button>
             <button type="button" class="zx-btn red" onclick="zxBulk('unassign')"><x-icon name="undo" size="16" /> Un-assign</button>
             <button type="button" class="zx-btn red" onclick="zxBulk('delete')"><x-icon name="delete" size="16" style="vertical-align:-3px" /> Delete</button>
         </span>
+        @endunless
     </div>
     <div class="show-records">
         Show Records:
@@ -90,7 +94,7 @@
             <tr>
                 <th><input type="checkbox" onclick="document.querySelectorAll('.row-ck').forEach(c => c.checked = this.checked)"></th>
                 <th>Range</th><th>Prefix</th><th>Number</th><th>Test</th><th>Agent</th><th>Term</th>
-                <th>Agent Payout</th><th>Billing</th><th>Limits</th><th class="num">SMS</th><th>Action</th>
+                <th>{{ auth()->user()->hasRole('client') ? 'My Payout' : 'Agent Payout' }}</th><th>Billing</th><th>Limits</th><th class="num">SMS</th><th>Action</th>
             </tr>
             @foreach ($numbers as $number)
                 <tr>
@@ -106,8 +110,10 @@
                             <span class="muted">unassigned</span>
                         @endif
                     </td>
-                    <td><span class="badge term">{{ $number->payment_term ?? $number->range->default_term ?? '7/7' }}</span></td>
-                    <td>$&nbsp;{{ rtrim(rtrim(number_format((float) $number->agent_payout, 4), '0'), '.') ?: '0' }}</td>
+                    {{-- A client sees its own rate and term, never the agent's. --}}
+                    @php $mine = auth()->user()->hasRole('client'); @endphp
+                    <td><span class="badge term">{{ ($mine ? $number->client_term : null) ?? $number->payment_term ?? $number->range->default_term ?? '7/7' }}</span></td>
+                    <td>$&nbsp;{{ rtrim(rtrim(number_format((float) ($mine ? min($number->client_payout, $number->agent_payout) : $number->agent_payout), 4), '0'), '.') ?: '0' }}</td>
                     <td>{{ ucfirst($number->range->billing_cycle) }}</td>
                     <td>SD : <strong>{{ $number->range->daily_limit }}</strong> | SW : <strong>{{ $number->range->weekly_limit }}</strong></td>
                     <td class="num">{{ number_format($number->sms_count ?? 0) }}</td>

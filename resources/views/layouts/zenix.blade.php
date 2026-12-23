@@ -258,7 +258,7 @@
             // A group is shown when any child is visible, open when any is active.
             $L = fn ($label, $route, $match, $roles = null, $icon = null) => compact('label', 'route', 'match', 'roles', 'icon');
             $G = fn ($label, $icon, $items) => ['label' => $label, 'icon' => $icon, 'items' => $items];
-            $earners = ['agent', 'manager'];
+            $earners = ['agent', 'manager', 'client'];
             $panel = ['agent', 'manager', 'admin', 'client'];
 
             $zxMenu = [

@@ -39,6 +39,7 @@ class PaymentRequestPolicy
             AccountContext::ROLE_ADMIN,
             AccountContext::ROLE_MANAGER,
             AccountContext::ROLE_AGENT,
+            AccountContext::ROLE_CLIENT,
         );
     }
 

@@ -92,14 +92,16 @@ class MySmsTest extends TestCase
         $this->assertStringNotContainsString('0.012', $html);
     }
 
-    public function test_a_client_sees_its_rows_but_no_payout_column(): void
+    public function test_a_client_sees_its_own_payout_never_the_agents(): void
     {
+        SmsMessage::query()->update(['client_payout' => 0.007]);
+
         $this->actingAs($this->client)
             ->get(route('my-sms.index'))
             ->assertOk()
             ->assertSee('MINE-OK')
-            ->assertDontSee('Your Payout')
-            ->assertSee('settled by the agent who allocated your numbers');
+            ->assertSee('0.007')
+            ->assertDontSee('0.012');
     }
 
     public function test_a_stranger_does_not_see_the_subtree_traffic(): void

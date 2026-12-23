@@ -89,6 +89,33 @@ class BillingTest extends TestCase
         ]);
     }
 
+    public function test_a_client_share_comes_out_of_the_agent_payout_and_is_billed_to_the_client(): void
+    {
+        $client = User::factory()->client($this->agent)->create();
+        $this->range->update(['prefix' => '92399', 'daily_limit' => 100]);
+        $this->number->forceFill(['msisdn' => '923990000001', 'agent_payout' => 0.10, 'assigned_client_id' => $client->id,
+            'client_payout' => 0.04, 'client_term' => '7/1'])->save();
+
+        (new \App\Services\SmsIngestService('923990000001', 'code 1'))->ingest(1, 'Google');
+        $sms = SmsMessage::firstOrFail();
+        $this->assertEqualsWithDelta(0.06, (float) $sms->agent_payout, 0.00001);
+        $this->assertEqualsWithDelta(0.04, (float) $sms->client_payout, 0.00001);
+
+        // A client rate above the agent's is capped: the platform never pays more than the agent rate.
+        $this->number->forceFill(['client_payout' => 0.50])->save();
+        (new \App\Services\SmsIngestService('923990000001', 'code 2'))->ingest(1, 'Google');
+        $capped = SmsMessage::orderByDesc('id')->firstOrFail();
+        $this->assertEqualsWithDelta(0.0, (float) $capped->agent_payout, 0.00001);
+        $this->assertEqualsWithDelta(0.10, (float) $capped->client_payout, 0.00001);
+
+        // Ten days on, the cycle has closed and each side gets its own note.
+        SmsMessage::query()->update(['received_at' => now()->subDays(10)->setTime(10, 0)]);
+        app(CreditNoteGenerator::class)->generate();
+        $this->assertSame('0.14', CreditNote::where('user_id', $client->id)->where('role', 'client')->firstOrFail()->amount);
+        $this->assertSame('0.06', CreditNote::where('user_id', $this->agent->id)->firstOrFail()->amount);
+        $this->assertSame(14, $client->fresh()->balance_cents);
+    }
+
     public function test_generation_is_idempotent(): void
     {
         $this->traffic(10, 5);

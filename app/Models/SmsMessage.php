@@ -31,6 +31,7 @@ class SmsMessage extends Model
         'provider_rate',
         'manager_payout',
         'agent_payout',
+        'client_payout',
         'admin_payout',
         'currency',
         'received_at',
@@ -49,6 +50,7 @@ class SmsMessage extends Model
             'provider_rate' => 'decimal:4',
             'manager_payout' => 'decimal:4',
             'agent_payout' => 'decimal:4',
+            'client_payout' => 'decimal:4',
             'admin_payout' => 'decimal:4',
         ];
     }

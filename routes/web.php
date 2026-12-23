@@ -63,7 +63,7 @@ Route::middleware(['auth', 'role'])->group(function () {
         Route::patch('clients/{user}/toggle', 'toggleChild')->middleware('role:agent,manager')->name('clients.toggle');
         Route::delete('clients/{user}', 'destroyChild')->middleware('role:agent,manager')->name('clients.destroy');
         Route::get('notifications', 'notifications')->name('notifications.index');
-        Route::get('credits', 'credits')->middleware('role:agent,manager')->name('credits.index');
+        Route::get('credits', 'credits')->middleware('role:agent,manager,client')->name('credits.index');
         Route::get('audit', 'audit')->name('audit.index');
     });
 
@@ -83,7 +83,7 @@ Route::middleware(['auth', 'role'])->group(function () {
         Route::get('bulk-add/{bulkAdd}/download', [App\Http\Controllers\BulkAddController::class, 'download'])->name('bulk-add.download');
     });
 
-    Route::middleware('role:agent,manager')->group(function () {
+    Route::middleware('role:agent,manager,client')->group(function () {
         Route::get('payouts', [App\Http\Controllers\PayoutController::class, 'index'])->name('payouts.index');
         Route::post('payouts', [App\Http\Controllers\PayoutController::class, 'store'])->name('payouts.store');
         Route::delete('payouts/{paymentRequest}', [App\Http\Controllers\PayoutController::class, 'destroy'])->name('payouts.destroy');

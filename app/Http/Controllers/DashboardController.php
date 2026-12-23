@@ -29,6 +29,7 @@ class DashboardController extends Controller
         'admin' => 'admin_payout',
         'manager' => 'manager_payout',
         'agent' => 'agent_payout',
+        'client' => 'client_payout',
     ];
 
     public function index(): View
@@ -83,6 +84,9 @@ class DashboardController extends Controller
             'topPeople' => $this->topPeople($sms, $earn, $user),
             'topPeopleLabel' => $user->hasRole('agent') ? 'Top Clients' : 'Top Agents',
             'topRanges' => $this->topRanges($sms, $earn),
+            'recent' => $user->hasRole('client')
+                ? $sms()->orderByDesc('received_at')->limit(5)->get(['msisdn', 'cli', 'message', 'received_at'])
+                : collect(),
             'news' => News::visibleTo($user)->orderByDesc('created_at')->limit(5)->get(),
         ]);
     }

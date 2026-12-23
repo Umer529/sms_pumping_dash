@@ -26,6 +26,7 @@ class MySmsController extends Controller
         $payoutColumn = match ($user->role) {
             'manager' => 'manager_payout',
             'agent' => 'agent_payout',
+            'client' => 'client_payout',
             default => null,
         };
 

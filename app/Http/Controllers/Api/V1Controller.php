@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
 class V1Controller extends Controller
 {
     /** Each role is shown its own payout column and no other. */
-    private const PAYOUT = ['manager' => 'manager_payout', 'agent' => 'agent_payout'];
+    private const PAYOUT = ['manager' => 'manager_payout', 'agent' => 'agent_payout', 'client' => 'client_payout'];
 
     public function me(Request $request): JsonResponse
     {

@@ -41,7 +41,7 @@ class CreditNoteController extends Controller
             'from' => $from,
             'to' => $to,
             'terms' => array_keys(NumberRange::TERMS),
-            'accounts' => User::whereIn('role', ['agent', 'manager'])
+            'accounts' => User::whereIn('role', ['agent', 'manager', 'client'])
                 ->orderBy('username')->get(['id', 'username', 'role']),
         ]);
     }
