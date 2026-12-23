@@ -14,7 +14,7 @@
         .ba-tabs { display: flex; gap: 6px; margin: 16px 0 4px; }
         .ba-tabs button { border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
             border-radius: 6px; padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
-        .ba-tabs button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+        .ba-tabs button.on { background: var(--brand-fill); border-color: var(--brand-fill); color: #fff; }
         .ba-list { border: 1px solid var(--line); border-radius: 8px; max-height: 260px; overflow-y: auto; margin-top: 8px; }
         .ba-list label { display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 13px;
             border-bottom: 1px solid var(--line); cursor: pointer; }

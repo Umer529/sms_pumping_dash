@@ -12,7 +12,7 @@
         @media (max-width: 1300px) { .acct-fields { grid-template-columns: repeat(2, 1fr); } }
         .acct-meta { color: var(--ink-3); font-size: 12px; margin-top: 10px; display: flex; gap: 8px;
             align-items: center; flex-wrap: wrap; }
-        .token-chip { background: #f6e8e8; color: #c0392b; font-family: Consolas, monospace;
+        .token-chip { background: var(--surface-2); color: var(--ink-2); font-family: Consolas, monospace;
             font-size: 11px; padding: 2px 8px; border-radius: 3px; }
         .acct-actions { margin-top: 10px; display: flex; gap: 8px; align-items: center; }
     </style>

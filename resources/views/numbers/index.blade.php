@@ -76,7 +76,7 @@
         @endif
         @unless ($isClient)
         <span class="bulk-btns">
-            <button type="button" class="zx-btn" style="background:#1b87bf" onclick="zxBulk('allocate')"><x-icon name="check" size="16" /> Allocate</button>
+            <button type="button" class="zx-btn" style="background:var(--info)" onclick="zxBulk('allocate')"><x-icon name="check" size="16" /> Allocate</button>
             <button type="button" class="zx-btn red" onclick="zxBulk('unassign')"><x-icon name="undo" size="16" /> Un-assign</button>
             <button type="button" class="zx-btn red" onclick="zxBulk('delete')"><x-icon name="delete" size="16" style="vertical-align:-3px" /> Delete</button>
         </span>
@@ -127,7 +127,7 @@
                         @can('update', $number)
                             <button type="submit" form="t-{{ $number->id }}"
                                     class="zx-btn {{ $number->status === 'test' ? '' : 'gray' }}"
-                                    @if($number->status === 'test') style="background:#1b87bf" @endif
+                                    @if($number->status === 'test') style="background:var(--info)" @endif
                                     title="Toggle test status">T</button>
                         @endcan
                         @can('delete', $number)

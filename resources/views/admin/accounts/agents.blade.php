@@ -10,7 +10,7 @@
         .show-records { display: flex; justify-content: flex-end; align-items: center; gap: 8px;
             padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 600; }
         .show-records select { width: auto; }
-        .num-link { color: #2a7cc3; font-weight: 600; text-decoration: none; }
+        .num-link { color: var(--brand); font-weight: 600; text-decoration: none; }
     </style>
 @endpush
 

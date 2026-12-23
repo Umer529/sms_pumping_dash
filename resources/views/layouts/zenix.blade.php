@@ -10,24 +10,35 @@
     @endif
     {{-- Set before paint, otherwise a dark-mode user gets a white flash on every page. --}}
     <script>document.documentElement.dataset.theme = localStorage.getItem('zx-theme') || 'light';</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600;700&display=swap">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         /* The whole palette lives here so the dark toggle is one attribute flip
            and every page built on this layout follows without its own styles. */
         :root {
-            --bg: #eef1f8; --surface: #fff; --surface-2: #f8fafc; --line: #e8ecf3;
-            --ink: #1a202c; --ink-2: #4a5568; --ink-3: #64748b;
-            --brand: #1554d1; --brand-soft: #eaf0fd;
-            --green: #16a34a; --red: #e3342f; --orange: #f97316; --gray: #64748b;
-            --shadow: 0 1px 3px rgba(16,24,40,.06), 0 1px 2px rgba(16,24,40,.04);
-            --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+            --bg: #f2f5f4; --surface: #fff; --surface-2: #f6f8f7; --line: #dfe5e3;
+            --ink: #12201e; --ink-2: #41504d; --ink-3: #5d6c69;
+            /* --brand is for text and outlines and lightens in dark mode;
+               --brand-fill sits under white text, so it stays dark in both themes. */
+            --brand: #0f766e; --brand-fill: #0f766e; --brand-soft: #dff1ee;
+            --green: #15803d; --red: #c8322b; --orange: #c2410c; --gray: #55635f; --info: #4f46e5;
+            --side-bg: #0d2224; --side-line: #1b3537; --side-ink: #b9cbc8; --side-mute: #7c9591;
+            --side-on: #5eead4; --side-on-bg: rgba(94,234,212,.12);
+            --radius: 6px;
+            --shadow: 0 1px 2px rgba(13,34,36,.06);
+            --mono: "Fira Code", Consolas, "Liberation Mono", monospace;
         }
         html[data-theme="dark"] {
-            --bg: #0f172a; --surface: #1e293b; --surface-2: #172034;
-            --line: #2b3850; --ink: #e8edf7; --ink-2: #b4c0d4; --ink-3: #7b8aa3;
-            --brand: #4b86f5; --brand-soft: #1d2f55;
-            --shadow: 0 1px 3px rgba(0,0,0,.4);
+            --bg: #0a1315; --surface: #111d20; --surface-2: #0e181b;
+            --line: #22343a; --ink: #e4eeed; --ink-2: #a8bbb9; --ink-3: #7f9693;
+            --brand: #2dd4bf; --brand-soft: #123331;
+            --side-bg: #0b1618; --side-line: #1a2a2e;
+            --shadow: 0 1px 2px rgba(0,0,0,.5);
         }
+        :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
         /* Native controls (date pickers, select lists, scrollbars) follow the theme too. */
         html[data-theme="dark"] { color-scheme: dark; }
         /* Zero-specificity base so every field is themed, inside .zx-form or not. */
@@ -36,41 +47,40 @@
         * { box-sizing: border-box; }
         input[type=file] { font: inherit; font-size: 13px; color: var(--ink-2); border: 0; background: none; }
         input[type=file]::file-selector-button { font: inherit; font-weight: 600; font-size: 13px; color: #fff;
-            background: var(--gray); border: 0; border-radius: 6px; padding: 7px 14px; margin-right: 10px; cursor: pointer; }
-        body { margin: 0; font-family: "Inter", "Segoe UI", system-ui, Arial, sans-serif;
-            background: var(--bg); font-size: 14px; color: var(--ink); }
+            background: var(--gray); border: 0; border-radius: 5px; padding: 7px 14px; margin-right: 10px; cursor: pointer; }
+        body { margin: 0; font-family: "Fira Sans", "Segoe UI", system-ui, Arial, sans-serif;
+            font-variant-ligatures: none; background: var(--bg); font-size: 14px; color: var(--ink); }
         .zx-frame a { text-decoration: none; color: inherit; }
 
         /* Fixed sidebar: stays put while the content scrolls */
         .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 240px; overflow-y: auto;
-            background: var(--surface); border-right: 1px solid var(--line); z-index: 10; }
+            background: var(--side-bg); border-right: 1px solid var(--side-line); z-index: 10; }
         /* Brand header: same height as the topbar so the two rules line up. */
-        .sidebar .brand { height: 79px; display: flex; align-items: center; justify-content: center; gap: 10px;
-            border-bottom: 1px solid var(--line); text-decoration: none; }
+        .sidebar .brand { height: 79px; display: flex; align-items: center; padding: 0 20px; gap: 10px;
+            border-bottom: 1px solid var(--side-line); text-decoration: none; }
         .sidebar .brand img { max-height: 42px; max-width: 170px; }
-        .sidebar .brand .mark { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center;
-            background: linear-gradient(135deg, var(--brand), #7c3aed); color: #fff; font-weight: 800; font-size: 18px; }
-        .sidebar .brand .word { font-size: 19px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
-        .sidebar .brand .word span { color: var(--brand); margin-left: 4px; }
-        .sidebar .nav-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--ink-3);
-            padding: 16px 20px 6px; }
-        .sidebar nav a { display: flex; align-items: center; gap: 12px; padding: 10px 20px;
-            font-weight: 500; font-size: 14px; color: var(--ink-2); cursor: pointer; position: relative; }
-        .sidebar nav .grp-head::after { content: "\203A"; position: absolute; right: 20px;
+        .sidebar .brand .mark { width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center;
+            background: var(--side-on); color: var(--side-bg); font-weight: 700; font-size: 17px; }
+        .sidebar .brand .word { font-size: 17px; font-weight: 700; letter-spacing: .02em; color: #fff; }
+        .sidebar .brand .word span { color: var(--side-on); margin-left: 4px; font-weight: 500; }
+        .sidebar .nav-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--side-mute);
+            padding: 18px 22px 6px; }
+        .sidebar nav a { display: flex; align-items: center; gap: 12px; margin: 1px 10px; padding: 9px 12px;
+            border-radius: var(--radius); font-weight: 500; font-size: 14px; color: var(--side-ink);
+            cursor: pointer; position: relative; }
+        .sidebar nav .grp-head::after { content: "\203A"; position: absolute; right: 12px;
             font-size: 18px; line-height: 1; transition: transform .2s ease; }
         .sidebar nav .grp.open > .grp-head::after { transform: rotate(90deg); }
-        .sidebar nav a.active { color: var(--brand); font-weight: 600; background: var(--brand-soft); }
-        .sidebar nav a.active::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0;
-            width: 3px; background: var(--brand); }
-        .sidebar nav a:hover:not(.active) { background: var(--surface-2); color: var(--ink); }
+        .sidebar nav a.active { color: var(--side-on); font-weight: 600; background: var(--side-on-bg); }
+        .sidebar nav a:hover:not(.active) { background: rgba(255,255,255,.05); color: #fff; }
         /* Accordion: one group open at a time, sliding open and shut */
         .sidebar nav .grp-items { max-height: 0; overflow: hidden; transition: max-height .3s ease; }
         .sidebar nav .grp.open > .grp-items { max-height: 460px; }
-        .sidebar nav .grp-items a { padding-left: 52px; font-size: 13px; }
-        .sidebar nav .grp-items a::before { content: "\203A"; position: absolute; left: 32px; color: var(--ink-3); }
-        .sidebar nav .icon { flex: none; color: var(--ink-2); opacity: .85; }
-        .sidebar nav a.active .icon, .sidebar nav .grp.open > .grp-head .icon { color: var(--brand); }
-        .sidebar nav .grp.open > .grp-head { color: var(--brand); }
+        .sidebar nav .grp-items { margin-left: 31px; border-left: 1px solid var(--side-line); }
+        .sidebar nav .grp-items a { margin-left: 8px; padding: 7px 12px; font-size: 13px; }
+        .sidebar nav .icon { flex: none; color: var(--side-mute); }
+        .sidebar nav a.active .icon, .sidebar nav .grp.open > .grp-head .icon { color: var(--side-on); }
+        .sidebar nav .grp.open > .grp-head { color: #fff; }
 
         .main { margin-left: 240px; min-width: 0; }
         .topbar { background: var(--surface); border-bottom: 1px solid var(--line); display: flex;
@@ -80,70 +90,69 @@
         .topbar .logo span { color: inherit; }
         .topbar .logo .utc { font-size: 13px; font-weight: 500; color: var(--ink-3); font-family: var(--mono); }
         .topbar .user { display: flex; align-items: center; gap: 10px; }
-        .topbar .icon-btn { width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line);
+        .topbar .icon-btn { width: 36px; height: 36px; border-radius: var(--radius); border: 1px solid var(--line);
             background: var(--surface); color: var(--ink-2); cursor: pointer; display: grid; place-items: center; }
         .topbar .icon-btn:hover { background: var(--surface-2); }
         .topbar .chip { display: flex; align-items: center; gap: 10px; padding: 4px 10px 4px 4px;
-            border: 1px solid var(--line); border-radius: 10px; }
-        .topbar .chip .av { width: 30px; height: 30px; border-radius: 7px; background: var(--brand);
+            border: 1px solid var(--line); border-radius: 999px; padding-right: 14px; }
+        .topbar .chip .av { width: 30px; height: 30px; border-radius: 50%; background: var(--brand-fill);
             color: #fff; display: grid; place-items: center; font-weight: 700; }
         .topbar .chip .nm { font-weight: 700; font-size: 13px; line-height: 1.1; }
         .topbar .chip .rl { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
         .topbar .user form button { background: none; border: 1px solid var(--line); color: var(--ink-2);
-            padding: 7px 14px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 13px; }
+            padding: 7px 14px; border-radius: var(--radius); cursor: pointer; font-weight: 600; font-size: 13px; }
         .topbar .user form button:hover { background: var(--surface-2); color: var(--red); }
 
         .zx-content { padding: 28px; }
-        .page-title { font-size: 28px; font-weight: 700; margin: 0 0 4px; letter-spacing: -.02em; }
+        .page-title { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
         .breadcrumb { background: none; padding: 0; margin-bottom: 26px; color: var(--ink-3); font-size: 13px; }
         .breadcrumb a { color: var(--brand); font-weight: 500; }
 
         /* Panels and tables, shared by the module pages */
-        .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
             margin-bottom: 22px; box-shadow: var(--shadow); overflow: auto; } /* a too-wide table scrolls instead of being cut off */
-        .panel .head { border-bottom: 1px solid var(--line); padding: 16px 20px;
-            font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: .06em;
+        .panel .head { border-bottom: 1px solid var(--line); padding: 14px 20px;
+            font-weight: 600; font-size: 14px; box-shadow: inset 3px 0 0 var(--brand);
             display: flex; justify-content: space-between; align-items: center; }
         .panel .body { padding: 20px; }
         .panel table { width: 100%; border-collapse: collapse; }
         .panel th, .panel td { padding: 13px 10px; text-align: left; border-bottom: 1px solid var(--line);
             font-size: 13px; }
         .panel :is(th, td):first-child { padding-left: 20px; } .panel :is(th, td):last-child { padding-right: 20px; }
-        .panel th { font-weight: 700; font-size: 11px; letter-spacing: .05em; text-transform: uppercase;
-            color: var(--ink-2); background: var(--surface-2); }
+        .panel th { font-weight: 600; font-size: 12px; color: var(--ink-3); border-bottom: 2px solid var(--line); }
         .panel tbody tr:hover td, .panel tr:hover td { background: var(--surface-2); }
         .panel tr:last-child td { border-bottom: none; }
-        .panel td.num, .panel th.num { text-align: right; font-family: var(--mono); font-weight: 600; white-space: nowrap; }
-        .panel th.num { font-family: inherit; font-weight: 700; white-space: normal; } /* headers may wrap; the figures never do */
+        .panel td.num, .panel th.num { text-align: right; font-family: var(--mono); font-weight: 500; white-space: nowrap; }
+        .panel th.num { font-family: inherit; font-weight: 600; white-space: normal; } /* headers may wrap; the figures never do */
         .zx-empty { padding: 20px; color: var(--ink-3); }
 
         /* One soft tint per meaning, dark text on a light fill, for every state any page uses.
            Pages must not restyle .badge: that is how green-on-green crept in. */
-        .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px;
-            font-weight: 700; letter-spacing: .03em; white-space: nowrap; line-height: 1.2;
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 11px;
+            font-weight: 600; letter-spacing: .02em; white-space: nowrap; line-height: 1.2;
             background: #eef2f7; color: #475569; }
         .badge.delivered, .badge.online, .badge.listening, .badge.bound, .badge.enabled, .badge.active,
         .badge.paid, .badge.complete, .badge.assigned { background: #dcfce7; color: #166534; }
         .badge.rejected, .badge.error, .badge.failed-hard { background: #fee2e2; color: #991b1b; }
         .badge.pending, .badge.requested, .badge.warn { background: #fef3c7; color: #92400e; }
-        .badge.approved, .badge.test, .badge.mode { background: #dbeafe; color: #1e40af; }
+        .badge.approved, .badge.test, .badge.mode { background: #e0e7ff; color: #3730a3; }
         .badge.failed, .badge.stopped, .badge.disabled, .badge.term, .badge.free { background: #eef2f7; color: #475569; }
         html[data-theme="dark"] .badge { filter: saturate(1.2) brightness(.92); }
-        .zx-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none; border: none; border-radius: 8px; color: #fff; cursor: pointer;
-            padding: 8px 16px; font-size: 13px; font-weight: 600; transition: filter .15s ease; }
+        .zx-btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; text-decoration: none; border: none; border-radius: 5px; color: #fff; cursor: pointer;
+            padding: 8px 14px; font-size: 13px; font-weight: 500; transition: filter .15s ease; }
         a.zx-btn { color: #fff; }
         .zx-btn:has(> .mi:only-child) { padding: 8px 9px; } /* icon-only buttons: square, not text-padded */
-        .zx-btn.blue { background: var(--brand); }
+        .zx-btn.blue { background: var(--brand-fill); }
         .zx-btn.green { background: var(--green); }
         .zx-btn.red { background: var(--red); }
-        .zx-btn.orange { background: #ea580c; }
+        .zx-btn.orange { background: var(--orange); }
         .zx-btn.gray { background: var(--gray); }
         .zx-btn:hover { filter: brightness(1.08); }
 
-        .code-dark { background: #0f1729; color: #d8dee9; border-radius: 10px; padding: 16px 20px;
+        .code-dark { background: #0b1a1c; color: #d5e3e1; border-radius: var(--radius); padding: 16px 20px;
             font-family: var(--mono); font-size: 13px; overflow-x: auto; white-space: pre; }
         .code-chip { background: var(--brand-soft); color: var(--brand); font-family: var(--mono);
-            font-size: 12px; padding: 3px 8px; border-radius: 6px; }
+            font-size: 12px; padding: 3px 8px; border-radius: 4px; }
         .info-lead { margin: 0 0 20px; color: var(--ink-2); line-height: 1.6; }
         .err-toggle { display: block; font-size: 11px; color: var(--red); margin-top: 3px; }
         .err-detail { margin-top: 4px; padding: 8px 10px; background: #fee2e2; border-radius: 6px;
@@ -156,24 +165,24 @@
         /* :where() keeps this at class specificity so page rules can set widths */
         .zx-form :where(input[type=text], input[type=number], input[type=password],
             input[type=email], input[type=search], input[type=url], select, textarea) {
-            border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-size: 13px; width: 100%;
+            border: 1px solid var(--line); border-radius: 5px; padding: 9px 12px; font-size: 13px; width: 100%;
             background: var(--surface); color: var(--ink); font-family: inherit; }
         .zx-form input:focus, .zx-form select:focus, .zx-form textarea:focus {
             outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
         .zx-form .hint { color: var(--ink-3); font-size: 12px; }
 
         /* Modal dialogs (add-connection forms) */
-        dialog.zx-modal { border: none; border-radius: 14px; padding: 0; width: 960px; max-width: 95vw;
+        dialog.zx-modal { border: none; border-radius: 8px; padding: 0; width: 960px; max-width: 95vw;
             box-shadow: 0 20px 60px rgba(16,24,40,.25); background: var(--surface); color: var(--ink); }
-        dialog.zx-modal::backdrop { background: rgba(15,23,42,.5); }
-        .zx-modal .m-head { padding: 18px 22px; border-bottom: 1px solid var(--line); font-weight: 700;
-            font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
+        dialog.zx-modal::backdrop { background: rgba(6,19,20,.6); }
+        .zx-modal .m-head { padding: 16px 22px; border-bottom: 1px solid var(--line); font-weight: 600;
+            font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
         .zx-modal .m-head button { background: none; border: none; font-size: 20px; color: var(--ink-3); cursor: pointer; }
         .zx-modal .m-body { padding: 10px 22px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
         @media (max-width: 900px) { .zx-modal .m-body { grid-template-columns: 1fr; } }
         .zx-modal .m-foot { padding: 14px 22px; border-top: 1px solid var(--line); background: var(--surface-2);
             display: flex; justify-content: flex-end; gap: 8px; }
-        .zx-modal label.f { display: block; font-weight: 700; margin: 14px 0 6px; font-size: 13px; }
+        .zx-modal label.f { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 13px; }
         .zx-modal .req { color: var(--red); }
         .zx-modal .hint2 { color: var(--ink-3); font-size: 12px; margin: 5px 0 0; }
         .zx-modal .pair { display: flex; gap: 10px; }
@@ -182,7 +191,7 @@
         .zx-footer { display: flex; justify-content: space-between; color: var(--ink-3);
             padding: 28px 2px 12px; font-size: 13px; }
 
-        .flash-ok { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; border-radius: 10px;
+        .flash-ok { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; border-radius: var(--radius);
             padding: 12px 16px; margin-bottom: 18px; font-weight: 500; }
         /* Full-screen pages (chat): no sidebar, no page chrome. */
         body.zx-bare .sidebar, body.zx-bare .page-title, body.zx-bare .breadcrumb,
@@ -191,14 +200,14 @@
         body.zx-bare .zx-content { padding: 10px; }
 
         .zx-pager { display: inline-flex; gap: 4px; flex-wrap: wrap; padding: 12px 20px; }
-        .zx-pager a, .zx-pager span { min-width: 34px; padding: 7px 11px; border-radius: 8px; font-size: 13px;
+        .zx-pager a, .zx-pager span { min-width: 34px; padding: 7px 11px; border-radius: 5px; font-size: 13px;
             text-align: center; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); }
         .zx-pager a:hover { background: var(--surface-2); color: var(--brand); }
-        .zx-pager .on { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+        .zx-pager .on { background: var(--brand-fill); border-color: var(--brand-fill); color: #fff; font-weight: 600; }
         .zx-pager .off { color: var(--ink-3); opacity: .6; }
         .pn-foot .zx-pager, .cli-page .zx-pager { padding: 0; }
 
-        .flash-err { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 10px;
+        .flash-err { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: var(--radius);
             padding: 12px 16px; margin-bottom: 18px; font-weight: 500; }
 
         /* ---- Tablet and phone: the sidebar becomes a drawer behind a menu button ---- */
@@ -207,7 +216,7 @@
             .sidebar { transform: translateX(-100%); transition: transform .25s ease; z-index: 40;
                 box-shadow: 0 0 40px rgba(0,0,0,.25); }
             body.nav-open .sidebar { transform: none; }
-            .zx-scrim { position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 30; }
+            .zx-scrim { position: fixed; inset: 0; background: rgba(6,19,20,.55); z-index: 30; }
             body.nav-open .zx-scrim { display: block; }
             body.nav-open { overflow: hidden; }
             .main { margin-left: 0; }
@@ -225,7 +234,7 @@
             .zx-content { padding: 18px 12px; }
             .page-title { font-size: 22px; }
             .breadcrumb { margin-bottom: 18px; }
-            .panel { border-radius: 10px; margin-bottom: 16px; }
+            .panel { margin-bottom: 16px; }
             .panel .head { flex-wrap: wrap; gap: 10px; padding: 14px 16px; }
             .panel .body { padding: 16px; }
             .zx-form .row2 { grid-template-columns: 1fr; gap: 6px; }

@@ -17,7 +17,7 @@
         .api-doc h3 { font-size: 15px; margin: 26px 0 8px; display: flex; align-items: center; gap: 10px; }
         .api-doc h3:first-child { margin-top: 0; }
         .api-doc p { margin: 6px 0; color: var(--ink-2); font-size: 13px; line-height: 1.6; }
-        .api-doc pre { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 14px 16px; font-family: var(--mono);
+        .api-doc pre { background: #0b1a1c; color: #d5e3e1; border-radius: 10px; padding: 14px 16px; font-family: var(--mono);
             font-size: 12.5px; line-height: 1.55; overflow-x: auto; margin: 10px 0 0; }
         .api-doc code.i { font-family: var(--mono); font-size: 12px; background: var(--surface-2); border: 1px solid var(--line);
             border-radius: 5px; padding: 1px 6px; }

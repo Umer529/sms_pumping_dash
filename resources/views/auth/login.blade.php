@@ -12,48 +12,51 @@
     @if (!empty($s['favicon_url']))
         <link rel="icon" href="{{ $s['favicon_url'] }}">
     @endif
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600;700&display=swap">
     <style>
         * { box-sizing: border-box; }
         html, body { height: 100%; margin: 0; }
-        body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #1f2a44;
+        body { font-family: "Fira Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color: #12201e;
             background:
                 radial-gradient(ellipse at 15% 0%, rgba(255,255,255,.10), transparent 55%),
-                linear-gradient(160deg, {{ $s['login_bg_from'] ?? '#3b1d5e' }}, {{ $s['login_bg_to'] ?? '#1d1a2b' }});
+                linear-gradient(160deg, {{ $s['login_bg_from'] ?? '#0d2a2c' }}, {{ $s['login_bg_to'] ?? '#061314' }});
             display: grid; place-items: center; padding: 24px; }
         .card { width: 100%; max-width: 525px; min-height: 560px; border-radius: 8px; position: relative;
-            background: {{ $s['login_box_colour'] ?? '#ffffff' }}; color: {{ $s['login_box_text_colour'] ?? '#1f2a44' }};
+            background: {{ $s['login_box_colour'] ?? '#ffffff' }}; color: {{ $s['login_box_text_colour'] ?? '#12201e' }};
             box-shadow: 0 0 0 10px rgba(255,255,255,.06), 0 30px 60px rgba(0,0,0,.35);
             padding: 64px 62px 44px; display: flex; flex-direction: column; align-items: center; }
         .logo { height: 110px; display: grid; place-items: center; margin-bottom: 34px; }
         .logo img { max-height: 110px; max-width: 260px; }
         .mark { display: flex; align-items: center; gap: 12px; }
-        .mark b { width: 58px; height: 58px; border-radius: 15px; display: grid; place-items: center; color: #fff;
-            font-size: 30px; font-weight: 800; background: linear-gradient(135deg, #1554d1, #7c3aed); }
-        .mark span { font-size: 34px; font-weight: 800; letter-spacing: -.02em; color: #1f2a44; }
-        .mark span i { font-style: normal; color: #1554d1; margin-left: 6px; }
+        .mark b { width: 58px; height: 58px; border-radius: 10px; display: grid; place-items: center; color: #fff;
+            font-size: 30px; font-weight: 700; background: #0f766e; }
+        .mark span { font-size: 34px; font-weight: 800; letter-spacing: -.02em; color: #12201e; }
+        .mark span i { font-style: normal; color: #0f766e; margin-left: 6px; }
         h1 { font-size: 29px; font-weight: 400; margin: 0 0 6px;
-            color: {{ $s['login_title_colour'] ?? '#0b1f4d' }}; }
-        .sub { margin: 0 0 30px; font-size: 13px; color: #8a94a6; }
+            color: {{ $s['login_title_colour'] ?? '#12201e' }}; }
+        .sub { margin: 0 0 30px; font-size: 13px; color: #5d6c69; }
         form { width: 100%; }
         .fld { position: relative; margin-bottom: 12px; }
-        .fld .ico { position: absolute; left: 44px; top: 50%; transform: translateY(-50%); color: #1f2a44;
+        .fld .ico { position: absolute; left: 44px; top: 50%; transform: translateY(-50%); color: #12201e;
             display: flex; pointer-events: none; }
-        .fld input { width: 100%; height: 63px; border: 1px solid transparent; border-radius: 5px; background: #f2f5fd;
-            padding: 0 52px 0 85px; font-size: 18px; color: #1f2a44; font-family: inherit; }
-        .fld input::placeholder { color: #8a94a6; }
-        .fld input:focus { outline: none; border-color: #1554d1; background: #fff; box-shadow: 0 0 0 3px #eaf0fd; }
+        .fld input { width: 100%; height: 63px; border: 1px solid transparent; border-radius: 5px; background: #eef3f2;
+            padding: 0 52px 0 85px; font-size: 18px; color: #12201e; font-family: inherit; }
+        .fld input::placeholder { color: #5d6c69; }
+        .fld input:focus { outline: none; border-color: #0f766e; background: #fff; box-shadow: 0 0 0 3px #dff1ee; }
         .eye { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); border: none; background: none;
-            color: #8a94a6; cursor: pointer; padding: 4px; display: flex; }
-        .eye:hover { color: #1f2a44; }
+            color: #5d6c69; cursor: pointer; padding: 4px; display: flex; }
+        .eye:hover { color: #12201e; }
         .captcha label { display: block; font-size: 14px; font-weight: 600; margin: 4px 0 8px; }
         .captcha input { padding-left: 20px; }
-        .remember { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #5b6478; margin: 6px 0 0; }
-        button.go { width: 100%; height: 63px; margin-top: 22px; border: none; border-radius: 5px; background: #0566e8;
+        .remember { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #41504d; margin: 6px 0 0; }
+        button.go { width: 100%; height: 63px; margin-top: 22px; border: none; border-radius: 5px; background: #0f766e;
             color: #fff; font-size: 18px; letter-spacing: .02em; cursor: pointer; font-family: inherit; }
         button.go:hover { filter: brightness(1.07); }
         .err { width: 100%; background: #fdecec; color: #b42318; border-radius: 5px; padding: 12px 14px;
             font-size: 14px; margin-bottom: 14px; }
-        .foot { margin-top: auto; padding-top: 34px; font-size: 12px; color: #8a94a6; text-align: center; }
+        .foot { margin-top: auto; padding-top: 34px; font-size: 12px; color: #5d6c69; text-align: center; }
     </style>
 </head>
 <body>

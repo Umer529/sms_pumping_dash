@@ -12,20 +12,17 @@
         box-shadow: 0 0 0 3px var(--brand-soft); }
 
     .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-bottom: 22px; }
-    .kpi { border-radius: 8px; color: #fff; padding: 22px 18px 18px; position: relative; min-height: 106px;
-        box-shadow: 0 6px 18px rgba(16,24,40,.08); }
-    .kpi .lbl { font-size: 13px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; opacity: .95; }
-    .kpi .val { font-size: 26px; font-weight: 700; margin-top: 12px; letter-spacing: -.01em; }
-    .kpi .sub { font-size: 12px; opacity: .9; margin-top: 2px; }
-    .kpi .trend { position: absolute; right: 16px; bottom: 16px; text-align: center; font-size: 11px; font-weight: 600; }
-    .kpi .trend .arr { width: 20px; height: 20px; border-radius: 50%; background: #fff; display: grid;
-        place-items: center; margin: 0 auto 4px; }
-    .kpi.blue { background: linear-gradient(90deg, #1059e0, #7aa8f0); }
-    .kpi.pink { background: linear-gradient(90deg, #f43f5e, #f87191); }
-    .kpi.green { background: linear-gradient(90deg, #0e9f6e, #43d39e); }
-    .kpi.orange { background: linear-gradient(90deg, #f26522, #eea660); }
-    .kpi.blue .arr { color: #1059e0; } .kpi.pink .arr { color: #f43f5e; }
-    .kpi.green .arr { color: #0e9f6e; } .kpi.orange .arr { color: #f26522; }
+    .kpi { --tone: var(--brand); border-radius: var(--radius); background: var(--surface); color: var(--ink);
+        border: 1px solid var(--line); border-top: 3px solid var(--tone); padding: 18px 18px 16px; position: relative;
+        min-height: 106px; box-shadow: var(--shadow); }
+    .kpi .lbl { font-size: 13px; font-weight: 500; color: var(--ink-3); }
+    .kpi .val { font-size: 28px; font-weight: 600; margin-top: 10px; font-variant-numeric: tabular-nums; }
+    .kpi .sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+    .kpi .trend { position: absolute; right: 16px; bottom: 16px; text-align: center; font-size: 11px; font-weight: 500; color: var(--ink-3); }
+    .kpi .trend .arr { width: 22px; height: 22px; border-radius: 50%; background: var(--surface-2); color: var(--tone);
+        display: grid; place-items: center; margin: 0 auto 4px; }
+    /* Class names are the old tile colours; each now only picks the accent line. */
+    .kpi.pink { --tone: #d97706; } .kpi.green { --tone: #16a34a; } .kpi.orange { --tone: #6366f1; }
 
     .db-row { display: grid; grid-template-columns: 1fr 400px; gap: 22px; margin-bottom: 22px; align-items: start; }
     .db-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-bottom: 22px; }
@@ -46,10 +43,10 @@
 
     .rail { display: flex; flex-direction: column; gap: 20px; padding: 6px 0; }
     .rail .it { display: flex; align-items: center; gap: 16px; }
-    .rail .ic { width: 48px; height: 48px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow);
+    .rail .ic { width: 48px; height: 48px; border-radius: var(--radius); background: var(--surface-2);
         display: grid; place-items: center; flex: none; }
-    .rail .v { font-size: 17px; font-weight: 700; color: #15803d; }
-    .rail .l { font-size: 11px; font-weight: 600; color: #e11d48; letter-spacing: .04em; text-transform: uppercase; margin-top: 2px; }
+    .rail .v { font-size: 17px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .rail .l { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
 
     .top .head { gap: 10px; justify-content: flex-start; }
     .top .cnt { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; font-size: 11px;
@@ -133,9 +130,9 @@
         <div class="body">
             <h3>Volume &middot; last {{ count($chart) }} days</h3>
             <div class="legend">
-                <div><span class="dot" style="background:#1059e0"></span><b>{{ number_format($totalSms) }}</b> <span>SMS received</span></div>
+                <div><span class="dot" style="background:#0d9488"></span><b>{{ number_format($totalSms) }}</b> <span>SMS received</span></div>
                 @if ($hasEarnings)
-                    <div><span class="dot" style="background:#f43f5e"></span><b>{{ $money($totalEarn, 3) }}</b> <span>Earnings</span></div>
+                    <div><span class="dot" style="background:#d97706"></span><b>{{ $money($totalEarn, 3) }}</b> <span>Earnings</span></div>
                 @endif
             </div>
             <svg viewBox="0 0 {{ $W }} {{ $H }}" role="img" aria-label="SMS received and earnings per day over the last {{ count($chart) }} days">
@@ -153,11 +150,11 @@
                         $hs = $plotH * $d['sms'] / $maxSms;
                         $he = $plotH * $d['earn'] / $maxEarn;
                     @endphp
-                    <rect x="{{ $hasEarnings ? $cx - $bw - 1 : $cx - $bw / 2 }}" y="{{ $padT + $plotH - $hs }}" width="{{ $bw }}" height="{{ $hs }}" rx="2" fill="#1059e0">
+                    <rect x="{{ $hasEarnings ? $cx - $bw - 1 : $cx - $bw / 2 }}" y="{{ $padT + $plotH - $hs }}" width="{{ $bw }}" height="{{ $hs }}" rx="2" fill="#0d9488">
                         <title>{{ $d['day'] }}: {{ number_format($d['sms']) }} SMS</title>
                     </rect>
                     @if ($hasEarnings)
-                        <rect x="{{ $cx + 1 }}" y="{{ $padT + $plotH - $he }}" width="{{ $bw }}" height="{{ $he }}" rx="2" fill="#f43f5e">
+                        <rect x="{{ $cx + 1 }}" y="{{ $padT + $plotH - $he }}" width="{{ $bw }}" height="{{ $he }}" rx="2" fill="#d97706">
                             <title>{{ $d['day'] }}: {{ $money($d['earn'], 3) }}</title>
                         </rect>
                     @endif
@@ -171,12 +168,12 @@
 
     <div class="rail">
         <div class="it">
-            <span class="ic" style="color:#1059e0"><x-icon name="assessment" size="22" /></span>
+            <span class="ic" style="color:var(--brand)"><x-icon name="assessment" size="22" /></span>
             <div><div class="v">{{ number_format($smsYesterday) }}</div><div class="l">SMS Yesterday</div></div>
         </div>
         @if ($hasEarnings)
             <div class="it">
-                <span class="ic" style="color:#d4a017"><x-icon name="payments" size="22" /></span>
+                <span class="ic" style="color:#d97706"><x-icon name="payments" size="22" /></span>
                 <div><div class="v">{{ $money($earnWeek) }}</div><div class="l">Earnings This Week</div></div>
             </div>
             <div class="it">
@@ -196,7 +193,7 @@
         @endif
         @unless ($user->hasRole('client', 'test'))
             <div class="it">
-                <span class="ic" style="color:#0e9f6e"><x-icon name="people" size="22" /></span>
+                <span class="ic" style="color:#16a34a"><x-icon name="people" size="22" /></span>
                 <div><div class="v">{{ number_format($childCount) }}</div><div class="l">{{ $childLabel }}</div></div>
             </div>
         @endunless

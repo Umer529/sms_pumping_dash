@@ -6,7 +6,7 @@
     <style>
         .cli-grid { display: grid; grid-template-columns: 3fr 2fr; gap: 18px; align-items: start; }
         @media (max-width: 1100px) { .cli-grid { grid-template-columns: 1fr; } }
-        .cli-chip { background: #f6e8e8; color: #c0392b; font-family: Consolas, monospace;
+        .cli-chip { background: var(--surface-2); color: var(--ink-2); font-family: Consolas, monospace;
             font-size: 12px; padding: 2px 8px; border-radius: 3px; margin: 0 4px 4px 0; display: inline-block; }
     </style>
 @endpush

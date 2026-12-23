@@ -14,7 +14,7 @@
     .log-filter select, .log-filter input { padding:6px 8px; border:1px solid var(--line); border-radius:3px }
     .lvl { display:inline-block; min-width:46px; text-align:center; padding:1px 6px; border-radius:3px;
            font-size:11px; font-weight:700; text-transform:uppercase }
-    .lvl.info { background:#e7f1fa; color:#2a7cc3 }
+    .lvl.info { background:#e0e7ff; color:#3730a3 }
     .lvl.warn { background:#fdf0e0; color:#f0871f }
     .lvl.error { background:#fae7e7; color:#d9534f }
     .lvl.debug { background:var(--surface-2); color:var(--ink-2) }

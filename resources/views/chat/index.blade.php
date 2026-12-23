@@ -15,7 +15,7 @@
     .c-top h2 { margin: 0; font-size: 15px; letter-spacing: .02em; flex: 1; }
     .c-top button { border: 1px solid var(--line); background: var(--surface); border-radius: 8px;
         padding: 5px 10px; font-size: 12px; color: var(--ink-2); cursor: pointer; }
-    .c-notify { margin: 0 10px 10px; background: var(--brand); color: #fff; border: 0; border-radius: 8px;
+    .c-notify { margin: 0 10px 10px; background: var(--brand-fill); color: #fff; border: 0; border-radius: 8px;
         padding: 11px; font-weight: 600; cursor: pointer; }
     .c-search { display: flex; gap: 8px; padding: 0 12px 10px; }
     .c-search input { flex: 1; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px;
@@ -59,7 +59,7 @@
     .c-msg { max-width: 64%; padding: 8px 12px 6px; border-radius: 12px; box-shadow: var(--shadow);
         background: var(--surface); align-self: flex-start; overflow-wrap: anywhere; }
     .c-msg .tx { white-space: pre-wrap; }
-    .c-msg.mine { align-self: flex-end; background: var(--brand); color: #fff; }
+    .c-msg.mine { align-self: flex-end; background: var(--brand-fill); color: #fff; }
     .c-msg.sys { align-self: center; background: #fff7d6; color: #6b5400; font-size: 13px; }
     .c-msg .au { font-size: 12px; font-weight: 700; color: var(--brand); margin-bottom: 2px; }
     .c-msg .at { font-size: 10px; opacity: .65; text-align: right; margin-top: 2px; }

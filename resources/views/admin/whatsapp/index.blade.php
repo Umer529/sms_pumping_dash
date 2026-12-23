@@ -7,7 +7,7 @@
         .wa-tabs { float: right; display: flex; gap: 4px; align-items: center; }
         .wa-tabs a { padding: 6px 14px; border-radius: 3px 3px 0 0; text-decoration: none;
             background: var(--surface-2); color: var(--ink); font-weight: 600; font-size: 12px; }
-        .wa-tabs a.on { background: #2a7cc3; color: #fff; }
+        .wa-tabs a.on { background: var(--brand-fill); color: #fff; }
         .wa-state { background: #fdecec; color: #b42318; font-weight: 600; padding: 4px 12px; border-radius: 3px;
             font-weight: 700; font-size: 11px; }
         .wa-state.on { background: #e7f6ec; color: #15803d; }
@@ -19,7 +19,7 @@
         .pair-box .code { font-size: 28px; letter-spacing: 10px; font-family: Consolas, monospace; color: var(--brand); font-weight: 700; }
         .pair-box .dots { font-size: 22px; letter-spacing: 14px; }
         .wa-hint { color: var(--ink-3); font-size: 12px; margin-top: 8px; }
-        .wa-chip { background: #f6e8e8; color: #c0392b; font-family: Consolas, monospace;
+        .wa-chip { background: var(--surface-2); color: var(--ink-2); font-family: Consolas, monospace;
             font-size: 11px; padding: 2px 8px; border-radius: 3px; }
         .role-chip { background: var(--brand-soft); color: var(--brand); font-weight: 600; font-size: 11px; padding: 2px 8px; border-radius: 3px; }
     </style>

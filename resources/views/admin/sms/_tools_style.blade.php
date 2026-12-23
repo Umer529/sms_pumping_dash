@@ -15,7 +15,7 @@
     .pct { background: #e7f6ec; color: #15803d; font-weight: 700; padding: 3px 8px; border-radius: 3px; font-size: 12px; }
     .msg-cell { min-width: 220px; max-width: 320px; font-size: 12px; overflow-wrap: anywhere; }
     .tot-row td { background: var(--surface-2); color: var(--ink); font-weight: 700; border-top: 2px solid var(--line); }
-    .name-link { color: #2a7cc3; font-weight: 600; text-decoration: none; }
+    .name-link { color: var(--brand); font-weight: 600; text-decoration: none; }
     @media print { .sidebar, .topbar, .dt-tools, .dt-btns, .panel .body form, .show-records { display: none !important; } }
 </style>
 <script>

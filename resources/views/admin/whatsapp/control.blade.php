@@ -7,7 +7,7 @@
         .wa-tabs { float: right; display: flex; gap: 4px; }
         .wa-tabs a { padding: 6px 14px; border-radius: 3px 3px 0 0; text-decoration: none;
             background: var(--surface-2); color: var(--ink); font-weight: 600; font-size: 12px; }
-        .wa-tabs a.on { background: #2a7cc3; color: #fff; }
+        .wa-tabs a.on { background: var(--brand-fill); color: #fff; }
         .ctl-row { display: grid; grid-template-columns: 340px 1fr; gap: 20px; align-items: start;
             padding: 14px 0; }
         @media (max-width: 1100px) { .ctl-row { grid-template-columns: 1fr; } }
@@ -15,7 +15,7 @@
         .ctl-row input { width: 150px; }
         .ctl-hint { color: var(--ink-2); font-size: 12px; margin-top: 6px; max-width: 900px; }
         .kv2 td:first-child { font-weight: 600; }
-        .set-chip { background: #f6e8e8; color: #c0392b; font-family: Consolas, monospace;
+        .set-chip { background: var(--surface-2); color: var(--ink-2); font-family: Consolas, monospace;
             font-size: 11px; padding: 2px 6px; border-radius: 3px; }
     </style>
 @endpush
