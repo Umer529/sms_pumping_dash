@@ -38,7 +38,12 @@
                         onclick="zxEditChild(this)"><x-icon name="edit" size="15" style="vertical-align:-3px" /> Edit</button>
                     <form method="POST" action="{{ route('clients.toggle', $c) }}" style="display:inline">
                         @csrf @method('PATCH')
-                        <button class="zx-btn {{ $c->status === 'active' ? 'red' : 'green' }}" style="padding:6px 12px"><x-icon name="power" size="15" style="vertical-align:-3px" /> {{ $c->status === 'active' ? 'Disable' : 'Enable' }}</button>
+                        <button class="zx-btn {{ $c->status === 'active' ? 'gray' : 'green' }}" style="padding:6px 12px"><x-icon name="power" size="15" style="vertical-align:-3px" /> {{ $c->status === 'active' ? 'Disable' : 'Enable' }}</button>
+                    </form>
+                    <form method="POST" action="{{ route('clients.destroy', $c) }}" style="display:inline"
+                        onsubmit="return confirm('Delete {{ $c->username }}? This cannot be undone.{{ $isManager ? ' Their numbers return to the pool.' : '' }}')">
+                        @csrf @method('DELETE')
+                        <button class="zx-btn red" style="padding:6px 12px" aria-label="Delete {{ $c->username }}" title="Delete"><x-icon name="delete" size="15" style="vertical-align:-3px" /></button>
                     </form>
                     <form method="POST" action="{{ route('chat.start', $c) }}" style="display:inline">
                         @csrf

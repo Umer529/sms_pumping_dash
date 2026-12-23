@@ -22,7 +22,8 @@ Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
-Route::middleware('auth')->group(function () {
+// Bare 'role' only checks the account (and everyone above it) is still active.
+Route::middleware(['auth', 'role'])->group(function () {
     Route::get('/', [App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
     Route::redirect('/dashboard', '/');
 
@@ -60,6 +61,7 @@ Route::middleware('auth')->group(function () {
         Route::post('clients', 'storeChild')->middleware('role:agent,manager')->name('clients.store');
         Route::put('clients/{user}', 'updateChild')->middleware('role:agent,manager')->name('clients.update');
         Route::patch('clients/{user}/toggle', 'toggleChild')->middleware('role:agent,manager')->name('clients.toggle');
+        Route::delete('clients/{user}', 'destroyChild')->middleware('role:agent,manager')->name('clients.destroy');
         Route::get('notifications', 'notifications')->name('notifications.index');
         Route::get('credits', 'credits')->middleware('role:agent,manager')->name('credits.index');
         Route::get('audit', 'audit')->name('audit.index');

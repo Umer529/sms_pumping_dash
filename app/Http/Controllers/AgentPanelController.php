@@ -135,6 +135,42 @@ class AgentPanelController extends Controller
         return back()->with('status', "{$user->username} is now {$user->status}.");
     }
 
+    /**
+     * Deleting a user also deletes their credit notes, payment requests and
+     * ledger rows, so an account with money history can only be disabled.
+     */
+    public function destroyChild(Request $request, User $user): RedirectResponse
+    {
+        $this->ownChild($request, $user);
+
+        $reason = match (true) {
+            $user->children()->exists() => 'still has accounts under it; delete those first',
+            collect(['credit_notes', 'payment_requests', 'ledger_entries'])
+                ->contains(fn ($t) => DB::table($t)->where('user_id', $user->id)->exists()) => 'has billing history; disable it instead',
+            default => null,
+        };
+        if ($reason) {
+            // The edit bag, so the Add dialog does not pop open.
+            return back()->withErrors(['delete' => "{$user->username} {$reason}."], 'edit');
+        }
+
+        DB::transaction(function () use ($user) {
+            // An agent's numbers return to the pool; a client's stay with the agent (FK set null).
+            DB::table('numbers')->where('assigned_agent_id', $user->id)->update([
+                'status' => 'free',
+                'assigned_agent_id' => null,
+                'assigned_client_id' => null,
+                'payment_term' => null,
+                'allocated_at' => null,
+                'auto_unassign_at' => null,
+            ]);
+            $user->delete();
+        });
+        ActivityLog::record($request->user()->id, "{$user->role}:delete", "Deleted {$user->role} {$user->username}");
+
+        return back()->with('status', "{$user->username} deleted.");
+    }
+
     /** Only direct children: 404 rather than 403, so other accounts stay invisible. */
     private function ownChild(Request $request, User $user): void
     {

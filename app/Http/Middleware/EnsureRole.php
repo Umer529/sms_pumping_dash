@@ -21,7 +21,7 @@ class EnsureRole
             abort(403, 'Unauthenticated.');
         }
 
-        if ($user->status !== 'active') {
+        if (! $user->isActive()) {
             abort(403, 'Account disabled.');
         }
 

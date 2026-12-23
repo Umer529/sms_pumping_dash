@@ -73,9 +73,16 @@ class User extends Authenticatable
         return in_array($this->role, $roles, true);
     }
 
+    /** A disabled account takes everyone below it offline too, without touching their own status. */
     public function isActive(): bool
     {
-        return $this->status === 'active';
+        for ($u = $this; $u; $u = $u->parent) {
+            if ($u->status !== 'active') {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

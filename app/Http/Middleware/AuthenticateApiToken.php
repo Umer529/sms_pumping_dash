@@ -25,7 +25,7 @@ class AuthenticateApiToken
             ? User::where('api_token', $token)->whereIn('role', ['manager', 'agent', 'client'])->first()
             : null;
 
-        if (! $user || $user->status !== 'active' || ! hash_equals((string) $user->api_token, $token)) {
+        if (! $user || ! $user->isActive() || ! hash_equals((string) $user->api_token, $token)) {
             return response()->json(['error' => 'Invalid or missing API token.'], 401);
         }
 

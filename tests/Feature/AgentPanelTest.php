@@ -121,6 +121,57 @@ class AgentPanelTest extends TestCase
         $this->assertSame('disabled', $this->agent->fresh()->status);
     }
 
+    public function test_disabling_an_account_blocks_everyone_below_it(): void
+    {
+        $this->client->update(['api_token' => 'client-token-1234567890']);
+        $this->actingAs($this->manager)->patch(route('clients.toggle', $this->agent));
+
+        // The client's own status is untouched, yet session, login and API are all shut.
+        $this->assertSame('active', $this->client->fresh()->status);
+        $this->actingAs($this->client->fresh())->get('/')->assertForbidden();
+        auth()->logout();
+        \Illuminate\Support\Facades\DB::table('settings')->updateOrInsert(['key' => 'login_captcha'], ['value' => '0', 'updated_at' => now()]);
+        $this->post('/login', ['username' => 'client_one', 'password' => 'password'])->assertSessionHasErrors('username');
+        $this->assertGuest();
+        $this->assertFalse($this->client->fresh()->isActive());
+
+        $this->actingAs($this->manager)->patch(route('clients.toggle', $this->agent));
+        $this->actingAs($this->client->fresh())->get('/')->assertOk();
+    }
+
+    public function test_deleting_a_child_account_is_guarded(): void
+    {
+        \App\Models\Number::factory()->for(\App\Models\NumberRange::factory()->create())->create(['msisdn' => '447700900001',
+            'status' => 'assigned', 'assigned_agent_id' => $this->agent->id, 'assigned_client_id' => $this->client->id]);
+        $foreign = User::factory()->client($this->stranger)->create(['username' => 'client_elsewhere']);
+
+        // Not one's own, and an agent that still has clients.
+        $this->actingAs($this->agent)->delete(route('clients.destroy', $foreign))->assertNotFound();
+        $this->actingAs($this->manager)->delete(route('clients.destroy', $this->agent))->assertSessionHasErrors('delete', null, 'edit');
+        $this->assertNotNull($this->agent->fresh());
+
+        // Billing history blocks deletion.
+        CreditNote::create([
+            'user_id' => $this->client->id, 'role' => 'client', 'payment_term' => 'postpaid',
+            'period_start' => now()->subDays(2), 'period_end' => now()->subDay(),
+            'sms_count' => 1, 'amount' => 1, 'currency' => 'USD', 'filename' => 'cn_del',
+            'status' => 'pending', 'generated_at' => now(), 'due_date' => now(),
+        ]);
+        $this->actingAs($this->agent)->delete(route('clients.destroy', $this->client))->assertSessionHasErrors('delete', null, 'edit');
+        $this->assertNotNull($this->client->fresh());
+        CreditNote::query()->delete();
+
+        // A client goes; the number stays with the agent.
+        $this->actingAs($this->agent)->delete(route('clients.destroy', $this->client))->assertSessionHasNoErrors();
+        $this->assertNull($this->client->fresh());
+        $this->assertDatabaseHas('numbers', ['msisdn' => '447700900001', 'assigned_agent_id' => $this->agent->id, 'assigned_client_id' => null]);
+
+        // An agent goes; the number returns to the pool.
+        $this->actingAs($this->manager)->delete(route('clients.destroy', $this->agent))->assertSessionHasNoErrors();
+        $this->assertNull($this->agent->fresh());
+        $this->assertDatabaseHas('numbers', ['msisdn' => '447700900001', 'status' => 'free', 'assigned_agent_id' => null]);
+    }
+
     public function test_my_clients_lists_only_direct_children(): void
     {
         User::factory()->client($this->stranger)->create(['username' => 'client_elsewhere']);
