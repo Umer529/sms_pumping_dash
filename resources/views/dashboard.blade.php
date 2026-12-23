@@ -67,7 +67,8 @@
         foreach ([1, 2, 2.5, 5, 10] as $m) { if ($m * $mag >= $step) { return $m * $mag * 4; } }
         return $v;
     };
-    $maxSms = $nice((float) max(array_column($chart, 'sms')));
+    // SMS counts are whole, so the axis top is a multiple of 4: all five labels stay integers (0-4 when empty).
+    $maxSms = 4 * (int) ceil($nice((float) max(array_column($chart, 'sms'))) / 4);
     $maxEarn = $nice((float) max(array_column($chart, 'earn')));
     $plotW = $W - $padL - $padR; $plotH = $H - $padT - $padB;
     $slot = $plotW / count($chart);
