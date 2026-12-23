@@ -37,7 +37,7 @@ class ManagerController extends Controller
         return view('admin.accounts.managers', [
             'managers' => $managers,
             'agents' => User::where('role', 'agent')
-                ->with('parent:id,username,role')
+                ->with('parent')
                 ->orderBy('username')
                 ->paginate(25, ['*'], 'agents_page')
                 ->withQueryString(),

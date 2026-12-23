@@ -65,7 +65,7 @@
                         <td class="num">{{ $c->sms_30d }}</td>
                         <td class="num">$&nbsp;{{ number_format($c->balance_cents / 100, 2) }}</td>
                         <td>{{ $c->last_login_at?->format('Y-m-d H:i:s') ?? 'never' }}</td>
-                        <td><span class="badge {{ $c->status === 'active' ? 'delivered' : 'disabled' }}">{{ ucfirst($c->status) }}</span></td>
+                        <td>@include('partials.status-badge', ['u' => $c])</td>
                         <td style="white-space:nowrap">
                             <div class="setpw">
                                 <form method="POST" action="{{ route('admin.clients.password', $c) }}" class="setpw">

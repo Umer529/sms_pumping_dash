@@ -76,13 +76,19 @@ class User extends Authenticatable
     /** A disabled account takes everyone below it offline too, without touching their own status. */
     public function isActive(): bool
     {
-        for ($u = $this; $u; $u = $u->parent) {
+        return $this->status === 'active' && ! $this->blockedBy();
+    }
+
+    /** The nearest disabled account above this one, if any. Parents must be loaded with their status. */
+    public function blockedBy(): ?self
+    {
+        for ($u = $this->parent; $u; $u = $u->parent) {
             if ($u->status !== 'active') {
-                return false;
+                return $u;
             }
         }
 
-        return true;
+        return null;
     }
 
     /**

@@ -139,6 +139,16 @@ class AgentPanelTest extends TestCase
         $this->actingAs($this->client->fresh())->get('/')->assertOk();
     }
 
+    public function test_admin_lists_label_accounts_blocked_from_above(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.clients.index'))->assertOk()->assertDontSee('Blocked by');
+
+        $this->manager->update(['status' => 'disabled']);
+
+        $this->actingAs($this->admin)->get(route('admin.clients.index'))->assertSee('Blocked by mgr_one');
+        $this->actingAs($this->admin)->get(route('admin.agents.index'))->assertSee('Blocked by mgr_one');
+    }
+
     public function test_deleting_a_child_account_is_guarded(): void
     {
         \App\Models\Number::factory()->for(\App\Models\NumberRange::factory()->create())->create(['msisdn' => '447700900001',

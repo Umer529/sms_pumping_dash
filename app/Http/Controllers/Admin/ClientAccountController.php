@@ -16,7 +16,7 @@ class ClientAccountController extends Controller
         $clients = User::where('role', 'client')
             ->when($request->filled('q'), fn ($w) => $w->where('username', 'ilike', '%' . $request->q . '%'))
             ->when($request->filled('agent_id'), fn ($w) => $w->where('parent_id', (int) $request->agent_id))
-            ->with('parent:id,username')
+            ->with('parent.parent')
             ->addSelect([
                 'numbers_count' => DB::table('numbers')->selectRaw('count(*)')
                     ->whereColumn('assigned_client_id', 'users.id'),

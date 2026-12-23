@@ -81,7 +81,7 @@ numbers in use and payout.</p>
                         <td class="num">$&nbsp;{{ number_format((float) ($s->agent_payout ?? 0), 2) }}</td>
                         <td class="num">$&nbsp;{{ number_format((float) ($s->admin_payout ?? 0), 2) }}</td>
                         <td>{{ $s?->last_sms ? \Illuminate\Support\Carbon::parse($s->last_sms)->format('Y-m-d H:i:s') : '-' }}</td>
-                        <td><span class="badge {{ $a->status === 'active' ? 'delivered' : 'disabled' }}">{{ ucfirst($a->status) }}</span></td>
+                        <td>@include('partials.status-badge', ['u' => $a])</td>
                     </tr>
                 @endforeach
             </table>

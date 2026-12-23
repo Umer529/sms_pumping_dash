@@ -105,7 +105,7 @@ create ranges, import numbers or touch SMPP/HTTP settings.</p>
             @foreach ($agents as $a)
                 <tr>
                     <td style="font-weight:600">{{ $a->username }}</td>
-                    <td><span class="badge {{ $a->status === 'active' ? 'delivered' : 'disabled' }}">{{ ucfirst($a->status) }}</span></td>
+                    <td>@include('partials.status-badge', ['u' => $a])</td>
                     <td>{{ $a->parent?->role === 'manager' ? $a->parent->username : '- none -' }}</td>
                     <td>
                         <form method="POST" action="{{ route('admin.managers.assign') }}" class="zx-form" style="display:flex;gap:8px;margin:0">

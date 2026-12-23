@@ -68,7 +68,7 @@ its own numbers, clients and traffic.</p>
                         <td class="num">{{ $a->sms_30d }}</td>
                         <td class="num">$&nbsp;{{ number_format($a->balance_cents / 100, 2) }}</td>
                         <td>{{ $a->last_login_at?->format('Y-m-d H:i:s') ?? 'never' }}</td>
-                        <td><span class="badge {{ $a->status === 'active' ? 'delivered' : 'disabled' }}">{{ ucfirst($a->status) }}</span></td>
+                        <td>@include('partials.status-badge', ['u' => $a])</td>
                         <td style="white-space:nowrap">
                             <a href="{{ route('admin.agents.edit', $a) }}" class="zx-btn orange" title="Edit" aria-label="Edit"><x-icon name="edit" size="16" /></a>
                             <form method="POST" action="{{ route('admin.agents.toggle', $a) }}" style="display:inline">
