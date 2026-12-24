@@ -146,4 +146,11 @@ class LoginTest extends TestCase
         $this->assertGuest();
         $this->assertDatabaseHas('activity_log', ['actor_id' => $user->id, 'action' => 'logout']);
     }
+
+    public function test_links_use_https_behind_the_https_proxy(): void
+    {
+        $this->get('/login', ['X-Forwarded-Proto' => 'https'])
+            ->assertOk()
+            ->assertSee('action="https://', false);
+    }
 }

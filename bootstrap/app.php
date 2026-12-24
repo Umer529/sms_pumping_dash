@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Caddy terminates HTTPS and is the only way in (nginx has no public port), so its X-Forwarded-* headers are trusted.
+        $middleware->trustProxies(at: '*');
+
         // Appended to the web group so it runs after session and auth:
         // the context needs $request->user() to already be resolved.
         $middleware->web(append: [
