@@ -19,6 +19,28 @@ class LoginTest extends TestCase
         );
     }
 
+    public function test_a_plain_visit_to_logout_goes_to_login_without_signing_out(): void
+    {
+        $this->get('/logout')->assertRedirect(route('login'));
+
+        $user = User::factory()->create();
+        $this->actingAs($user)->get('/logout')->assertRedirect(route('login'));
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_an_expired_form_reloads_with_a_note_instead_of_an_error(): void
+    {
+        // Tests skip the CSRF check, so raise the same 419 it would.
+        \Illuminate\Support\Facades\Route::post('/_expired', fn () => throw new \Illuminate\Session\TokenMismatchException())->middleware('web');
+
+        $this->from('/login')->post('/_expired', ['username' => 'bosco', 'password' => 'secret'])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors('session')
+            ->assertSessionHasInput('username', 'bosco')
+            ->assertSessionMissing('_old_input.password');
+        $this->postJson('/_expired')->assertStatus(419);
+    }
+
     public function test_login_page_renders(): void
     {
         $this->captcha(false);

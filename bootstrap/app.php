@@ -3,6 +3,9 @@
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\ResolveAccountContext;
 use Illuminate\Foundation\Application;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
@@ -34,5 +37,22 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('login'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // 419: the form outlived its session (a tab left open past SESSION_LIFETIME).
+        // Logging out was the goal anyway, so finish it; any other form reloads with a note instead of an error page.
+        $exceptions->render(function (HttpException $e, Request $request) {
+            if ($e->getStatusCode() !== 419 || $request->expectsJson()) {
+                return null;
+            }
+            if ($request->routeIs('logout')) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return redirect()->route('login');
+            }
+
+            return redirect()->back()
+                ->withInput($request->except('password', 'password_confirmation', 'captcha', '_token'))
+                ->withErrors(['session' => 'Your session expired. Please try again.']);
+        });
     })->create();

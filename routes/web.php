@@ -21,6 +21,9 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+// Phones reopen /logout as a plain page load after a failed press. A GET must not sign anyone out,
+// so it only sends them on: the login page, or the dashboard if they are still signed in.
+Route::get('/logout', fn () => redirect()->route('login'));
 
 // Bare 'role' only checks the account (and everyone above it) is still active.
 Route::middleware(['auth', 'role'])->group(function () {
