@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php $zxSettings = \App\Models\Setting::all(); @endphp
-    <title>{{ $zxSettings['short_name'] ?? $zxSettings['site_name'] ?? 'ODIN SMS' }} | @yield('title')</title>
+    <title>{{ $zxSettings['site_name'] ?? 'ODIN SMS' }} | @yield('title')</title>
     @if (!empty($zxSettings['favicon_url']))
         <link rel="icon" href="{{ $zxSettings['favicon_url'] }}">
     @else
