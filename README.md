@@ -1,4 +1,4 @@
-# ZYNTRAX Pumping Platform
+# ODIN SMS Pumping Platform
 
 Complete SMS aggregation and distribution platform built on Laravel 11, PostgreSQL, Redis, and SMPP.
 

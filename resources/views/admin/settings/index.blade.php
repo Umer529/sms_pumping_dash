@@ -29,10 +29,10 @@ download their numbers or CDR.</p>
 
                 <div class="sec">Identity</div>
                 <div class="row2"><label>Site Name</label>
-                    <span><input type="text" name="settings[site_name]" value="{{ $settings['site_name'] ?? 'ZYNTRAX' }}">
+                    <span><input type="text" name="settings[site_name]" value="{{ $settings['site_name'] ?? 'ODIN SMS' }}">
                     <small class="hint">Shown in the browser title, login page and footer.</small></span></div>
                 <div class="row2"><label>Short Name</label>
-                    <span><input type="text" name="settings[short_name]" value="{{ $settings['short_name'] ?? 'ZYNTRAX' }}">
+                    <span><input type="text" name="settings[short_name]" value="{{ $settings['short_name'] ?? 'ODIN' }}">
                     <small class="hint">Used as the SMPP system_id we answer with.</small></span></div>
                 <div class="row2"><label>Footer Text</label>
                     <input type="text" name="settings[footer_text]" value="{{ $settings['footer_text'] ?? 'IPRN Billing & SMS Platform' }}"></div>
@@ -140,7 +140,7 @@ download their numbers or CDR.</p>
                 @if (!empty($settings['login_logo_url']))
                     <img src="{{ $settings['login_logo_url'] }}" alt="Login logo">
                 @else
-                    <strong style="font-size:22px;color:var(--brand)">{{ $settings['site_name'] ?? 'ZYNTRAX' }}</strong>
+                    <strong style="font-size:22px;color:var(--brand)">{{ $settings['site_name'] ?? 'ODIN SMS' }}</strong>
                 @endif
                 <span class="cap" style="color:var(--ink-3)">Login logo</span>
             </div>
@@ -148,7 +148,7 @@ download their numbers or CDR.</p>
                 @if (!empty($settings['panel_logo_url']))
                     <img src="{{ $settings['panel_logo_url'] }}" alt="Panel logo">
                 @else
-                    <strong style="font-size:22px;color:#fff">{{ $settings['site_name'] ?? 'ZYNTRAX' }}</strong>
+                    <strong style="font-size:22px;color:#fff">{{ $settings['site_name'] ?? 'ODIN SMS' }}</strong>
                 @endif
                 <span class="cap" style="color:#bbb">Panel logo</span>
             </div>

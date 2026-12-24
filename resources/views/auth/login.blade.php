@@ -1,7 +1,6 @@
 @php
     $s = \App\Models\Setting::all();
-    $siteName = $s['site_name'] ?? 'ZYNTRAX';
-    $short = $s['short_name'] ?? strtok($siteName, ' ');
+    $siteName = $s['site_name'] ?? 'ODIN SMS';
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -11,6 +10,8 @@
     <title>{{ $siteName }} | Login</title>
     @if (!empty($s['favicon_url']))
         <link rel="icon" href="{{ $s['favicon_url'] }}">
+    @else
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,8 +31,7 @@
         .logo { height: 110px; display: grid; place-items: center; margin-bottom: 34px; }
         .logo img { max-height: 110px; max-width: 260px; }
         .mark { display: flex; align-items: center; gap: 12px; }
-        .mark b { width: 58px; height: 58px; border-radius: 10px; display: grid; place-items: center; color: #fff;
-            font-size: 30px; font-weight: 700; background: #0f766e; }
+        .mark svg { width: 60px; height: 60px; flex: none; color: #0f766e; }
         .mark span { font-size: 34px; font-weight: 800; letter-spacing: -.02em; color: #12201e; }
         .mark span i { font-style: normal; color: #0f766e; margin-left: 6px; }
         h1 { font-size: 29px; font-weight: 400; margin: 0 0 6px;
@@ -65,7 +65,8 @@
             @if (!empty($s['login_logo_url']))
                 <img src="{{ $s['login_logo_url'] }}" alt="{{ $siteName }}">
             @else
-                <div class="mark"><b>{{ mb_strtoupper(mb_substr($short, 0, 1)) }}</b><span>{{ $short }}</span></div>
+                @php [$w1, $w2] = explode(' ', $siteName, 2) + [1 => ''] @endphp
+                <div class="mark">@include('partials.odin-mark')<span>{{ $w1 }}@if ($w2 !== '')<i>{{ $w2 }}</i>@endif</span></div>
             @endif
         </div>
 

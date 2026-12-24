@@ -1,0 +1,2 @@
+{{-- ODIN SMS twin-ravens symbol; takes the colour of the text around it. --}}
+<svg class="{{ $class ?? 'odin-mark' }}" viewBox="0 0 256 256" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M30.27 92.43A104 104 0 0 1 225.73 92.43L215.79 134.14L195.66 103.37A72 72 0 0 0 60.34 103.37ZM194.63 81.37A8 8 0 1 1 210.63 81.37A8 8 0 1 1 194.63 81.37ZM225.73 163.57A104 104 0 0 1 30.27 163.57L40.21 121.86L60.34 152.63A72 72 0 0 0 195.66 152.63ZM45.37 174.63A8 8 0 1 1 61.37 174.63A8 8 0 1 1 45.37 174.63Z"/></svg>

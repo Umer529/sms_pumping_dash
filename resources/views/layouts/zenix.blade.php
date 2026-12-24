@@ -4,9 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php $zxSettings = \App\Models\Setting::all(); @endphp
-    <title>{{ $zxSettings['short_name'] ?? $zxSettings['site_name'] ?? 'ZYNTRAX' }} | @yield('title')</title>
+    <title>{{ $zxSettings['short_name'] ?? $zxSettings['site_name'] ?? 'ODIN SMS' }} | @yield('title')</title>
     @if (!empty($zxSettings['favicon_url']))
         <link rel="icon" href="{{ $zxSettings['favicon_url'] }}">
+    @else
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     @endif
     {{-- Set before paint, otherwise a dark-mode user gets a white flash on every page. --}}
     <script>document.documentElement.dataset.theme = localStorage.getItem('zx-theme') || 'light';</script>
@@ -59,8 +61,7 @@
         .sidebar .brand { height: 79px; display: flex; align-items: center; padding: 0 20px; gap: 10px;
             border-bottom: 1px solid var(--side-line); text-decoration: none; }
         .sidebar .brand img { max-height: 42px; max-width: 170px; }
-        .sidebar .brand .mark { width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center;
-            background: var(--side-on); color: var(--side-bg); font-weight: 700; font-size: 17px; }
+        .sidebar .brand .mark { width: 34px; height: 34px; flex: none; color: var(--side-on); }
         .sidebar .brand .word { font-size: 17px; font-weight: 700; letter-spacing: .02em; color: #fff; }
         .sidebar .brand .word span { color: var(--side-on); margin-left: 4px; font-weight: 500; }
         .sidebar .nav-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--side-mute);
@@ -255,10 +256,11 @@
     <aside class="sidebar" id="zxSidebar">
         <a href="{{ route('dashboard') }}" class="brand">
             @if (!empty($zxSettings['panel_logo_url']))
-                <img src="{{ $zxSettings['panel_logo_url'] }}" alt="{{ $zxSettings['site_name'] ?? 'ZYNTRAX' }}">
+                <img src="{{ $zxSettings['panel_logo_url'] }}" alt="{{ $zxSettings['site_name'] ?? 'ODIN SMS' }}">
             @else
-                <span class="mark">{{ mb_substr($zxSettings['short_name'] ?? 'ZYNTRAX', 0, 1) }}</span>
-                <span class="word">{{ $zxSettings['short_name'] ?? 'ZYNTRAX' }}</span>
+                @php [$zxW1, $zxW2] = explode(' ', $zxSettings['site_name'] ?? 'ODIN SMS', 2) + [1 => ''] @endphp
+                @include('partials.odin-mark', ['class' => 'mark'])
+                <span class="word">{{ $zxW1 }}@if ($zxW2 !== '')<span>{{ $zxW2 }}</span>@endif</span>
             @endif
         </a>
         @php
@@ -365,9 +367,9 @@
             <button type="button" class="icon-btn menu-btn" onclick="zxNav()" aria-label="Open menu" aria-controls="zxSidebar"><x-icon name="menu" size="20" /></button>
             <div class="logo">
                 @if (!empty($zxSettings['panel_logo_url']))
-                    <img src="{{ $zxSettings['panel_logo_url'] }}" alt="{{ $zxSettings['site_name'] ?? 'ZYNTRAX' }}" style="max-height:34px;vertical-align:middle">
+                    <img src="{{ $zxSettings['panel_logo_url'] }}" alt="{{ $zxSettings['site_name'] ?? 'ODIN SMS' }}" style="max-height:34px;vertical-align:middle">
                 @else
-                    {{ $zxSettings['site_name'] ?? 'ZYNTRAX' }}
+                    {{ $zxSettings['site_name'] ?? 'ODIN SMS' }}
                 @endif
                 <span class="utc" id="zxUtc">{{ now()->utc()->format('Y-m-d H:i:s') }} UTC</span>
             </div>
@@ -401,7 +403,7 @@
             @yield('content')
 
             <div class="zx-footer">
-                <span>{{ $zxSettings['site_name'] ?? 'ZYNTRAX' }} &mdash; {{ $zxSettings['footer_text'] ?? 'IPRN Billing & SMS Platform' }}</span>
+                <span>{{ $zxSettings['site_name'] ?? 'ODIN SMS' }} &mdash; {{ $zxSettings['footer_text'] ?? 'IPRN Billing & SMS Platform' }}</span>
                 <span>{{ now()->year }}</span>
             </div>
         </div>
