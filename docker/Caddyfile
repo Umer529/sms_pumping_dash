@@ -1,5 +1,7 @@
 {
 	email {$ACME_EMAIL:admin@localhost}
+	# Browsers send no SNI when visiting an IP: "default_sni <ip>" names the certificate then (empty when PUBLIC_IP is unset).
+	{$SNI_OPTION}
 	servers {
 		trusted_proxies static private_ranges
 	}
