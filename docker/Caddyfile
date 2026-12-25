@@ -5,7 +5,7 @@
 	}
 }
 
-{$DOMAIN} {
+(app) {
 	encode zstd gzip
 
 	header {
@@ -20,4 +20,19 @@
 		header_up X-Forwarded-Proto {scheme}
 		header_up X-Real-IP {remote_host}
 	}
+}
+
+{$DOMAIN} {
+	import app
+}
+
+# The server's bare IP over HTTPS. Let's Encrypt signs IP addresses only with its
+# short-lived (~6 day) profile; Caddy renews it on its own. Unset PUBLIC_IP = an unused internal port.
+{$PUBLIC_IP:http://localhost:1} {
+	tls {
+		issuer acme {
+			profile shortlived
+		}
+	}
+	import app
 }
