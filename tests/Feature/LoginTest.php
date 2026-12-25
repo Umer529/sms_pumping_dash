@@ -153,4 +153,13 @@ class LoginTest extends TestCase
             ->assertOk()
             ->assertSee('action="https://', false);
     }
+
+    public function test_session_cookie_is_secure_only_on_https_visits(): void
+    {
+        config(['session.secure' => true]);
+        $name = config('session.cookie');
+
+        $this->assertFalse($this->get('/login')->getCookie($name, false)->isSecure());
+        $this->assertTrue($this->get('/login', ['X-Forwarded-Proto' => 'https'])->getCookie($name, false)->isSecure());
+    }
 }

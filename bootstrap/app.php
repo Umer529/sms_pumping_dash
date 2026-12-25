@@ -26,6 +26,9 @@ return Application::configure(basePath: dirname(__DIR__))
             ResolveAccountContext::class,
         ]);
 
+        // Before the cookie and session middleware, which read session.secure.
+        $middleware->web(prepend: [\App\Http\Middleware\SecureCookiesOnHttps::class]);
+
         // Implicit route-model binding queries scoped models, so the context
         // must exist before SubstituteBindings resolves them.
         $middleware->prependToPriorityList(
